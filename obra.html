@@ -383,7 +383,7 @@ function renderHeader(){
   $("#bLink")&&($("#bLink").onclick=()=>linkDialog());
 }
 function bindView(){$("#tools").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;lsSet("view",view);applyView()})}
-function applyView(){$(".app").classList.toggle("mob",view==="mob");renderHeader();setTimeout(fit,30)}
+function applyView(){$(".app").classList.toggle("mob",view==="mob");renderHeader();try{renderMapbar()}catch(e){}setTimeout(fit,30)}
 /* Os cartões do topo somam os itens dos quantitativos de cada categoria (pelo vínculo com o mapa ou pelo nome),
    assim batem sempre com a aba Quantitativos, seja o item contado no mapa ou lançado à mão. */
 const KPI_CAT={
@@ -719,7 +719,7 @@ function aplicaVer(){const im=$("#img");if(im)im.style.visibility=VOC.has("plant
 function bindVer(b){b.querySelectorAll("[data-voc]").forEach(x=>x.onclick=()=>{const k=x.dataset.voc;VOC.has(k)?VOC.delete(k):VOC.add(k);renderMapbar();aplicaVer()})}
 function renderMapbar(){
   const b=$("#mapbar");
-  if(!edit){b.innerHTML=verHtml();bindVer(b);b.onpointerdown=e=>e.stopPropagation();return}
+  if(!edit||view==="mob"){placing=false;tracing=null;b.innerHTML=verHtml();bindVer(b);b.onpointerdown=e=>e.stopPropagation();return}
   b.innerHTML=`<button class="btn ${placing?"on":""}" id="bPlace">${placing?"Cancelar":"+ Ponto"}</button>`
    +(massa?`<button class="btn on" id="bMassa">Concluir em massa · ${massa.feitos.length} criado(s) · próximo ${esc(massa.pref)}${massa.n}</button><button class="btn" id="bMassaUn" ${massa.feitos.length?"":"disabled"}>↶ Desfazer último</button>`:`<button class="btn" id="bMassa" title="Marcar vários postes seguidos no mapa, sem abrir janela a cada um">⚡ Postes em massa</button>`)
    +["MT","BT50","BT70"].map(k=>[k,netN(k).replace(/^Rede\s+/i,"")]).map(([k,l])=>`<span style="display:inline-flex;align-items:center;gap:2px"><button class="btn ${tracing===k?"on":""}" data-tr="${k}">${tracing===k?"Concluir "+l:"Traçar "+l}</button><input type="color" data-cor="${k}" value="${corRede(k)}" title="Cor desta rede no mapa" aria-label="Cor ${esc(l)}" style="width:26px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer"></span>`).join("");
