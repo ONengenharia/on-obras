@@ -228,6 +228,22 @@ svg.net line.hit{stroke:transparent}
 .app.mob .card{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:40%}.app.mob .mapwrap:has(.card:not([hidden])) .legend{display:none}.app.mob .mapbar{flex-wrap:nowrap;overflow-x:auto;right:52px}.app.mob .mapbar .btn{white-space:nowrap;flex:none;padding:6px 9px;font-size:12px}
 .app.mob .rz.l,.app.mob .rz.c{display:none}.app.mob .mapwrap:not(.full){touch-action:pan-y}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* celular compacto (executor editando no campo) */
+.app.mob header.top{padding:8px 10px;gap:6px 10px;border-radius:10px}
+.app.mob .logos{gap:8px}.app.mob .logos img,.app.mob .clogo,.app.mob .slot{height:28px}.app.mob .logos .sep{height:22px}.app.mob .slot{min-width:0;font-size:11px;padding:0 6px}
+.app.mob .ttl{flex:1 1 100%}.app.mob .ttl h1{font-size:15px;margin:1px 0}.app.mob .eye{font-size:9.5px}.app.mob .ttl .sub{font-size:11.5px}
+.app.mob .tools{flex-wrap:nowrap;overflow-x:auto;width:100%;gap:5px;scrollbar-width:none;padding-bottom:2px}.app.mob .tools::-webkit-scrollbar{display:none}
+.app.mob .tools .btn,.app.mob .viewsw button{padding:5px 9px;font-size:12px;white-space:nowrap;flex:none}
+.app.mob #bSave{position:fixed;right:12px;bottom:max(14px,env(safe-area-inset-bottom));z-index:60;padding:11px 18px;font-size:14px;border-radius:24px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.app.mob #bSave:disabled{display:none}
+.app.mob .kpis{gap:6px}.app.mob .kpi{padding:7px 9px;gap:4px}.app.mob .kpi .k{font-size:10px}.app.mob .kpi .v{font-size:17px}
+.app.mob .etapas{padding:8px}.app.mob .et{flex:1 0 118px;min-width:118px;padding:6px 8px}.app.mob .et .n{font-size:12px}
+.app.mob .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.app.mob .tabs::-webkit-scrollbar{display:none}.app.mob .tabs button{flex:none;padding:9px 11px;font-size:12.5px;white-space:nowrap}
+.app.mob .pane{padding:10px;gap:10px}
+.app.mob .qe input,.app.mob .pane input:not([type=checkbox]):not([type=radio]):not([type=file]),.app.mob .pane select,.app.mob .pane textarea{font-size:16px}
+.app.mob .gal{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+.app.mob .mapbar .btn{padding:5px 8px!important;font-size:11.5px!important}
+
 .andm{color:#e0a100;font-weight:600;font-size:.85em;margin-left:4px;white-space:nowrap}
 .aprc{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px}.aprc small{display:block;color:var(--muted)}
 .aprm{position:fixed;inset:0;z-index:900;background:rgba(10,18,28,.55);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:12px}.aprb{background:var(--panel);color:var(--ink);border-radius:14px;padding:16px;width:min(900px,100%);display:grid;gap:8px}
