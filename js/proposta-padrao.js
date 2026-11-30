@@ -25,6 +25,7 @@ window.PROP_PADRAO = {
     cols: ["01", "30", "60", "90", "120", "150"],
     rows: [{ a: "Assinatura de contrato", x: [1, 0, 0, 0, 0, 0] }, { a: "Início de mobilização de mat.", x: [0, 1, 0, 0, 0, 0] }, { a: "Término de mobilização de mat.", x: [0, 0, 1, 0, 0, 0] }, { a: "Início da execução de obra", x: [0, 0, 0, 1, 0, 0] }, { a: "Término da execução de obra", x: [0, 0, 0, 0, 1, 1] }] },
   fotos: { kicker: "Nossas obras", titulo: "Fotos <b>executivas</b>", sub1: "Infraestruturas elétricas", sub2: "Infraestruturas civis", eletricas: ["", "", "", ""], civis: ["", "", ""] },
+  avulsa: { kicker: "Registro fotográfico", titulo: "Fotos do <b>local</b>", texto: "", fotos: ["", "", "", "", "", ""], legendas: ["", "", "", "", "", ""] },
   acomp: { chip: "Diferencial · OrçaRede", titulo: "Sua obra na <b>palma da mão</b>", texto: "Cada cliente ON recebe um <b>link exclusivo da sua obra</b> para acompanhar tudo em tempo real, pelo celular ou computador: progresso, linha do tempo, fotos da equipe em campo e materiais instalados.", foto: "", demo: "https://onengenharia.github.io/on-obras/obra.html?t=3d0fe2ba-e3b1-4790-b37f-ca8076a166a8", demoNota: "Toque no botão para abrir um exemplo real de acompanhamento." },
   aceite: { kicker: "Termo de aceite", titulo: "Vamos <b>começar?</b>",
     texto: "Agradecemos a oportunidade de apresentar nossa proposta técnica e comercial para o <b>{projeto}</b>. Nosso compromisso é entregar uma infraestrutura de energia e iluminação que alie segurança normativa, eficiência tecnológica e durabilidade. Estamos à disposição para eventuais ajustes técnicos.",
@@ -33,7 +34,7 @@ window.PROP_PADRAO = {
   obs: {}        // observações internas por página (nunca aparecem para o cliente)
 };
 // Páginas da proposta, na ordem: id → rótulo
-window.PROP_PAGINAS = [["capa", "Capa"], ["projeto", "Projeto (planta e satélite)"], ["resumo", "Resumo da obra"], ["materiais", "Materiais"], ["mao", "Mão de obra"], ["escopo", "Escopo e responsabilidades"], ["valores", "Valores globais"], ["curva", "Curva de preços"], ["cron", "Cronogramas"], ["fotos", "Fotos executivas"], ["sistema", "Sistema ON (animação)"], ["acomp", "Acompanhamento da obra"], ["clientes", "Nossos clientes"], ["aceite", "Termo de aceite"]];
+window.PROP_PAGINAS = [["capa", "Capa"], ["projeto", "Projeto (planta e satélite)"], ["avulsa", "Página avulsa (título e fotos)"], ["resumo", "Resumo da obra"], ["materiais", "Materiais"], ["mao", "Mão de obra"], ["escopo", "Escopo e responsabilidades"], ["valores", "Valores globais"], ["curva", "Curva de preços"], ["cron", "Cronogramas"], ["fotos", "Fotos executivas"], ["sistema", "Sistema ON (animação)"], ["acomp", "Acompanhamento da obra"], ["clientes", "Nossos clientes"], ["aceite", "Termo de aceite"]];
 window.propMerge = function m(a, b) {   // b sobrepõe a; objetos mesclam, arrays e valores substituem
   if (b === undefined || b === null) return a;
   if (Array.isArray(a) || Array.isArray(b) || typeof a !== "object" || typeof b !== "object" || a === null) return b;
