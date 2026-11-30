@@ -1218,10 +1218,11 @@ async function editor(id){
   const DISC={mt:["Média tensão","#1d3bff"],bt:["Baixa tensão","#2aa58a"],civil:["Civil","#b06ad9"],ip:["Iluminação pública","#e3a94b"],dados:["Dados","#d6119c"]};
   const PFIELDS=["planta_url","planta_tipo","planta_w","planta_h","escala_m_por_unid","planta_textos","planta_pdf","planta_pdf_pag","planta_pdf_k","planta_off_x","planta_off_y"];
   const swapPlanta=pl=>{PFIELDS.forEach(k=>{ORC[k]=pl&&pl[k]!==undefined?pl[k]:null})};
-  if(LOT){PLS=await todos(()=>O.from("orc_plantas").select("*").eq("orcamento_id",id).order("ordem").order("criado_em"));let sel=null;try{sel=localStorage.getItem("orc.pl."+id)}catch(e){}PLA=PLS.find(x=>x.id===sel)||PLS[0]||null;swapPlanta(PLA)}
-  const daPlanta=p=>!LOT||!PLA||(p&&p.planta_id===PLA.id);
-  const plantaIns=()=>LOT&&PLA?{planta_id:PLA.id}:{};
-  async function salvaPlantaCampos(upd){if(LOT&&PLA){await chk(O.from("orc_plantas").update(upd).eq("id",PLA.id));Object.assign(PLA,upd)}else await chk(O.from("orcamentos").update(upd).eq("id",ORC.id));Object.assign(ORC,upd)}
+  {PLS=await todos(()=>O.from("orc_plantas").select("*").eq("orcamento_id",id).order("ordem").order("criado_em"));let sel=null;try{sel=localStorage.getItem("orc.pl."+id)}catch(e){}PLA=PLS.find(x=>x.id===sel)||PLS[0]||null;if(LOT||PLA)swapPlanta(PLA)}
+  const MP=()=>LOT||PLS.length>0; // várias plantas (loteamento ou planta extra)
+  const daPlanta=p=>!MP()||!PLA||(p&&p.planta_id===PLA.id);
+  const plantaIns=()=>MP()&&PLA?{planta_id:PLA.id}:{};
+  async function salvaPlantaCampos(upd){if(MP()&&PLA){await chk(O.from("orc_plantas").update(upd).eq("id",PLA.id));Object.assign(PLA,upd)}else await chk(O.from("orcamentos").update(upd).eq("id",ORC.id));Object.assign(ORC,upd)}
   const PASTA=ORC.pasta_id?(await O.from("pastas").select("*").eq("id",ORC.pasta_id).single()).data:null;
   const MAT=Object.fromEntries(MATS.map(m=>[m.codigo,m]));
   const VIGR=Object.fromEntries(PV.map(p=>[p.material_codigo,p]));const VIG=Object.fromEntries(PV.map(p=>[p.material_codigo,+p.valor]));
@@ -1745,7 +1746,7 @@ async function editor(id){
   function fit(){if(!wrap)return;const r=wrap.getBoundingClientRect();if(!r.width)return;const s=Math.min(r.width/D.w,r.height/D.h)*.98;T={s,x:(r.width-D.w*s)/2,y:(r.height-D.h*s)/2};apply()}
   function centrar(p){if(!p||!wrap)return;const r=wrap.getBoundingClientRect();T.x=r.width/2-p.x*T.s;T.y=r.height/2-p.y*T.s;apply()}
   function zoomAt(f,cx,cy){const r=wrap.getBoundingClientRect();const minS=Math.min(r.width/D.w,r.height/D.h)*.5;const ns=Math.max(minS,Math.min(12,T.s*f));f=ns/T.s;T.x=cx-(cx-T.x)*f;T.y=cy-(cy-T.y)*f;T.s=ns;apply()}
-  function renderPlantas(){const el=$("#platabs");if(!el)return;if(!LOT){el.innerHTML="";return}
+  function renderPlantas(){const el=$("#platabs");if(!el)return;if(!MP()){el.innerHTML="";return}
     if(!el._ps){el._ps=1;["pointerdown","wheel","contextmenu","mousedown","touchstart"].forEach(t=>el.addEventListener(t,e=>e.stopPropagation()))}
     
     el.innerHTML=PLS.map(pl=>{const d=DISC[pl.disciplina]||["",""];const n=PTS.filter(p=>p.planta_id===pl.id).length;return `<button class="${PLA&&PLA.id===pl.id?"on":""}" data-pl="${pl.id}" title="${esc(d[0])} · ${n} pontos"><span class="d" style="background:${d[1]}"></span>${esc(pl.nome)}${PLA&&PLA.id===pl.id?` <span data-prn="${pl.id}" title="Renomear / disciplina">✎</span> <span data-pdel="${pl.id}" title="Excluir planta">🗑</span>`:""}</button>`}).join("")+(!SOVER?`<button class="add" id="plAdd">+ Planta</button>`:"");
@@ -1756,13 +1757,18 @@ async function editor(id){
     const ad=$("#plAdd",el);if(ad)ad.onclick=()=>modal(`<h2>Nova planta</h2><label class="fld">Nome<input name="nome" required value="${esc(`Planta ${PLS.length+1}`)}"></label><label class="fld">Disciplina<select name="disc">${Object.entries(DISC).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select></label><p class="note">Depois de criar, use o botão “Planta” para importar o PDF, a imagem ou o satélite desta planta.</p>`,async f=>{const r=await chk(O.from("orc_plantas").insert({orcamento_id:id,disciplina:f.disc,nome:f.nome.trim()||`Planta ${PLS.length+1}`,ordem:PLS.length}).select("*").single());PLS.push(r);ativaPlanta(r.id)})}
   function ativaPlanta(pid){const pl=PLS.find(x=>x.id===pid);if(!pl||pl===PLA)return;PLA=pl;try{localStorage.setItem("orc.pl."+id,pl.id)}catch(e){}swapPlanta(pl);escala=+ORC.escala_m_por_unid||0;D=dims();CAM=camVazia();camSel=null;selP=null;selV=null;
     setPlanta();renderMapbar();renderPlantas();renderPins();renderNet();renderLbls();renderHead();renderSide();camCarrega();requestAnimationFrame(()=>fit())}
+  function plantaExtra(){modal(`<h2>Incluir mais uma planta</h2><p class="note">A planta atual vira a aba “${esc("Planta 1")}” (nada muda nos pontos e na rede). A nova planta abre em outra aba; depois use o botão “Planta” para importar o PDF ou a imagem dela.</p><label class="fld">Nome da planta atual<input name="n1" value="Planta principal"></label><label class="fld">Nome da nova planta<input name="n2" required value="Subterrâneo"></label>`,async f=>{
+    const pl={orcamento_id:ORC.id,disciplina:"mt",nome:f.n1.trim()||"Planta 1",ordem:0};PFIELDS.forEach(k=>{pl[k]=ORC[k]===undefined?null:ORC[k]});
+    const r=await chk(O.from("orc_plantas").insert(pl).select("*").single());await chk(O.from("orc_pontos").update({planta_id:r.id}).eq("orcamento_id",ORC.id));
+    const r2=await chk(O.from("orc_plantas").insert({orcamento_id:ORC.id,disciplina:"bt",nome:f.n2.trim()||"Planta 2",ordem:1}).select("*").single());
+    try{localStorage.setItem("orc.pl."+ORC.id,r2.id)}catch(e){}location.reload()},"Criar")}
   async function viraLoteamento(){await chk(O.from("orcamentos").update({loteamento:true}).eq("id",ORC.id));const pl={orcamento_id:ORC.id,disciplina:"mt",nome:"Planta 1",ordem:0};PFIELDS.forEach(k=>{pl[k]=ORC[k]===undefined?null:ORC[k]});const r=await chk(O.from("orc_plantas").insert(pl).select("*").single());await chk(O.from("orc_pontos").update({planta_id:r.id}).eq("orcamento_id",ORC.id));try{localStorage.setItem("orc.pl."+ORC.id,r.id)}catch(e){}location.reload()}
   function renderMapbar(){
     const b=$("#mapbar");if(!b)return;
-    b.innerHTML=(colando?`<button class="btn on" id="mStopCol">⧉ Parar de colar</button>`:"")+`<button class="btn" id="bPlanta">Planta</button>${ORC.planta_url?`<button class="btn ${plantaOculta()?"on":""}" id="bOculta" title="Esconder a imagem da planta para a tela ficar mais leve (os pontos continuam)">${plantaOculta()?"👁 Mostrar planta":"🙈 Ocultar planta"}</button>`:""}<button class="btn ${placing?"on":""}" id="mPlace">${placing?"Cancelar":"+ Ponto"}</button>`
+    b.innerHTML=(colando?`<button class="btn on" id="mStopCol">⧉ Parar de colar</button>`:"")+`<button class="btn" id="bPlanta">Planta</button>${MP()?"":`<button class="btn" id="bPlExtra" title="Incluir outra planta neste orçamento (ex.: a do subterrâneo), em uma aba separada">＋ Planta</button>`}${ORC.planta_url?`<button class="btn ${plantaOculta()?"on":""}" id="bOculta" title="Esconder a imagem da planta para a tela ficar mais leve (os pontos continuam)">${plantaOculta()?"👁 Mostrar planta":"🙈 Ocultar planta"}</button>`:""}<button class="btn ${placing?"on":""}" id="mPlace">${placing?"Cancelar":"+ Ponto"}</button>`
       +(tracing?`<button class="btn on" id="mRede"><span class="dot" style="border-color:${TRM[tracing].cor}"></span>Concluir ${esc(TRM[tracing].nome)}${traceSobra!=null?` · sobra ${num(traceSobra)}%`:""}</button><button class="btn" id="mNovoT" title="Começa um novo trecho a partir de outro ponto, sem sair do traçado (Esc)">↦ Novo trecho</button><button class="btn" id="mTroca" title="Muda a configuração e continua traçando do ponto atual">⇄ Trocar configuração</button>`:`<button class="btn" id="mRede">${rotRede().btn}</button>`)
       +`<button class="btn ${calib?"on":""}" id="mCal">${calib?"Cancelar escala":"Escala"}</button><button class="btn" id="mKml" title="Camada KML (traçado importado) e símbolos">🗺 KML</button>${CAM.L.length?`<button class="btn" id="mKmlUn" title="Desfazer a última alteração da camada KML, símbolos e legendas (Ctrl+Z)">↩ Desfazer</button>`:""}`;
-    $("#bPlanta").onclick=plantaDialog;$("#bOculta")&&($("#bOculta").onclick=()=>{const v=!plantaOculta();try{localStorage.setItem(ocultaKey(),v?"1":"0")}catch(e){}if(v){img.removeAttribute("src")}setPlanta();renderMapbar();toast(v?"Planta oculta: a tela fica mais leve. Os pontos e a rede continuam.":"Planta visível.")});$("#mStopCol")&&($("#mStopCol").onclick=()=>{colando=null;renderMapbar();updHint()});
+    $("#bPlanta").onclick=plantaDialog;$("#bPlExtra")&&($("#bPlExtra").onclick=plantaExtra);$("#bOculta")&&($("#bOculta").onclick=()=>{const v=!plantaOculta();try{localStorage.setItem(ocultaKey(),v?"1":"0")}catch(e){}if(v){img.removeAttribute("src")}setPlanta();renderMapbar();toast(v?"Planta oculta: a tela fica mais leve. Os pontos e a rede continuam.":"Planta visível.")});$("#mStopCol")&&($("#mStopCol").onclick=()=>{colando=null;renderMapbar();updHint()});
     $("#mPlace").onclick=()=>{placing=!placing;tracing=null;anchor=null;calib=null;renderMapbar();updHint();renderPins()};
     $("#mNovoT")&&($("#mNovoT").onclick=()=>{anchor=null;renderPins();updHint();toast("Clique no ponto onde o novo trecho começa.")});
     $("#mTroca")&&($("#mTroca").onclick=()=>{_troca=true;$("#mRede").onclick()});
@@ -1854,7 +1860,7 @@ async function editor(id){
   let CAM=camVazia(),camSel=null,camMover=false,camTimer=null;const camHist=[];
   const camPush=()=>{camHist.push(JSON.stringify(CAM));if(camHist.length>60)camHist.shift()};
   function camDesfaz(){if(!camHist.length){toast("Nada para desfazer na camada.");return}CAM=Object.assign(camVazia(),JSON.parse(camHist.pop()));if(camSel&&!(CAM.L[camSel.li]&&CAM.L[camSel.li].V[camSel.i]))camSel=null;camSalva();renderKml();renderPins();renderSide();if($("#kpanel"))camPainel(true);toast("Desfeito.")}
-  const camDir=()=>`orcarede/camada/${ORC.id}${LOT&&PLA&&PLS[0]&&PLA.id!==PLS[0].id?"/"+PLA.id:""}`;
+  const camDir=()=>`orcarede/camada/${ORC.id}${MP()&&PLA&&PLS[0]&&PLA.id!==PLS[0].id?"/"+PLA.id:""}`;
   async function camCarrega(){try{const l=await sb.storage.from("negocios").list(camDir(),{limit:100,sortBy:{column:"name",order:"desc"}});
       const f=(l.data||[]).find(x=>/\.json$/i.test(x.name));if(f){const r=await sb.storage.from("negocios").download(`${camDir()}/${f.name}`);if(r.data){const o=JSON.parse(await r.data.text()),v=camVazia();CAM=Object.assign(v,o,{vis:Object.assign(v.vis,o.vis||{})})}}}catch(e){console.warn("camada",e)}
     renderKml()}
