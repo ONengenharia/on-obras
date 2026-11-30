@@ -369,6 +369,7 @@ body.curta #book,body.curta .bar{display:none!important}body:not(.curta) #curta{
 .cpg .ch{display:flex;gap:1.4em;justify-content:space-between;align-items:flex-start;font-size:.86em}.cpg .ch img{height:5.2em;width:auto;flex:none}
 .cpg .ce,.cpg .cc{display:flex;flex-direction:column;gap:.1em}.cpg .ce{flex:1}.cpg .cc{text-align:right}.cpg .ce b{font-size:1.15em;color:#0b2740}
 .cpg .ct{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid #2a78b4;border-bottom:1px solid #c5d6e4;padding:.45em 0;font-size:1.15em;color:#0b2740}.cpg .ct span{font-weight:600}
+.cpg .cfo{display:grid;gap:.6em}.cpg .cfo figure{margin:0}.cpg .cfo img{width:100%;height:9em;object-fit:cover;border-radius:.3em;display:block}.cpg .cfo figcaption{font-size:.82em;color:#5b6b7a;margin-top:.2em}
 .cpg .ci{margin:0}.cpg .cb{display:flex;flex-direction:column;gap:.05em}.cpg .cb b{color:#0b2740}
 .cpg .cv2{display:flex;justify-content:space-between;gap:1em;font-size:.92em;border-top:1px solid #e1eaf2;border-bottom:1px solid #e1eaf2;padding:.35em 0}
 .cpg h4{margin:.35em 0 0;font-size:.95em;letter-spacing:.06em;color:#fff;background:#2a78b4;padding:.25em .6em;border-radius:.3em}
@@ -706,6 +707,7 @@ ${(c.blocos||[]).filter(b=>b.t||b.itens).map(b=>`<div class="cb">${b.t?`<b>${esc
 <h4>PRODUTOS</h4><table class="tb"><thead><tr><th>ITEM</th><th class="l">NOME</th><th>UND.</th><th>QTD.</th><th>VR. UNIT.</th><th>SUBTOTAL</th></tr></thead><tbody>${itens.map((i,k)=>`<tr><td>${k+1}</td><td class="l">${esc(i.nome)}</td><td>${esc(i.und||'UN')}</td><td>${nbr(i.qtd,2)}</td><td>${nbr(i.unit,2)}</td><td>${nbr((+i.qtd||0)*(+i.unit||0),2)}</td></tr>`).join('')}</tbody></table>
 <div class="tt"><span>TOTAL</span><b>R$ ${nbr(tot,2)}</b></div>
 ${par.length?`<h4>DADOS DO PAGAMENTO</h4><table class="tb"><thead><tr><th>VENCIMENTO</th><th>VALOR DA PARCELA</th><th>FORMA DE PAGAMENTO</th><th class="l">OBSERVAÇÃO</th></tr></thead><tbody>${par.map(p=>`<tr><td>${esc(dBR(p.venc))}</td><td>${nbr(p.valor,2)}</td><td>${esc(p.forma||'')}</td><td class="l">${esc(p.obs||'')}</td></tr>`).join('')}</tbody></table>`:''}
+${(()=>{const F=(c.fotos||[]).map((u,i)=>({u,l:(c.legendas||[])[i]||''})).filter(x=>x.u);if(!F.length)return'';return `<h4>${esc(c.fotosTit||'FOTOS')}</h4><div class="cfo" style="grid-template-columns:repeat(${F.length<3?F.length:3},1fr)">${F.map(x=>`<figure><img src="${esc(x.u)}" alt="">${x.l?`<figcaption>${esc(x.l)}</figcaption>`:''}</figure>`).join('')}</div>`})()}
 ${c.obs?`<h4>OBSERVAÇÕES</h4><div class="co">${nlq(c.obs).map(x=>`<p>${rich(x)}</p>`).join('')}</div>`:''}
 <div class="cs"><i></i><span>Assinatura do cliente</span></div>`}
 function fitCurta(pg){const cin=pg.querySelector('.cin');if(!cin)return;let k=1.9;cin.style.setProperty('--k',k);let n=0;while(cin.scrollHeight>cin.clientHeight+1&&k>1.05&&n++<30){k-=.05;cin.style.setProperty('--k',k.toFixed(2))}}
