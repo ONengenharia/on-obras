@@ -294,6 +294,7 @@ img.logo{width:auto;height:38px;border-radius:0;object-fit:contain;background:no
 .rzR .pick{gap:4px}.rzR .lb{font-size:10.5px;padding:2px 7px}
 .rz .btn{padding:5px 10px;font-size:12px}.rz .note{font-size:10.5px}
 .vtile .pvtxt{display:block;font-size:12.5px;font-weight:700;margin-top:6px;opacity:.95;text-align:center}.vtile .pvtxt:empty{display:none}
+.gcac{position:absolute;left:0;right:0;top:100%;z-index:80;background:var(--panel);border:1px solid var(--line,#ccd);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:300px;overflow:auto;margin-top:2px}.gcac button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;cursor:pointer;color:inherit;font:inherit}.gcac button:hover{background:rgba(37,99,235,.1)}.gcac small{display:block;opacity:.7;font-size:11.5px}.gcac .gcn{padding:8px 10px;font-size:12px;opacity:.75}
 </style>
 <script src="vendor/supabase.js"></script>
 <script src="js/config.js"></script>
@@ -858,6 +859,22 @@ async function abrir(id,manter){
       if(!upd)await salvarCampos(c,{cadastro:{...cd,gc_id:String(d.id)}});
       st.textContent="✓ "+(upd?"Atualizado":d.novo?"Cadastrado":"Já existia · vinculado")+" no Gestão Click · código "+(d.id||cd.gc_id);gcB.textContent="Atualizar no Gestão Click";toast(upd?"Cliente atualizado no Gestão Click.":d.novo?"Cliente cadastrado no Gestão Click.":"Cliente já existia no Gestão Click; vinculado.")};
     try{const ci=gb.querySelector('[data-f="cidade"]');if(ci)CID.attach(ci,{ufHint:()=>{const u=gb.querySelector('[data-cad="uf"]');return u?u.value:""},onSel:e=>{const u=gb.querySelector('[data-cad="uf"]');if(u&&!u.disabled&&u.value!==e.uf){u.value=e.uf;u.dispatchEvent(new Event("change",{bubbles:true}))}}})}catch(e){}
+    /* busca de clientes do Gestão Click enquanto digita no nome do cliente */
+    {const ci=gb.querySelector('[data-f="cliente"]');if(ci&&!ci.disabled){ci.removeAttribute("list");const box=document.createElement("div");box.className="gcac";box.hidden=true;ci.parentElement.style.position="relative";ci.parentElement.appendChild(box);let tm=null,seq=0,R=[];
+      const fecha=()=>{box.hidden=true};
+      const pega=async g=>{fecha();const en=((g.enderecos||[])[0]||{}).endereco||{},doc=String(g.cnpj||g.cpf||"").replace(/\D/g,""),fone=String(g.celular||g.telefone||"").replace(/\D/g,"");
+        const cad={...(c.cadastro||{})};const put=(k,v)=>{if(v&&!cad[k])cad[k]=String(v)};
+        cad.gc_id=String(g.id);put("tipo_pessoa",g.tipo_pessoa);put("doc",doc);put("razao",g.razao_social);put("email",g.email);put("cep",String(en.cep||"").replace(/\D/g,""));put("endereco",en.logradouro);put("numero",en.numero);put("complemento",en.complemento);put("bairro",en.bairro);put("uf",en.estado);
+        const campos={cliente:String(g.nome||"").trim(),cadastro:cad};if(!c.fone&&fone)campos.fone=fone;if(!c.cidade&&en.nome_cidade)campos.cidade=en.nome_cidade+(en.estado?" ("+en.estado+")":"");
+        if(c.quadro==="solar"&&(/^novo neg[oó]cio/i.test(String(c.titulo||"").trim())||!String(c.titulo||"").trim()||String(c.titulo).trim()===String(c.cliente||"").trim()))campos.titulo=campos.cliente;
+        ci.value=campos.cliente;if(await salvarCampos(c,campos)){toast("✓ Dados do cliente puxados do Gestão Click (código "+g.id+").");render();abrir(c.id,true)}};
+      ci.addEventListener("input",()=>{clearTimeout(tm);const q=ci.value.trim();if(q.length<3){fecha();return}
+        tm=setTimeout(async()=>{const my=++seq;box.hidden=false;box.innerHTML='<div class="gcn">Buscando no Gestão Click…</div>';
+          const {data}=await sb.functions.invoke("gestaoclick",{body:{empresa:c.quadro==="solar"?"solar":"eletrica",acao:"clientes_listar",limite:8,nome:q}}).catch(()=>({}));if(my!==seq)return;
+          R=((data&&data.dados&&data.dados.data)||[]);if(!R.length){box.innerHTML='<div class="gcn">Nenhum cliente no Gestão Click com esse nome.</div>';return}
+          box.innerHTML=R.map((g,k)=>{const en=((g.enderecos||[])[0]||{}).endereco||{};return `<button type="button" data-k="${k}"><b>${esc(g.nome)}</b><small>${esc([g.cnpj||g.cpf,en.nome_cidade&&(en.nome_cidade+(en.estado?"/"+en.estado:"")),g.celular||g.telefone].filter(Boolean).join(" · "))}</small></button>`}).join("");
+          box.querySelectorAll("[data-k]").forEach(b=>b.onmousedown=e=>{e.preventDefault();pega(R[+b.dataset.k])})},450)});
+      ci.addEventListener("blur",()=>setTimeout(fecha,150));ci.addEventListener("keydown",e=>{if(e.key==="Escape")fecha()})}}
     if(gcB)gb.querySelectorAll('[data-f="cliente"],[data-f="fone"],[data-f="cidade"],[data-cad]').forEach(el=>el.addEventListener("change",()=>{if((c.cadastro||{}).gc_id){const st=$("#gcSt",gb);if(st)st.textContent="● Alterado · clique em “Atualizar no Gestão Click”"}}));
     {const ir=$("#gcIr",gb);if(ir)ir.onclick=()=>{const t=gb.querySelector('.tabs [data-t="orc"]')||document.querySelector('.tabs [data-t="orc"]');if(t)t.click()}}
     const gcO=$("#gcOrc",gb);if(gcO)gcO.onclick=async()=>{const cd=c.cadastro||{};const go=cd.gc_orc||{};const upd=!!go.id;const st=$("#gcOrcSt",gb);
