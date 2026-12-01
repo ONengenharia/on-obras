@@ -2699,7 +2699,7 @@ async function editor(id){
    ["fotosc","Fotos (opcional)",[["curta.fotosTit","Título da seção (ex.: Fotos do local)"],["curta.fotos.0","Foto 1","foto"],["curta.legendas.0","Legenda da foto 1"],["curta.fotos.1","Foto 2","foto"],["curta.legendas.1","Legenda da foto 2"],["curta.fotos.2","Foto 3","foto"],["curta.legendas.2","Legenda da foto 3"],["curta.fotos.3","Foto 4","foto"],["curta.legendas.3","Legenda da foto 4"],["curta.fotos.4","Foto 5","foto"],["curta.legendas.4","Legenda da foto 5"],["curta.fotos.5","Foto 6","foto"],["curta.legendas.5","Legenda da foto 6"]]]];
   async function propBaseCurta(){
     const b=propBase(),hoje=new Date();let cad={},neg={},gcnum="";
-    try{const nid=ORC.negocio_id||((PAS.find(p=>p.id===ORC.pasta_id)||{}).negocio_id)||null;
+    try{const nid=ORC.negocio_id||(PASTA&&PASTA.negocio_id)||null;
       if(nid){const r=await sb.from("negocios").select("*").eq("id",nid).maybeSingle();neg=r.data||{};cad=neg.cadastro||{};gcnum=String((cad.gc_orc||{}).codigo||"")}}catch(e){}
     const so=v=>String(v||"").replace(/\D/g,"");
     const cep=so(cad.cep),doc=so(cad.doc),fn=so(neg.fone||"");
@@ -2763,6 +2763,8 @@ async function editor(id){
     await propCarregar();
     if(!kmlOn())await camCarrega();
     if(!PROPOK){el.innerHTML=`<div class="pload"><b>A proposta em revista ainda não foi liberada no banco de dados.</b><br>Assim que a estrutura for criada, esta aba abre aqui, já preenchida com os dados do orçamento.</div>`;return}
+    let GCN="";try{const nid=ORC.negocio_id||(PASTA&&PASTA.negocio_id)||null;if(nid){const r=await sb.from("negocios").select("cadastro").eq("id",nid).maybeSingle();GCN=String((((r.data||{}).cadastro||{}).gc_orc||{}).codigo||"").trim()}}catch(e){}
+    const gcFmt=()=>GCN?(/^\d+$/.test(GCN)?`${GCN.padStart(5,"0")}/${new Date().getFullYear()}`:GCN):"";
     if(!PROP)PROP={orcamento_id:ORC.id,dados:propBase(),versao:1,status:"rascunho"};
     else{PROP.dados=propMerge(PROP_PADRAO,PROP.dados||{});const CUR=PROP.dados.modelo==="curta";
       if(!CUR&&(PROP.status||"rascunho")==="rascunho"&&/_/.test(PROP.dados.cliente.nome||"")){PROP.dados.cliente.nome=String(PROP.dados.cliente.nome).replace(/_/g," ").replace(/^\s*\d+\s+/,"").replace(/\s+/g," ").trim();propSujo=true}
@@ -2773,6 +2775,7 @@ async function editor(id){
           NUM.forEach(p=>setv(PROP.dados,p,gp(b,p)));
           if(confirm("A precificação mudou desde a última vez que a proposta foi salva.\n\nOs VALORES da proposta foram atualizados.\n\nQuer também refazer a LISTA DE MATERIAIS e as PARCELAS do cronograma a partir do orçamento? (o que você editou nessas duas partes será substituído)\n\nOK = refazer · Cancelar = manter o que está escrito"))TXT.forEach(p=>setv(PROP.dados,p,gp(b,p)));
           setv(PROP.dados,"_ref",gp(b,"_ref"));propSujo=true;toast("Valores atualizados conforme a precificação. Se algo saiu errado, use “↶ Desfazer atualização”.")}}}
+    if(GCN&&(PROP.status||"rascunho")==="rascunho"&&PROP.dados.modelo!=="curta"){const o=PROP.dados.orc||(PROP.dados.orc={});const n0=String(o.numero||"").match(/^0*(\d+)/);if(!n0||n0[1]!==GCN.replace(/^0+/,"")){o.numero=gcFmt();propSujo=true;toast("Nº da proposta atualizado com o orçamento "+GCN+" do Gestão Click.")}}
     desenhaProp();
   }
   function desenhaProp(){
