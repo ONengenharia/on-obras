@@ -1141,7 +1141,7 @@ function propostaHTML(){
     const row=(ic,titulo,sub,base,extra)=>`<div class="eqr"><div class="ico">${iconProd(ic)}</div><div class="eqt"><h4>${titulo}</h4>${sub?`<b>${pesc(sub)}</b>`:""}</div><ul>${li(base.map(x=>pesc(x)))}${li(extra.map(x=>pesc(x)))}</ul></div>`;
     const rows=[
       row("mod",`Módulos fotovoltaicos · ${r.modulos} un.`,(mod.marca+" "+mod.modelo).trim()||`${mod.wp} Wp`,[`Potência ${mod.wp} Wp · ${num(r.kwp,2)} kWp no total`,`Dimensões ${mod.comp} × ${mod.larg} mm`,`Voc ${mod.voc} V · Isc ${mod.isc} A · Vmp ${mod.vmp} V · Imp ${mod.imp} A`,`Coeficiente de temperatura da potência ${num(mod.coefP,2)} %/°C`,`Garantia de desempenho de ${mod.garantia||25} anos, conforme o fabricante`].concat((mod.det||[]).slice(0,5).map(x=>"§"+x)),porCat.mod),
-      row("inv",`Inversor · ${r.qtdInv} un.`,(inv.marca+" "+inv.modelo).trim(),[`Potência ${num(inv.kw,1)} kW (CA) · ${inv.fases===1?"monofásico":inv.fases===2?"bifásico":"trifásico"}`,`${inv.mppt} MPPT · ${inv.strMppt} string(s) por MPPT`,`Tensão máxima CC ${inv.vmax} V · corrente máx. por MPPT ${inv.iscMax} A`].concat((inv.det||[]).slice(0,5).map(x=>"§"+x)).concat((r.maisMod>0&&!(typeof hibAtivo==="function"&&(hibAtivo()||offAtivo()||zeroAtivo())))?[`¶Comporta mais ${r.maisMod} módulo${r.maisMod>1?"s":""} de capacidade`]:[]),porCat.inv),
+      row("inv",`Inversor · ${r.qtdInv} un.`,(inv.marca+" "+inv.modelo).trim(),[`Potência ${num(inv.kw,1)} kW (CA) · ${inv.fases===1?"monofásico":inv.fases===2?"bifásico":"trifásico"}`,`${inv.mppt} MPPT · ${inv.strMppt} string(s) por MPPT`,`Tensão máxima CC ${inv.vmax} V · corrente máx. por MPPT ${inv.iscMax} A`].concat((inv.det||[]).slice(0,5).map(x=>"§"+x)).concat((r.maisMod>0&&!(typeof hibAtivo==="function"&&(hibAtivo()||offAtivo()||zeroAtivo())))?[`¶Comporta mais ${r.maisMod} módulo${r.maisMod>1?"s":""} de capacidade`]:[]).concat((typeof zeroAtivo==="function"&&zeroAtivo())?[($("zg-ja")&&$("zg-ja").checked)?"Controle de injeção zero: utiliza o medidor/TC já existente do cliente":"Controle de injeção zero: medidor/TC incluso (limita a injeção na rede a zero)"]:[]),porCat.inv),
       ...(typeof hibBatRow==="function"&&hibAtivo()?[hibBatRow(row)]:[]),
       row("estr","Estrutura de fixação",`Para ${r.tel.nome.toLowerCase()}`,[`Estrutura selecionada: ${r.tel.nome.toLowerCase()}`,`${r.modulos} módulos fixados em perfis e fixadores`,`Área útil estimada de ${num(r.areaTotal,1)} m²`],porCat.estr),
       row("cabo","Cabos e conectores","",[`Cabos CC solares e conectores MC4 para ${num(r.kwp,2)} kWp`,`Cabeamento CA até o quadro de entrada`],porCat.cabo),
@@ -2481,7 +2481,7 @@ function estForcaOn(){
   const cur=EST.cur; EST.data[cur]=slotGet(); EST.cur="on"; let s=EST.data.on; delete EST.data.on; if(!s) s=slotNovo(EST.data[cur]); slotSet(s);
 }
 function estGo(to){
-  if(to===EST.cur||!ISADM&&to!=="on") return;
+  if(to===EST.cur||!ISADM&&to!=="on"&&to!=="zero") return;
   const prev=EST.cur; EST.data[prev]=slotGet(); EST.cur=to;
   let s=EST.data[to]; delete EST.data[to]; if(!s) s=slotNovo(EST.data[prev]);
   slotSet(s); hibRender(); estUi();
@@ -2491,7 +2491,7 @@ function estUi(){
   document.body.classList.toggle("est-off",typeof EST!=="undefined"&&EST.cur==="off"); document.body.classList.toggle("est-zero",zgOn());
   const bar=$("est-bar"); if(!bar) return;
   bar.querySelectorAll("[data-est]").forEach(b=>{ const k=b.dataset.est, on=EST.cur===k; b.classList.toggle("alt",!on); b.setAttribute("aria-pressed",on);
-    const bloq=!ISADM&&k!=="on"; b.disabled=bloq;
+    const bloq=!ISADM&&k!=="on"&&k!=="zero"; b.disabled=bloq;
     b.textContent=({on:"On-grid",hib:"Híbrido",off:"Off-grid",zero:"Zero grid"})[k]+(bloq?" (em breve)":""); });
   const n=$("est-note"); if(n) n.textContent=EST.cur==="on"?"":EST.cur==="hib"?"Estudo híbrido: tem o seu próprio valor, margem e DRE.":EST.cur==="zero"?"Estudo zero grid: gera direto na carga, sem injeção e sem Fio B. Tem o seu próprio valor, margem e DRE.":"Estudo off-grid: tem o seu próprio valor, margem e DRE (sem payback).";
 }
@@ -2634,9 +2634,10 @@ function concAviso(){
   v.insertAdjacentHTML("afterbegin",`<section class="card" id="zg-card"><h2>Zero grid: geração direto na carga</h2>
    <p class="note" style="margin:0 0 8px">Não há injeção na rede nem Fio B. A geração só vale até a carga do momento; o que passar disso é cortado pelo inversor (controle de injeção zero).</p>
    <label>Consumo atendido direto pela geração (%)<input id="zg-sim" type="number" min="0" max="100" step="1" value="70"></label>
+   <label class="tg" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="zg-ja"> Cliente já possui o medidor/TC de controle de injeção</label>
    <p class="note" style="margin:6px 0 0">Informe a parte do consumo que acontece durante o dia, com o sol (carga simultânea). Dimensiona a potência e limita a economia a essa parte.</p></section>`);
   const st=document.createElement("style"); st.textContent="body:not(.est-zero) #zg-card{display:none}body.est-zero #view-ent section.card:has(#ucs-list),body.est-zero #view-ent details:has(#ucs-list){display:none!important}"; document.head.appendChild(st);
-  $("zg-sim").addEventListener("input",()=>{ try{ calc(); }catch(e){} });
+  $("zg-sim").addEventListener("input",()=>{ try{ calc(); }catch(e){} }); $("zg-ja").addEventListener("change",()=>{ try{ calc(); }catch(e){} });
 })();
 
 integrar();
