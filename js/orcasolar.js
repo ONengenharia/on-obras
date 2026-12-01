@@ -1197,7 +1197,7 @@ function propostaHTML(){
     paginas=fins.length?[RM(quem+det),ger,proj,prod,RM(pag),RM(ecoParc),ret,RM(amb),RM(paginaAceite(r,I,hoje,validade,ref,pp,dataVer||hoje))]:[RM(quem+det),ger,proj,prod,RM(pag+pagEco),ret,RM(amb),RM(paginaAceite(r,I,hoje,validade,ref,pp,dataVer||hoje))];
   }
   let seguroP=[]; if(comSeg){ seguroP=paginasSeguro(nome,seg,0,0,LOGO); }
-  const todas=(typeof offAtivo==="function"&&offAtivo())?[...offPaginas(r,I,hoje,validade,ref,pp,dataVer||hoje),...seguroP]:[...paginas.slice(0,-1),...(typeof hibPagina==="function"?hibPagina(r):[]),paginas[paginas.length-1],...seguroP];
+  const todas=(typeof offAtivo==="function"&&offAtivo())?[...offPaginas(r,I,hoje,validade,ref,pp,dataVer||hoje),...seguroP]:[...paginas.slice(0,-1),...(typeof hibPagina==="function"?hibPagina(r):[]),...(typeof zeroPagina==="function"?zeroPagina(r):[]),paginas[paginas.length-1],...seguroP];
   const total=1+todas.length;
   const head=()=>`<header class="ph"><img src="${LOGO}" alt="ON Engenharia"><span>Proposta comercial · ${pesc(nome)}</span></header>`;
   const foot=n=>`<footer class="pf"><div class="pf1"><b>Proposta ${pesc(ref)}</b><span>Folha ${n} de ${total}</span></div><div class="pf2">${pesc(CONFIG.empresa||"ON Engenharia")} · ${pesc(CONFIG.contato||"")} · <a href="https://onengenhariaeletrica.com.br/">onengenhariaeletrica.com.br</a> · <a href="https://www.instagram.com/on_engenharia_/">@on_engenharia_</a></div></footer>`;
@@ -2522,7 +2522,7 @@ function propBase(){
   }
   if(EST.cur==="zero"){ return _ph0()
     .replace("Sistema conectado à rede, sem baterias, com manutenção simples.","Sistema conectado à rede com limitação de injeção (zero grid): a energia gerada é consumida diretamente pelas cargas, sem injeção na rede e sem cobrança de Fio B.")
-    .replace("A energia gerada acima do consumo vira crédito na rede, válido por 60 meses.","Zero grid: a geração é limitada à carga do momento, sem injeção na rede e sem créditos de energia. O sistema reduz a produção quando a carga é menor que a geração.")
+    .replace("A energia gerada acima do consumo vira crédito na rede, válido por 60 meses.","Zero grid: a geração é limitada à carga do momento, sem injeção na rede e sem créditos de energia. Foi considerado que "+num(Math.min(100,Math.max(0,+$("zg-sim").value||0)),0)+"% do consumo ocorre durante o dia; o restante continua sendo fornecido pela rede e cobrado normalmente.")
     .replace("com o Fio B escalonado pela Lei 14.300.","sem injeção na rede e, portanto, sem cobrança de Fio B.")
     .replace(/\*\*\*\* Após[^<]*?do Fio B\./,"**** Sem injeção na rede: não há cobrança de Fio B.")
     .replace("do consumo compensado","do consumo atendido pela geração"); }
@@ -2633,11 +2633,57 @@ function concAviso(){
   const v=$("view-sis"); if(!v||$("zg-card")) return;
   v.insertAdjacentHTML("afterbegin",`<section class="card" id="zg-card"><h2>Zero grid: geração direto na carga</h2>
    <p class="note" style="margin:0 0 8px">Não há injeção na rede nem Fio B. A geração só vale até a carga do momento; o que passar disso é cortado pelo inversor (controle de injeção zero).</p>
-   <label>Parte do consumo médio atendida direto pela geração (%)<input id="zg-sim" type="number" min="0" max="100" step="1" value="100"></label>
+   <label>Parte do consumo médio que acontece de dia, com sol (%)<input id="zg-sim" type="number" min="0" max="100" step="1" value="70"></label>
    <label class="tg" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="zg-ja"> Cliente já possui o medidor/TC de controle de injeção</label>
-   <p class="note" style="margin:6px 0 0">100% mantém o consumo médio mensal informado como base do dimensionamento (a carga já é diurna). Se parte do consumo ocorre à noite e não pode ser atendida, reduza aqui.</p></section>`);
+   <div id="zg-chart" style="margin:10px 0 0"></div>
+   <p class="note" style="margin:6px 0 0">O sistema é dimensionado só para essa parte. O restante (noite) continua vindo da rede e pago na fatura, e entra no estudo de viabilidade. O gráfico abaixo mostra a curva de geração contra a de consumo.</p></section>`);
   const st=document.createElement("style"); st.textContent="body:not(.est-zero) #zg-card{display:none}body.est-zero #view-ent section.card:has(#ucs-list),body.est-zero #view-ent details:has(#ucs-list){display:none!important}"; document.head.appendChild(st);
   $("zg-sim").addEventListener("input",()=>{ try{ calc(); }catch(e){} }); $("zg-ja").addEventListener("change",()=>{ try{ calc(); }catch(e){} });
 })();
+
+/* ---- Zero grid: curva de geração x curva de consumo (dia típico) ---- */
+function zgPerfil(r){
+  const z=Math.min(1,Math.max(0,(+$("zg-sim").value||0)/100)), Ld=r.cons/30, Gd=r.gerMes/30;
+  const day=h=>h>=7&&h<=17, nd=11, nn=13, sh=h=>(h>=6&&h<=17)?Math.pow(Math.sin(Math.PI*(h+.5-6)/12),1.4):0;
+  const S=[...Array(24).keys()].reduce((a,h)=>a+sh(h),0);
+  const g=[...Array(24).keys()].map(h=>Gd*sh(h)/S), l=[...Array(24).keys()].map(h=>day(h)?Ld*z/nd:Ld*(1-z)/nn), u=g.map((x,i)=>Math.min(x,l[i]));
+  const sg=g.reduce((a,b)=>a+b,0), sl=l.reduce((a,b)=>a+b,0), su=u.reduce((a,b)=>a+b,0);
+  return {g,l,u,sg,sl,su,apr:sg?su/sg:0,cob:sl?su/sl:0,z};
+}
+function zgSvg(r,Hh=190){
+  const p=zgPerfil(r), W=560,L=40,Rr=14,T=14,B=30, iw=W-L-Rr, ih=Hh-T-B, mx=Math.max(...p.g,...p.l)*1.2||1;
+  const x=h=>L+h/24*iw, y=v=>T+(1-v/mx)*ih;
+  const area=a=>`M${x(0)},${y(0)} `+a.map((v,i)=>`L${x(i)},${y(v)} L${x(i+1)},${y(v)}`).join(" ")+` L${x(24)},${y(0)} Z`;
+  let o=`<svg viewBox="0 0 ${W} ${Hh}" class="chart" role="img" aria-label="Curva de geração e de consumo ao longo do dia" style="width:100%;max-width:640px;height:auto;display:block;color:inherit">`;
+  for(let k=0;k<=3;k++){ const v=mx*k/3; o+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".15"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="currentColor" opacity=".7">${num(v,v<10?1:0)}</text>`; }
+  [0,3,6,9,12,15,18,21,24].forEach(h=>{ o+=`<text x="${x(h)}" y="${Hh-12}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".7">${h} h</text>`; });
+  o+=`<path d="${area(p.g)}" fill="#e0a800" opacity=".28"/><path d="${area(p.u)}" fill="#1f8a4c" opacity=".55"/>`;
+  o+=`<polyline points="${p.g.map((v,i)=>`${x(i+.5)},${y(v)}`).join(" ")}" fill="none" stroke="#e0a800" stroke-width="2.2"/>`;
+  o+=`<polyline points="${p.l.map((v,i)=>`${x(i)},${y(v)} ${x(i+1)},${y(v)}`).join(" ")}" fill="none" stroke="#64ABDE" stroke-width="2.6"/>`;
+  o+=`<text x="${L+4}" y="${T+10}" font-size="10" fill="currentColor" opacity=".7">kW</text></svg>`;
+  const leg=`<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11px;margin-top:4px"><span><i style="display:inline-block;width:10px;height:3px;background:#e0a800;vertical-align:middle"></i> Geração</span><span><i style="display:inline-block;width:10px;height:3px;background:#64ABDE;vertical-align:middle"></i> Consumo</span><span><i style="display:inline-block;width:10px;height:8px;background:#1f8a4c;opacity:.6;vertical-align:middle"></i> Geração aproveitada</span></div>`;
+  const cap=`<div style="font-size:11px;margin-top:4px;opacity:.85">Dia típico: geração ${num(p.sg,0)} kWh · consumo ${num(p.sl,0)} kWh · aproveitada ${num(p.su,0)} kWh (${num(p.apr*100,0)}% da geração, cobrindo ${num(p.cob*100,0)}% do consumo). Curva estimada: consumo de dia concentrado das 7 h às 18 h.</div>`;
+  return o+leg+cap;
+}
+function zgRender(){ const el=$("zg-chart"); if(!el) return; if(!zgOn()||typeof R==="undefined"||!R){ el.innerHTML=""; return; } try{ el.innerHTML=zgSvg(R); }catch(e){ el.innerHTML=""; } }
+(function(){ const c0=calc; calc=function(){ const r=c0.apply(this,arguments); try{ zgRender(); }catch(e){} return r; }; })();
+
+function zeroPagina(r){
+  if(!zeroAtivo()) return [];
+  const p=zgPerfil(r), z=Math.round(p.z*100);
+  return [`<h2>Zero grid: geração direto na carga</h2>
+   <p class="lead">O sistema foi dimensionado para o consumo que acontece durante o dia, com sol. Não há injeção de energia na rede nem cobrança de Fio B: o inversor limita a geração à carga do momento.</p>
+   <h3 class="sub">Curva de geração e de consumo (dia típico)</h3>
+   ${zgSvg(r,200)}
+   <h3 class="sub">O que isso significa para a sua conta</h3>
+   <table class="data tight"><tbody>
+    <tr><td>Consumo médio mensal</td><td>${num(r.cons,0)} kWh</td></tr>
+    <tr><td>Parte do consumo durante o dia (atendida pelo sistema)</td><td>${z}%</td></tr>
+    <tr><td>Geração média mensal</td><td>${num(r.gerMes,0)} kWh</td></tr>
+    <tr><td>Fatura média mensal antes</td><td>${brl2(r.contaAntes)}</td></tr>
+    <tr><td>Fatura média mensal depois</td><td><b>${brl2(r.contaDepois)}</b></td></tr>
+   </tbody></table>
+   <p class="small">A parte do consumo fora do horário solar (${100-z}%) continua sendo fornecida pela rede e cobrada normalmente, incluindo o custo de disponibilidade. Estimativa com curva de carga típica; o resultado real depende do perfil de uso do cliente.</p>`];
+}
 
 integrar();
