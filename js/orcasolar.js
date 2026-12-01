@@ -373,7 +373,7 @@ function compute(){
   const anos=25, wp=mod.wp, sim=(zgOn()?1:v("simult")/100), degr=T.degr/100;
   const PR = 1 - v("perdas")/100;
   if (!(hsp>0 && cons>0 && wp>0 && PR>0)) return null;
-  const compensavel = Math.max(cons - fee, 0)*(zgOn()?Math.min(1,Math.max(0,v("zg-sim")/100)):1);
+  const compensavel = Math.max(cons - fee, 0)*(zgOn()?Math.min(1,Math.max(0,v("zg-sim")/100))*Math.min(1,Math.max(0,v("zg-cob")/100)):1);
   const UCS=(zgOn()?[]:ucsAtivas(aum)), consEx=UCS.reduce((s,u)=>s+u.cons,0), consAll=cons+consEx;
   const alvo = Math.max(0,(meta>1 ? cons*meta : Math.min(cons*meta, compensavel)) + UCS.reduce((s,u)=>s+(meta>1?u.cons*meta:Math.min(u.cons*meta,u.comp)),0) - rateio);
   const kwhKwp = hsp*T.dias*PR;
@@ -2477,13 +2477,15 @@ function slotSet(s){
   try{ renderEditor(); }catch(e){} try{ updateMargemLabel(); }catch(e){}
 }
 function slotNovo(base){ const s=clone(base); s.f.kitcot=""; if("invsel" in s.f) s.f.invsel="auto"; s.real={}; s.hib=[]; return s; }
+const ZGDEF=c=>/^B1/.test(c)?30:/^B2/.test(c)?70:50;
+function zgNovoSlot(s){ s.f["zg-sim"]=String(ZGDEF($("pclasse").value||"")); s.f["zg-cob"]="100"; }
 function estForcaOn(){
   const cur=EST.cur; EST.data[cur]=slotGet(); EST.cur="on"; let s=EST.data.on; delete EST.data.on; if(!s) s=slotNovo(EST.data[cur]); slotSet(s);
 }
 function estGo(to){
   if(to===EST.cur||!ISADM&&to!=="on"&&to!=="zero") return;
   const prev=EST.cur; EST.data[prev]=slotGet(); EST.cur=to;
-  let s=EST.data[to]; delete EST.data[to]; if(!s) s=slotNovo(EST.data[prev]);
+  let s=EST.data[to]; delete EST.data[to]; if(!s){ s=slotNovo(EST.data[prev]); if(to==="zero") zgNovoSlot(s); }
   slotSet(s); hibRender(); estUi();
   try{ renderPreco(); }catch(e){} calc();
 }
@@ -2500,7 +2502,7 @@ function runAs(key,fn){
   if(key===EST.cur) return fn();
   const blk=VERBLK, back=EST.cur; VERBLK=true;
   EST.data[back]=slotGet(); EST.cur=key;
-  let s=EST.data[key]; delete EST.data[key]; if(!s) s=slotNovo(EST.data[back]);
+  let s=EST.data[key]; delete EST.data[key]; if(!s){ s=slotNovo(EST.data[back]); if(key==="zero") zgNovoSlot(s); }
   try{ slotSet(s); hibRender(); calc(); return fn(); }
   finally{ EST.data[key]=slotGet(); EST.cur=back; const b=EST.data[back]; delete EST.data[back]; slotSet(b); hibRender(); calc(); VERBLK=blk; }
 }
@@ -2522,7 +2524,7 @@ function propBase(){
   }
   if(EST.cur==="zero"){ return _ph0()
     .replace("Sistema conectado à rede, sem baterias, com manutenção simples.","Sistema conectado à rede com limitação de injeção (zero grid): a energia gerada é consumida diretamente pelas cargas, sem injeção na rede e sem cobrança de Fio B.")
-    .replace("A energia gerada acima do consumo vira crédito na rede, válido por 60 meses.","Zero grid: a geração é limitada à carga do momento, sem injeção na rede e sem créditos de energia. Foi considerado que "+num(Math.min(100,Math.max(0,+$("zg-sim").value||0)),0)+"% do consumo ocorre durante o dia; o restante continua sendo fornecido pela rede e cobrado normalmente.")
+    .replace("A energia gerada acima do consumo vira crédito na rede, válido por 60 meses.","Zero grid: a geração é limitada à carga do momento, sem injeção na rede e sem créditos de energia. Foi considerado que "+num(Math.min(100,Math.max(0,+$("zg-sim").value||0)),0)+"% do consumo ocorre durante o dia e que o sistema atende "+num(Math.min(100,Math.max(0,+$("zg-cob").value||0)),0)+"% dele; o restante continua sendo fornecido pela rede e cobrado normalmente.")
     .replace("com o Fio B escalonado pela Lei 14.300.","sem injeção na rede e, portanto, sem cobrança de Fio B.")
     .replace(/\*\*\*\* Após[^<]*?do Fio B\./,"**** Sem injeção na rede: não há cobrança de Fio B.")
     .replace("do consumo compensado","do consumo atendido pela geração"); }
@@ -2633,12 +2635,15 @@ function concAviso(){
   const v=$("view-sis"); if(!v||$("zg-card")) return;
   v.insertAdjacentHTML("afterbegin",`<section class="card" id="zg-card"><h2>Zero grid: geração direto na carga</h2>
    <p class="note" style="margin:0 0 8px">Não há injeção na rede nem Fio B. A geração só vale até a carga do momento; o que passar disso é cortado pelo inversor (controle de injeção zero).</p>
-   <label>Parte do consumo médio que acontece de dia, com sol (%)<input id="zg-sim" type="number" min="0" max="100" step="1" value="70"></label>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>Simultaneidade: consumo de dia, com sol (%)<input id="zg-sim" type="number" min="0" max="100" step="1" value="70"></label><label>Parte do consumo diurno atendida pelo sistema (%)<input id="zg-cob" type="number" min="0" max="100" step="1" value="100"></label></div>
+   <p class="note" style="margin:4px 0 0" id="zg-ref">Referência: residencial 30% · comercial 50% · rural 70%. Edite conforme o local (ou a medição do cliente).</p>
    <label class="tg" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="zg-ja"> Cliente já possui o medidor/TC de controle de injeção</label>
    <div id="zg-chart" style="margin:10px 0 0"></div>
-   <p class="note" style="margin:6px 0 0">O sistema é dimensionado só para essa parte. O restante (noite) continua vindo da rede e pago na fatura, e entra no estudo de viabilidade. O gráfico abaixo mostra a curva de geração contra a de consumo.</p></section>`);
+   <p class="note" style="margin:6px 0 0">O sistema é dimensionado para: consumo médio × simultaneidade × parte atendida. O restante continua vindo da rede e pago na fatura, e entra no estudo de viabilidade.</p></section>`);
   const st=document.createElement("style"); st.textContent="body:not(.est-zero) #zg-card{display:none}body.est-zero #view-ent section.card:has(#ucs-list),body.est-zero #view-ent details:has(#ucs-list){display:none!important}"; document.head.appendChild(st);
-  $("zg-sim").addEventListener("input",()=>{ try{ calc(); }catch(e){} }); $("zg-ja").addEventListener("change",()=>{ try{ calc(); }catch(e){} });
+  $("zg-sim").addEventListener("input",()=>{ $("zg-sim").dataset.manual="1"; try{ calc(); }catch(e){} }); $("zg-cob").addEventListener("input",()=>{ try{ calc(); }catch(e){} });
+  window.zgSugere=function(force){ const z=$("zg-sim"); if(!z||(!force&&z.dataset.manual==="1")) return; z.value=ZGDEF($("pclasse").value||""); };
+  $("pclasse").addEventListener("change",()=>{ try{ if(zgOn()){ zgSugere(false); calc(); } }catch(e){} }); $("zg-ja").addEventListener("change",()=>{ try{ calc(); }catch(e){} });
 })();
 
 /* ---- Zero grid: curva de geração x curva de consumo (dia típico) ---- */
@@ -2678,7 +2683,8 @@ function zeroPagina(r){
    <h3 class="sub">O que isso significa para a sua conta</h3>
    <table class="data tight"><tbody>
     <tr><td>Consumo médio mensal</td><td>${num(r.cons,0)} kWh</td></tr>
-    <tr><td>Parte do consumo durante o dia (atendida pelo sistema)</td><td>${z}%</td></tr>
+    <tr><td>Consumo durante o dia (simultaneidade)</td><td>${z}%</td></tr>
+    <tr><td>Parte do consumo diurno atendida pelo sistema</td><td>${Math.round(Math.min(100,Math.max(0,+$("zg-cob").value||0)))}%</td></tr>
     <tr><td>Geração média mensal</td><td>${num(r.gerMes,0)} kWh</td></tr>
     <tr><td>Fatura média mensal antes</td><td>${brl2(r.contaAntes)}</td></tr>
     <tr><td>Fatura média mensal depois</td><td><b>${brl2(r.contaDepois)}</b></td></tr>
