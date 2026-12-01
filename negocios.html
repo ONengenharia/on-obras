@@ -1027,19 +1027,20 @@ async function negociadaDialog(c){
   const ng=(c.cadastro||{}).negociada||{};const cand=U.filter(u=>u.papel!=="pendente");
   const aAdm=AREAS.find(a=>/administr/i.test(a.nome));const uAdm=aAdm&&cand.find(u=>ACESSO[u.id]&&ACESSO[u.id].has(aAdm.id));
   const para0=ng.para||(uAdm?uAdm.id:eu);
-  const TIPOS=["Parcela","Emissão de NF","Cobrança","Outro"];
+  const TIPOS=["Parcela","Emissão de NF","Cobrança","Faturamento direto","Permuta","Outro"];const FORA=t=>t==="Faturamento direto"||t==="Permuta";let ANX=(ng.anexos||[]).map(x=>({...x}));
   let P=(ng.parcelas||[]).map(x=>({...x}));
-  const pg=[...new Set([...(LISTAS.pagto||[]),ng.forma||c.pagto||""].filter(Boolean))];
+  const pg=[...new Set([...(LISTAS.pagto||[]),"Faturamento direto","Permuta",ng.forma||c.pagto||""].filter(Boolean))];
   const m=document.createElement("div");m.className="modal";
   m.innerHTML=`<div class="box" style="width:min(900px,100%);max-height:94vh;overflow:auto"><h2 style="margin:0">✅ Negociada · ${esc(c.titulo)}</h2>
    <p class="note" style="margin:0">Ao salvar: o card fica verde, vai para o <b>Administrativo</b> e cada data abaixo vira um lembrete.</p>
    <label class="fld">Como foi negociado<textarea id="nT" rows="4" placeholder="Condições combinadas, desconto, prazos, acordos…">${esc(ng.resumo||"")}</textarea></label>
-   <div class="grid2"><label class="fld">Valor negociado (R$)<input id="nV" inputmode="decimal" value="${(ng.valor||+c.valor)?brlTxt(ng.valor||c.valor):""}" placeholder="R$ 0,00"></label>
+   <div class="grid2"><label class="fld">Valor real do negócio (R$) · total, inclusive faturamento direto e permuta<input id="nV" inputmode="decimal" value="${(ng.valor||+c.valor)?brlTxt(ng.valor||c.valor):""}" placeholder="R$ 0,00"></label>
    <label class="fld">Forma de pagamento<input id="nF" list="nFl" value="${esc(ng.forma||c.pagto||"")}" placeholder="PIX, boleto, transferência…"><datalist id="nFl">${pg.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label></div>
    <label class="fld">Emissão de NF (como será)<input id="nN" value="${esc(ng.nf||"")}" placeholder="Ex.: NF única na entrega · NF por medição"></label>
    <div class="sec" style="margin-top:4px"><b>Datas previstas (cada uma gera um lembrete)</b>
     <div class="note" style="margin:4px 0">Gerar parcelas iguais: <input id="gN" type="number" min="1" max="60" value="3" style="width:56px"> × a partir de <input id="gD" type="date" style="width:140px"> a cada <input id="gI" type="number" min="1" value="30" style="width:56px"> dias <button class="btn sm" type="button" id="gB">Gerar</button></div>
     <div id="pL"></div><div class="note" id="pS" style="margin:4px 0"></div><button class="btn sm" type="button" id="pA">+ Adicionar data</button></div>
+   <div class="sec" style="margin-top:4px"><b>Anexos (contrato, matrícula, comprovantes…)</b><div id="aL" style="display:grid;gap:4px;margin:4px 0"></div><label class="btn sm" style="cursor:pointer">📎 Anexar arquivo<input type="file" id="aF" multiple hidden></label></div>
    <label class="fld">Lembretes para<select id="nP">${cand.map(u=>`<option value="${u.id}" ${u.id===para0?"selected":""}>${esc(u.nome)}${u.id===eu?" (eu)":""}</option>`).join("")}</select></label>
    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px"><button class="btn" id="nX">Cancelar</button><button class="btn pri" id="nS" style="background:#1f8a4c;border-color:#1f8a4c">${ng.em?"Salvar alterações":"Confirmar negociada"}</button></div></div>`;
   document.body.appendChild(m);const q=x=>m.querySelector(x);
@@ -1048,12 +1049,16 @@ async function negociadaDialog(c){
     const resto=Math.max(0,Math.round((T-fx.reduce((a,x)=>a+(+x.valor||0),0))*100)/100);const v=Math.floor(resto/li.length*100)/100;
     li.forEach((x,i)=>x.valor=i===li.length-1?Math.round((resto-v*(li.length-1))*100)/100:v)};
   const soma=()=>{const T=tot(),S=Math.round(P.reduce((a,x)=>a+(+x.valor||0),0)*100)/100,d=Math.round((T-S)*100)/100;
-    q("#pS").innerHTML=T?`Soma das datas: <b>${brlTxt(S)}</b> de ${brlTxt(T)}${Math.abs(d)<0.01?' <span style="color:#1f8a4c">✓ confere</span>':` · <span style="color:var(--bad)">${d>0?"falta":"excede"} ${brlTxt(Math.abs(d))}</span>`}`:"";};
+    const sT=t=>Math.round(P.filter(x=>x.tipo===t).reduce((a,x)=>a+(+x.valor||0),0)*100)/100,fd=sT("Faturamento direto"),pm=sT("Permuta"),em=Math.round((S-fd-pm)*100)/100;
+    q("#pS").innerHTML=T?`Soma das linhas: <b>${brlTxt(S)}</b> de ${brlTxt(T)}${Math.abs(d)<0.01?' <span style="color:#1f8a4c">✓ confere</span>':` · <span style="color:var(--bad)">${d>0?"falta":"excede"} ${brlTxt(Math.abs(d))}</span>`}${fd||pm?`<br>Pela empresa: <b>${brlTxt(em)}</b>${fd?` · Faturamento direto (não passa pela empresa): <b>${brlTxt(fd)}</b>`:""}${pm?` · Permuta: <b>${brlTxt(pm)}</b>`:""}`:""}`:"";};
+  const drawA=()=>{q("#aL").innerHTML=ANX.map((a,i)=>`<div style="display:flex;gap:6px;align-items:center"><a href="${esc(a.url)}" target="_blank" rel="noopener" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📄 ${esc(a.nome)}</a><button class="xb" type="button" data-ax="${i}" title="Remover">×</button></div>`).join("")||'<span class="note">Nenhum anexo.</span>';
+    m.querySelectorAll("[data-ax]").forEach(b=>b.onclick=()=>{if(confirm("Remover este anexo da negociação?")){ANX.splice(+b.dataset.ax,1);drawA()}})};
   const draw=()=>{q("#pL").innerHTML=P.map((x,i)=>`<div class="prow"><input type="date" value="${esc(x.data||"")}" data-pk="data" data-i="${i}"><input value="${esc(x.desc||"")}" data-pk="desc" data-i="${i}" placeholder="Descrição (ex.: Entrada, Finalização)"><input value="${x.valor?brlTxt(x.valor):""}" data-pk="valor" data-i="${i}" inputmode="decimal" placeholder="R$ valor" title="${x.fixo?"Valor combinado (fixo)":"Ajusta sozinho conforme o total"}" style="${x.fixo?"border-color:#1f8a4c;font-weight:700":""}"><select data-pk="tipo" data-i="${i}">${TIPOS.map(t=>`<option ${t===x.tipo?"selected":""}>${t}</option>`).join("")}</select><button class="xb" type="button" data-px="${i}" title="Remover">×</button></div>`).join("")||'<p class="note">Nenhuma data ainda.</p>';
     m.querySelectorAll("[data-pk]").forEach(el=>el.onchange=()=>{const x=P[+el.dataset.i],k=el.dataset.pk;if(k==="valor"){x.valor=lerBrl(el.value)||0;x.fixo=true;reb();draw();return}x[k]=el.value;if(k==="data")soma()});
     m.querySelectorAll("[data-px]").forEach(b=>b.onclick=()=>{P.splice(+b.dataset.px,1);reb();draw()});soma()};
   q("#nV").addEventListener("change",()=>{q("#nV").value=tot()?brlTxt(tot()):"";reb();draw()});
-  draw();
+  draw();drawA();
+  q("#aF").onchange=async e=>{const fs=[...e.target.files];e.target.value="";for(const f of fs){try{toast("Enviando "+f.name+"…");const url=await subirArquivo(c.id,f,f.name);ANX.push({nome:f.name,url,em:new Date().toISOString()});drawA()}catch(er){toast("Falha ao anexar "+f.name+": "+(er.message||er))}}};
   q("#pA").onclick=()=>{P.push({data:"",tipo:"Parcela",valor:0,desc:""});reb();draw()};
   q("#gB").onclick=()=>{const n=Math.max(1,Math.min(60,+q("#gN").value||1)),d0=q("#gD").value,iv=Math.max(1,+q("#gI").value||30);if(!d0){toast("Escolha a data da 1ª parcela.");return}
     if(P.some(x=>x.data||x.valor)&&!confirm("Isto substitui as datas já listadas. Continuar?"))return;
@@ -1064,23 +1069,23 @@ async function negociadaDialog(c){
     const b=q("#nS");b.disabled=true;b.textContent="Salvando…";
     try{
       const val=lerBrl(q("#nV").value)||0,forma=q("#nF").value.trim(),para=q("#nP").value;
-      const PV=P.filter(x=>x.data);if(P.some(x=>!x.data)&&!confirm("Há linhas sem data; elas não gerarão lembrete e serão descartadas. Continuar?")){b.disabled=false;b.textContent="Confirmar negociada";return}
+      const PV=P.filter(x=>x.data||(FORA(x.tipo)&&x.valor));if(P.some(x=>!x.data&&!(FORA(x.tipo)&&x.valor))&&!confirm("Há linhas sem data; elas não gerarão lembrete e serão descartadas. Continuar?")){b.disabled=false;b.textContent="Confirmar negociada";return}
       // remove lembretes antigos (se já havia)
       const velhos=(ng.parcelas||[]).map(x=>x.lemb_id).filter(Boolean);
       if(velhos.length)await sb.from("neg_lembretes").delete().in("id",velhos).eq("feito",false);
-      for(const x of PV){
+      for(const x of PV){if(!x.data){delete x.lemb_id;continue}
         const tx=`💰 ${x.tipo}${x.desc?" · "+x.desc:""} — ${c.cliente||c.titulo}${x.valor?" · "+brlTxt(x.valor):""}`;
         const r=await sb.from("neg_lembretes").insert({negocio_id:c.id,para,quando:new Date(x.data+"T09:00").toISOString(),texto:tx}).select("id").single();
         if(r.error)throw r.error;x.lemb_id=r.data.id}
-      const neg={em:ng.em||new Date().toISOString(),por:ng.por||eu,resumo:q("#nT").value.trim(),valor:val,forma,nf:q("#nN").value.trim(),para,parcelas:PV};
+      const neg={em:ng.em||new Date().toISOString(),por:ng.por||eu,resumo:q("#nT").value.trim(),valor:val,forma,nf:q("#nN").value.trim(),para,parcelas:PV,anexos:ANX};
       const hojeIso=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);const vd0=(c.cadastro||{}).vendido||{};const campos={cadastro:{...(c.cadastro||{}),negociada:neg,vendido:{...vd0,sim:true,em:(vd0.sim&&vd0.em)||hojeIso}}};if(val>0)campos.valor=val;if(forma)campos.pagto=forma;
       if(!await salvarCampos(c,campos))throw new Error("salvar");
-      sb.from("neg_historico").insert({negocio_id:c.id,texto:`✅ Negociada${val?" · "+brlTxt(val):""}${forma?" · "+forma:""}${PV.length?" · "+PV.length+" lembrete(s)":""}${neg.resumo?"\n"+neg.resumo:""}`,autor_nome:(uById(eu)||{}).nome||""}).then(()=>{});
+      sb.from("neg_historico").insert({negocio_id:c.id,texto:`✅ Negociada${val?" · "+brlTxt(val):""}${forma?" · "+forma:""}${PV.some(x=>x.data)?" · "+PV.filter(x=>x.data).length+" lembrete(s)":""}${neg.resumo?"\n"+neg.resumo:""}`,autor_nome:(uById(eu)||{}).nome||""}).then(()=>{});
       m.remove();
       const cols=colsDe(c.quadro);const atual=cols.find(x=>x.id===c.coluna);const ehAdm=x=>x&&/administr/i.test((areaDe(x.area)||{}).nome||"");
       const alvo=cols.find(ehAdm);
       if(alvo&&!ehAdm(atual)){await mover(c.id,alvo.id)}else{await recarregar()}
-      toast("Negociada! "+(PV.length?PV.length+" lembrete(s) criado(s). ":"")+(alvo&&!ehAdm(atual)?"Card enviado ao Administrativo.":""));
+      toast("Negociada! "+(PV.some(x=>x.data)?PV.filter(x=>x.data).length+" lembrete(s) criado(s). ":"")+(alvo&&!ehAdm(atual)?"Card enviado ao Administrativo.":""));
       await carregarTudo();render();if(aberto===c.id)abrir(c.id);if(window.ON_LEMBRETES)window.ON_LEMBRETES.checar();
     }catch(e){console.error(e);toast("Não foi possível concluir: "+(e.message||e));b.disabled=false;b.textContent="Confirmar negociada"}};
 }
