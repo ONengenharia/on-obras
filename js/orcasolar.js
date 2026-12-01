@@ -2601,4 +2601,22 @@ function hibBatRow(row){
 }
 
 
+/* ---- aviso: tarifa/Fio B do orçamento diferem da concessionária (configuração) ---- */
+function concAviso(){
+  let el=$("conc-aviso");
+  if(!el){ const h=[...document.querySelectorAll("#view-ent .hint,#view-ent small,#view-ent p")].find(x=>/A tarifa vem da concessionária/.test(x.textContent)); if(!h) return;
+    el=document.createElement("div"); el.id="conc-aviso"; el.style.cssText="margin:8px 0;padding:8px 10px;border:1px solid #d9a441;border-radius:8px;background:rgba(217,164,65,.12);font-size:12px;display:none"; h.insertAdjacentElement("afterend",el); }
+  const c=(CONFIG.conc||[]).find(x=>x.id===$("concsel").value);
+  const n=s=>(+String(s).replace(",","."))||0, f=x=>String(x).replace(".",",");
+  const dif=c&&$("tarifa").value!==""&&(Math.abs(n($("tarifa").value)-c.tarifa)>1e-6||Math.abs(n($("fiob").value)-c.fioB)>1e-6);
+  if(!dif){ el.style.display="none"; return; }
+  el.style.display="block";
+  el.innerHTML=`A configuração da ${esc(c.nome)} está diferente deste orçamento: tarifa <b>R$ ${f(c.tarifa)}</b> · Fio B <b>R$ ${f(c.fioB)}</b>. <button class="btn small" type="button" id="conc-aviso-btn" style="margin-left:6px">Atualizar com a configuração</button>`;
+  $("conc-aviso-btn").onclick=()=>{ applyConc(); calc(); concAviso(); };
+}
+(function(){ const r0=restore; restore=function(){ const r=r0.apply(this,arguments); try{ concAviso(); }catch(e){} return r; };
+  ["tarifa","fiob"].forEach(i=>$(i).addEventListener("input",()=>{ try{ concAviso(); }catch(e){} }));
+  $("concsel").addEventListener("change",()=>{ try{ concAviso(); }catch(e){} });
+  setTimeout(()=>{ try{ concAviso(); }catch(e){} },1500); })();
+
 integrar();
