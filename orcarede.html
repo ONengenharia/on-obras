@@ -1190,11 +1190,14 @@ async function editor(id){
   let ORC;
   {const r=await O.from("orcamentos").select("*").eq("id",id).single();if(r.error||!r.data){falha("Orçamento não encontrado.");return}ORC=r.data}
   const conc=ORC.concessionaria_id;
+  const TODAS=/^todas$/i.test(concSig(conc)||""); // concessionária "TODAS": usa os grupos de todas
   const [PTS,PE,IT,VAOS,EST,POSTES,TR,TRI,MATS,PV,OPL,SEGS,IRMAS,PRC,MIP,ALI,EXT]=await Promise.all([
     todos(()=>O.from("orc_pontos").select("*").eq("orcamento_id",id).order("numero")),
     todos(()=>O.from("orc_ponto_estruturas").select("id,ponto_id,estrutura_id,ordem,segmento_id,orc_pontos!inner(orcamento_id)").eq("orc_pontos.orcamento_id",id)),
     todos(()=>O.from("orc_ponto_itens").select("id,ponto_id,ponto_estrutura_id,material_codigo,quantidade,editado,auto,orc_pontos!inner(orcamento_id)").eq("orc_pontos.orcamento_id",id)),
     todos(()=>O.from("orc_vaos").select("*").eq("orcamento_id",id)),
+    TODAS?(async()=>{const a=await todos(()=>O.from("estruturas").select("id,codigo,descricao,categoria,ativo,rede,un,concessionaria_id"));const L=a.filter(e=>e.ativo!==false),n={};L.forEach(e=>n[e.codigo]=(n[e.codigo]||0)+1);
+      L.forEach(e=>{if(n[e.codigo]>1)e.codigo=e.codigo+" ·"+concSig(e.concessionaria_id)});return L.sort((x,y)=>x.codigo.localeCompare(y.codigo))})():
     (async()=>{const [a,ec]=await Promise.all([todos(()=>O.from("estruturas").select("id,codigo,descricao,categoria,ativo,rede,un").eq("concessionaria_id",conc)),todos(()=>O.from("estrutura_conc").select("estrutura_id").eq("concessionaria_id",conc))]);
       const ids=ec.map(x=>x.estrutura_id).filter(i=>!a.some(e=>e.id===i));let b=[];for(let i=0;i<ids.length;i+=200)b=b.concat(await todos(()=>O.from("estruturas").select("id,codigo,descricao,categoria,ativo,rede,un").in("id",ids.slice(i,i+200))));
       return a.concat(b).filter(e=>e.ativo!==false).sort((x,y)=>x.codigo.localeCompare(y.codigo))})(),
