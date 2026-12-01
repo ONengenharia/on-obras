@@ -685,7 +685,7 @@ function renderOpts(r){
       <div class="d">${o.desc}</div>
       <div class="act">${o.ref?'<span class="pill mut">Referência</span>':o.id===r.optSel?'<span class="pill ok">Em uso</span>':`<button class="btn small" data-opt="${o.id}">Usar este sistema</button>`}</div>
     </div>`).join("");
-  $("opts-note").textContent = "A energia gerada acima do consumo vira crédito, mas o retorno financeiro considera só a parte compensada.";
+  $("opts-note").textContent = zgOn()?"Zero grid: a geração é consumida direto pela carga, sem injeção e sem créditos. O dimensionamento parte do consumo médio mensal informado.":"A energia gerada acima do consumo vira crédito, mas o retorno financeiro considera só a parte compensada.";
 }
 function render(){
   const r = R;
@@ -2633,9 +2633,9 @@ function concAviso(){
   const v=$("view-sis"); if(!v||$("zg-card")) return;
   v.insertAdjacentHTML("afterbegin",`<section class="card" id="zg-card"><h2>Zero grid: geração direto na carga</h2>
    <p class="note" style="margin:0 0 8px">Não há injeção na rede nem Fio B. A geração só vale até a carga do momento; o que passar disso é cortado pelo inversor (controle de injeção zero).</p>
-   <label>Consumo atendido direto pela geração (%)<input id="zg-sim" type="number" min="0" max="100" step="1" value="70"></label>
+   <label>Parte do consumo médio atendida direto pela geração (%)<input id="zg-sim" type="number" min="0" max="100" step="1" value="100"></label>
    <label class="tg" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="zg-ja"> Cliente já possui o medidor/TC de controle de injeção</label>
-   <p class="note" style="margin:6px 0 0">Informe a parte do consumo que acontece durante o dia, com o sol (carga simultânea). Dimensiona a potência e limita a economia a essa parte.</p></section>`);
+   <p class="note" style="margin:6px 0 0">100% mantém o consumo médio mensal informado como base do dimensionamento (a carga já é diurna). Se parte do consumo ocorre à noite e não pode ser atendida, reduza aqui.</p></section>`);
   const st=document.createElement("style"); st.textContent="body:not(.est-zero) #zg-card{display:none}body.est-zero #view-ent section.card:has(#ucs-list),body.est-zero #view-ent details:has(#ucs-list){display:none!important}"; document.head.appendChild(st);
   $("zg-sim").addEventListener("input",()=>{ try{ calc(); }catch(e){} }); $("zg-ja").addEventListener("change",()=>{ try{ calc(); }catch(e){} });
 })();
