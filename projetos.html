@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projetos Solares</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f6fa;--surface:#fff;--ink:#1d3140;--muted:#5d7080;--line:#d9e3ec;--accent:#1d3140;--accent-ink:#fff;--sun:#64abde;--good:#1a7f4b;--warn:#b4560c;--bad:#b3261e;
+--font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--font-body:"Manrope","Segoe UI",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1820;--surface:#15232d;--ink:#e6eef4;--muted:#92a6b5;--line:#27394a;--accent:#64abde;--accent-ink:#0d1a24;--sun:#64abde;--good:#4cc98a;--warn:#f0a15a;--bad:#ff8a80;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:var(--font-display);margin:0;line-height:1.15}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 48px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px}.brand h1{font-size:26px}.brand p{margin:0;color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;color:var(--muted);font:600 14px var(--font-body);padding:8px 14px;border-radius:7px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink)}
+.tabs .gap{width:1px;background:var(--line);margin:4px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.strip{display:flex;flex-wrap:wrap;gap:8px 22px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-bottom:18px}
+.strip div{display:flex;flex-direction:column;min-width:92px}.strip .l{font-size:11.5px;color:var(--muted);font-weight:600}.strip .v{font:700 17px var(--font-display);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}.card+.card{margin-top:16px}
+.card h2{font-size:17px;margin-bottom:12px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fields.three{grid-template-columns:repeat(3,minmax(0,1fr))}.fields .full{grid-column:1/-1}
+@media (max-width:560px){.fields,.fields.three{grid-template-columns:1fr}}
+label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--muted)}
+input,select,textarea{font:500 15px var(--font-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+input[type=checkbox]{width:auto}
+textarea{resize:vertical;min-height:90px;font-size:12.5px}
+.chk{flex-direction:row;align-items:center;gap:8px}
+.btn{font:600 14px var(--font-body);background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.small{padding:6px 12px;font-size:13px}.btn.danger{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:12px;color:var(--muted);margin-top:10px}.mt{margin-top:16px}.hidden{display:none}.toast{font-size:13px;color:var(--good);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.kpi .l{font-size:12px;color:var(--muted);font-weight:600}.kpi .v{font:700 21px var(--font-display);font-variant-numeric:tabular-nums}
+.checks{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:13.5px}
+.checks li{display:flex;gap:10px;align-items:baseline}
+.pill{flex:none;font:700 11px var(--font-body);padding:2px 9px;border-radius:99px;border:1px solid currentColor;min-width:64px;text-align:center}
+.pill.ok{color:var(--good)}.pill.warn{color:var(--warn)}.pill.err{color:var(--bad)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left}th{font-size:12px;color:var(--muted);font-weight:600}
+table.ed{min-width:900px}table.ed input,table.ed select{padding:6px 7px;font-size:13px;min-width:62px}table.ed td:first-child input{min-width:90px}
+.icon-btn{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;cursor:pointer;width:30px;height:30px;font-size:16px}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:6px;padding:0;box-shadow:0 2px 14px rgba(0,0,0,.08);line-height:0}
+.sheet svg{width:100%;height:auto;display:block}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap}.subtabs button{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 13.5px var(--font-body);padding:7px 14px;border-radius:99px;cursor:pointer}
+.subtabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list td.act{text-align:right;white-space:nowrap}
+.logo-prev{max-height:56px;max-width:160px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px}
+
+.vwrap{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#d9e0dc;line-height:0;touch-action:none}
+.vview{transform-origin:0 0;position:relative}
+.vtools{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:4px;z-index:5;line-height:1;pointer-events:none}
+.vtools>*{pointer-events:auto}
+.vtools .grp{display:flex;gap:3px;background:color-mix(in srgb,var(--surface) 94%,transparent);padding:4px;border-radius:9px;box-shadow:0 1px 6px rgba(0,0,0,.22);align-items:center}
+.vtools button{font:600 12px var(--font-body);padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.vtools button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.vtools select{font:600 12px var(--font-body);padding:5px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.vfull{position:fixed!important;inset:0;z-index:100;margin:0!important;border-radius:0!important;overflow:auto;background:var(--bg)}
+.vfull .vwrap{height:calc(100vh - 230px)}
+.selpanel{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;align-items:end;font-size:12px}
+.selpanel label{display:flex;flex-direction:column;gap:3px;color:var(--muted);font-weight:600}
+.selpanel input[type=color]{padding:0;height:32px;width:100%}
+.selpanel .full{grid-column:1/-1}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top">
+  <div class="brand">
+   <img alt="ON Engenharia" width="46" style="height:auto;mix-blend-mode:multiply" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAGGAggDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD7+ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigChrjFPDGouCQVtZTkf7hr5YW5udi/wCkz9B/y0b/ABr6i8SMV8Gauw7WUx/8cNfLA+6PpX0uQr3J+qPm89fvw9GTfabn/n5n/wC/jf40fabn/n5n/wC/jf41FRXvWR4V2S/abn/n5n/7+N/jR9puf+fmf/v43+NRUUWQXZL9puf+fmf/AL+N/jR9puf+fmf/AL+N/jUVFFkF2S/abn/n5n/7+N/jW54T8V3nhnxNDqBllltz+7uIixO+M9cZ7jqPp71z1FTOnGpFwktGVCpKElKL1R9a21zBeWcV3ayrLDKgdHXoykZBqWvHfhH4v8qb/hFdQl+RyXs2Y9D1aP8AHqPxHpXsVfEYvDSw1V038vQ+2wmJjiKamvn6hRRRXKdIUUUUAFFFFABRRRQAUUUUAFFFFABXl3xqkkj0XSTHI6ZuHztYjPye1eo15Z8bf+QJpH/Xy/8A6BXflf8AvUP66HBmf+6z/rqeO/abn/n5n/7+N/jR9puf+fmf/v43+NRUV9pZHxt2S/abn/n5n/7+N/jR9puf+fmf/v43+NRUUWQXZL9puf8An5n/AO/jf40fabn/AJ+Z/wDv43+NRUUWQXZL9puf+fmf/v43+Ne9fCN3k+HCNI7OftMvLEk9a8Ar374Q/wDJNk/6+Zf5ivIzpf7P81+p6uTN/WPk/wBDvKKKK+TPrAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigDJ8U/8AIj6x/wBeU3/oBr5bHQV9ReKyR4E1kj/nym/9ANfLo6V9NkP8OfqfM57/ABIegUUUV7x4YUUUUAFFFFABRRRQA+KWSGdJoZGjkRg6OpwVIOQR719IeBvFUfirwwly5Vb2HEd1GOzf3gPRuo/Edq+bK3/B/iafwr4ni1BNzW7fu7mIfxxn09x1H5d68/MsH9ZpafEtv8j0Muxn1apr8L3/AMz6boqK2uYLyziu7aVZYZUDo6nhlIyDUtfFtW0Z9knfVBRRRQAUUUUAFFFFABRRRQAUUUUAFeV/G4/8SXSB/wBPD/8AoFeqV5X8bv8AkD6P/wBfD/8AoFehlf8AvUP66HBmn+6z+X5o8Zooor7Q+MCiiigAooooAK9++EP/ACTZP+vmX+YrwGvfvhD/AMk2T/r5l/mK8jO/93+a/U9bJv8AePk/0O8ooor5I+sCiiigAooooAKKKKACiiigAooooAKKimube2TfcTxxL6yMFH61nTeKfDUBxLr+mKR2Nymf51cacpfCrkSnGPxOxrUVz58c+DwSD4k03P8A12FTReL/AAtMR5fiLTDn/p5QfzNU6FVbxf3EqvSe0l95tUVWt9QsLv8A49b22n/65Sq38jVms2mtGaJp7BRRRSGFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAZHikZ8DayD/z5Tf8AoBr5cHQV9SeKBnwRrA/6cpv/AEA18tD7or6bIf4c/U+az3+JD0Fooor3jwgooooAKKKKACiiigAooooA9Z+Efi/ypP8AhFdQl+RiXsnY9D1aP+ZH4j0r2GvkiKWWCdJ4ZGjljYOjqcFSDkEV9I+BvFUfirwwl05Vb2HEV1GOz/3gPRuo/Edq+YznBckvbwWj39f+CfTZPjeePsJ7rb0/4B01FFFeEe4FFFFABRRRQAUUUUAFFFFABXlfxu/5A+j/APXw/wD6BXqleVfG4/8AEp0cf9N5D/44K9DK/wDeofP8jgzT/dZ/L80eNUUUV9ofGBRRRQAUUUUAFe/fCH/kmyf9fMv8xXgNe/fCH/kmyf8AXzL/ADFeRnf+7/Nfqetk3+8fJ/od5RRRXyR9YFFFFABRRRQAUUVHPPBa2z3FzMkMSDc8kjBVUepJ6UJXBuxJVHVNY0vRbM3Wq30NpF2aRsbvYDqT7CvNPFXxfSMvZeFo1kYcG+mX5R/uKev1PHsa8nv9Rv8AVL1rzUbua6nbrJK24/Qeg9hXtYTJqlT3qvur8f8AgHjYrOKdP3aXvP8AD/gnrmt/Gi0iZotA017kjgT3RKJ+Cjk/jiuC1P4h+L9VJEusS28Z/wCWdoPKH5jn9a5eivdo5fh6Pwx189Twq2YV6vxS08tB80stxIZLiWSZz1aVi5/M0wADoAKKK7TjCiiigAXCtuUbT6jg1rWPifxHphH2HXL+ED+Hziy/98tkVk0VMoRmrSVyoylF3i7Hoel/GLxJaMq6lb2moR9yV8p/zXj9K77RPir4X1UrFdTSaZOeNt0PkJ9nHH54r5+orz6+VYersrPy/qx30c1xFLd3Xn/Vz64jkjmiWWJ1dGGVZTkEexp1fL+g+K9e8NzBtKvnSLOWt5Pnib6qen1GDXsfhT4paRrrR2epBdNv24Adv3Uh/wBlux9j+teFi8pq0Pej7y/roe7hc1pVvdl7r/rqd7RRRXlHqBRRRQAUUUUAFFFFABRRRQBmeIwG8G6sp6GymH/jhr5XH3R9K+q9dGfC2pD1tZf/AEA18qL/AKtfoK+lyH4J+qPm89+OHoxaKKK988EKKKKACiiigAooooAKKKKACug8HeJ5/CvieK/Xc1s/7u5iH8aZ6j3HUfl3rn6KipTjUi4S2ZdOpKnJTjuj61triC7s4rq2lWWGVQ6OpyGUjIIqWvHvhH4v8uT/AIRXUJflYl7J2PQ9Wj/mR+I9K9hr4fF4aWGqum/l6H22ExMcRTVRfP1CiiiuY6QooooAKKKKACiiigAryn43f8gvRv8ArvJ/6CK9Wryn43f8gvRv+u8n/oIr0Mq/3qHz/Jnn5p/us/l+aPG6KKK+0PjQooooAKKKKACvfvhD/wAk2T/r5l/mK8Br374Q/wDJNk/6+Zf5ivIzv/d/mv1PWyb/AHj5P9DvKKKK+SPrAooooAKKK5/xb4t0/wAJ6Obq6PmXEmRBbKcNK39AO5/rV06cqklCCu2RUqRpxc5uyRZ8Q+JNL8M6Sb7U59oPEcS8vK3oo7/yHevAvFnjfV/Fl0RcObexVsx2cbfKPQsf4m9/yFZeua7qXiLWH1HU5zJK3CqOFjXsqjsP8ms2vrcBlkMOuaWsvy9D5PHZlPEPljpH8/UKKKK9Q8wKKKKACiiigAooooAKKKKACiiigAo7UUUAeg+CvidfaE0enay0l5pvCq5O6WAe395fbr6ele5WV7aajYRXtjcRz28q7kkjOQwr5MrqvBfja+8Jalt+afTpW/f22en+2no38/1rxcwyqNVOpRVpdu//AAT2cvzSVJqnVd4/l/wD6Qoqrp+oWeq6ZDqFhOs9vMu5HXuP6H2q1XyzTTsz6hNNXQUUUUhhRRRQAUUUUAUtYUt4dv1HU20g/wDHTXyin+rX6CvrLUF3aRdLjOYXH/jpr5NX7i/QV9JkPwz+X6nzeer3ofP9BaKKK+gPBCiiigAooooAKKKKACiiigAooooAfDLLb3Ec8EjRyxsHR1OCrA5BFfSXgfxVF4r8MJdMVW8hxHdRjs+Oo9j1H4jtXzVXQ+DfE83hXxPFfjc1q/7u5iH8SZ6j3HUfiO9edmWD+s0vd+Jbf5HoZdjPq1TX4Xv/AJn0zRUdvcQ3dpFc20qywyqHR1OQykZBFSV8Y1bRn2Sd9UFFFFABRRRQAUUUUAFeUfG8/wDEu0Yf9NpT/wCOivV68n+N/wDx4aL/ANdZf/QVr0Mq/wB6h8/yZ5+af7rP5fmjx2iiivtD40KKKKACiiigAr374Q/8k2T/AK+Zf5ivAa9++EP/ACTZP+vmX+YryM7/AN3+a/U9bJv94+T/AEO8ooor5I+sCiio5pore2kuJ5FjijUu7scBQBkk0bgZviTxDY+GdAl1O+bIX5Y4lPzSueij/PAya+bdd1zUPEWty6pqUu6V+FQfdjXsqjsB/wDXrU8ceLJvFniNrhWZbGHKWsR4wvdyPVv0GBXM19hlmAWHhzS+J/h5HyGZY54ifLH4V+PmFFFFeoeYFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQB2vw98bSeF9W+yXsjHSrlv3oPPkt/z0H9R6c9q+g0dJI1kRgysMhlOQR6ivkevZfhH4vNzbHwvqEuZYVLWjMeWQdU/4D1Ht9K8DOMCpL28Fqt/8z3sox3K/YT2e3+R6rRRRXzR9IFFFFABRRRQBDdjdYTLjOY2H6GvkoDCgH0r64lG6Bx6qf5V8ksMMR6Gvo8g2qfL9T53Pt6fz/QSiiivoT58KKKKACiiigAooooAKKKKACiiigAooooA9a+Efi/a/wDwiuoS8HL2TMendo/5kfiPSvYK+SIZpbe5juIJGiljYOjqcFWByCK+k/BHimLxX4YjuyVW8ixHdRj+F/Uex6j8R2r5jOcFyS9vDZ7+v/BPpsnxvPH2E91t6f8AAOkooorwj3AooooAKKKKACvJ/jf/AMeGi/8AXWX/ANBWvWK8m+N5P2XRB28yY/otehlX+9Q+f5M8/Nf91n8vzR49RRRX2h8aFFFFABRRRQAV798If+SbJ/18y/zFeA1798If+SbJ/wBfMv8AMV5Gd/7v81+p62Tf7x8n+h3lFFFfJH1gV5R8YPFJhto/C9lJh5gJbsg9E/hT8TyfYD1r03U9Qt9K0e51K6bbDbxtK59gM4+vavlrVNSudY1q61S7OZriQyN7Z6AewGB+Fezk2F9rU9rLaP5nj5xivZ0/Zx3l+RUooor6s+VCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACrFje3Om6nb6hZyeXcQOJI29x/Tsar0Umk1ZjTad0fVGgazb6/wCHLTVrbhJ03Ff7jdGU/QgitKvG/gzr5iv7vw5O/wAkoNzbgnow4cD6jB/A17JXw+Ow31es4dOnofbYLEfWKKn16+oUUUVyHWFFFFACNypHtXyRJ/rX/wB4/wA6+uO1fJEw23Mq+jsP1NfRZB/y8+X6nz2ff8u/n+gyiiivoj54KKKKACiiigAooooAKKKKACiiigAooooAK6HwZ4om8K+KIr4FmtZP3dzGP4k9QPUdR+I71z1FRUpxqRcJbMunUlTkpx3R9bW88N1ax3NvIskMqh0dTkMCMgipK8g+Efi/af8AhFNQl4OXsnY/i0f8yPxHpXr9fD4vDSw1V05fL0PtsJiY4imqi+fqFFFFcx0hRRRQAV5L8cP+PbQ/9+b+SV61Xkvxw/49tD/35v5JXo5V/vUPn+TPPzX/AHWfy/NHj9FFFfZnxoUUUUAFFFFABXv3wh/5Jsn/AF8y/wAxXgNe/fCH/kmyf9fMv8xXkZ3/ALv81+p62Tf7x8n+h3lFFFfJH1h5n8ZdZNr4btdFifD3sm+QA/8ALNMHH4sV/KvEa7b4raib74kXEIbKWcSQL7HG5v1b9K4mvtcso+yw8V31+8+LzKt7XESfbT7gooorvOEKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKANDQ9Uk0TxJZatFnNtMrkDuvRh+IJFfU8UiTQJLEwZHUMrDuDyK+SK+j/AIb6mdU+G2nSOxaSBTbOT6ocD9NteBntG8Y1V00PeyOtaUqT66nV0UUV80fSBRRRQAV8k3H/AB+Tf9dG/ma+tq+Sbj/j8m/66N/M19DkG9T5fqfPZ9/y7+f6EdFFFfRnzwUUUUAFFFFABXbeAfDcHinT9f019qTiCKS3lI/1cgZsfgeh9jXE16n8Ev8AkMax/wBcYv8A0Jq48wnKnh5TjurfmjswEI1MRGEtnf8AJnmNzbT2d7LaXUTRTwuY5I26qwOCKir2D4u+Ed8f/CVWEXzIAl4qjqvRZPw6H2x6V4/V4TExxFJVF8/UjF4aWHqOm/l6BRRRXScwUUUUAFFFFAEkM01tcx3FvK0UsbB0dTgqwOQRX0l4J8Uw+KvDEd58q3cX7u5iH8L46j2PUfl2r5provBfiibwr4njvcs1pJiO6jH8SZ6j3HUfiO9edmWD+s0/d+Jbf5HoZdjPq1T3vhe/+Z9MUVHBPDc2sdxbyLJFIodHU5DAjIIqSvjNj7LcKKKKACvJfjf/AMe+h/7838kr1qvJfjf/AKjQ/wDfm/klejlP+9Q+f5M8/Nf91n8vzR4/RRRX2Z8aFFFFABRRRQAV798If+SbJ/18y/zFeA1798If+SbJ/wBfMv8AMV5Gd/7v81+p62Tf7x8n+h3lFFFfJH1h8seI7k3vjHVbo/8ALS7lP4biB+grMqW4bfeTP/ekY/qair9ChHlikj8/nLmk2FFFFUSFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABXs3wTvS+j6rp5biKZJlH+8uD/6BXjNel/BWfZ4u1C3zxJaBse6uP/iq8/NIc2Fn5f5noZXPlxMP66Ht9FFFfFn2QUUUUAFfJM5BupWHQux/U19ascIT6Cvkh/8AWv8A7x/nX0WQf8vPl+p89n3/AC7+f6DaKKK+iPngooooAKKKKACvVPgl/wAhjWP+uMX/AKE1eV16p8Ev+QxrH/XGL/0Jq4Mz/wB1n8vzR35Z/vUP66M9jmhiuLeSCeNZIpFKOjDIYEYINfNfjbwvL4V8USWYDGzlzJayHumfuk+q9D+B719L1zfjbwvF4q8LyWeFW7i/eW0h/hcdj7Hofz7V83luM+rVfe+F7/5n0WZYP6xT934lt/kfNNFPmhlt7mS3njaOWNijowwVYHBBplfZnxwUUUUAFFFFABRRRQB658I/F+D/AMIrqEvq9k7H8Wj/AJkfiPSvXq+SYJ5ra5jubeRopomDo6nBVgcgivpPwV4oh8VeGI735Vu4/wB3cxD+FwOo9j1H/wBavmM4wXJL28Nnv6/8E+myfGc8fYT3W3p/wDo6KKK8I9wK8l+N/wDqND/3pv5JXrVeRfHDpon1m/8AZK9HKf8AeofP8medmv8Aus/l+aPIqKKK+zPjgooooAKKKKACvfvhD/yTZP8Ar5l/mK8Br374Q/8AJNk/6+Zf5ivIzv8A3f5r9T1sm/3j5P8AQ7yiiivkj6w+R5P9c/8AvH+dNp8y7bmRfRyP1plfoiPz1hRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFd98H3K/EYqOjWcgP5rXA13/AMHoy/xEdx/BZyH82QVyY/8A3efodeA/3iHqe90UUV8MfbhRRRQBFctss5W9EJ/SvkrO75vXmvq/VX8rQ72X+7A7fkpr5PX/AFa/QV9JkK0qP0/U+cz1+9Bev6C0UUV9AeAFFFFABRRRQAV6p8Ev+QxrH/XGL/0Jq8rr1T4Jf8hjWP8ArjF/6E1cGZ/7rP5fmjvyz/eof10Z7NRRRXxR9meP/F3wjsk/4Sqwi+VsJeKo6Hosn8gfw968lr61ubaC8s5bW5iWWGVCjow4ZSMEGvmnxh4an8K+J5dOfc1u37y2lP8AHGen4jof/r19Tk+N9pH2M91t6f8AAPl84wfs5e2hs9/X/gmBRRRXtnihRRRQAUUUUAFdH4K8UzeFPE8d4SzWcuI7qMfxJn7wHqvUfiO9c5RUVKcakXCWzLp1JU5Kcd0fW0E8VzbR3EEiyRSKHR1OQwIyCKkryL4R+L+P+EU1CXkZeydj26tH/Mj8R2Feu18Pi8NLD1HTl/SPtsLiY4imqkf6YV5F8cOmifWb/wBkr12vIvjeRjRB7zf+yV0ZT/vUPn+TOfNf91n8vzR5FRRRX2Z8cFFFFABRRRQAV798If8Akmyf9fMv8xXgNe/fCH/kmyf9fMv8xXkZ3/u/zX6nrZN/vHyf6HeUUUV8kfWHyjq8BtfEF/bEYMVzImPo5qnXT/EOyNh8TNVjxhZZBOv0dQf55rmK+/oz56cZd0j4GtDkqSj2bCiiitTMKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACvT/gpblvEmqXeOI7ZY8+7Pn/2WvMK9t+C1iYfC+oagw/4+LnYvuEX/ABY152az5cLLzsvxPQyqHNiY+Wp6bRRRXxh9kFFFFAGV4nlEHgrV5icbbOY/+OGvlkDCge1fSnxDn+z/AAx1l84LQeX/AN9MF/rXzZ3r6jIo/upPz/Q+YzyX72K8gooor3DxAooooAKKKKACvVPgl/yGNY/64xf+hNXldeqfBL/kMax/1xi/9CauDM/91n8vzR35Z/vUP66M9mooor4o+zCuW8eeFE8VeGHgiVRfQZltXP8AexypPow4/I9q6mitKVWVKanDdGdWnGrBwlsz5HkjeKVopUZHQlWRhgqRwQfem16n8W/CP2W7/wCEosIv3MzBLtVH3X6B/oeh98eteWV9xhcRHEU1UifEYnDyw9R05BRRRXQYBRRRQAUUUUASQTzWt1Hc28rRTRMHSRTgqwOQRX0p4L8UQ+KvC8V6Nq3Uf7u5iH8DgdR7HqP/AK1fM9dJ4J8Uy+FPE8d4SzWcuI7qMd0z94D1XqPxHevOzLB/Wafu/Etv8j0ctxn1ep73wvf/ADPpavIPjf8A63RPpN/7JXrkM0VxbR3EEiyRSKHR1OQwIyCK8j+N/wDrdE+k3/slfPZT/vcfn+TPoM1/3WXy/NHklFFFfZHxwUUUUAFFFFABXv3wh/5Jsn/XzL/MV4DXv3wh/wCSbJ/18y/zFeRnf+7/ADX6nrZN/vHyf6HeUUUV8kfWHjPxq0sx6tp2sovyzRm2kI/vKdy/oW/KvK6+lPH+hnX/AAHe2sSbriIfaIB3Lpzj8RkfjXzX1r6/J6/tMOo9Y6f5HyOb0fZ13LpLUKKKK9U8sKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKADoM19N+CdKOjeAtMsXXbKIRJIMfxt8x/U4/CvBPBWiHX/HFhYMm6EP50//AFzTk/nwPxr6ar53Pa/w0l6/5fqfQ5HR+Kq/T/P9Aooor50+hCiiigDgvi/deR8OWhBwbi5ijx9CW/8AZa8Cr17423o8vSNNVuS0k7D6AKP5tXkNfYZPDlwyfdt/p+h8hm8+bEtdkl+v6hRRRXqHmBRRRQAUUUUAFeqfBL/kMax/1xi/9CavK69U+CX/ACGNY/64xf8AoTVwZn/us/l+aO/LP96h/XRns1FFFfFH2YUUUUAQXtnbahp81jeRLLBMhjkRuhBGDXzN4q8O3PhfxNPpc+5ox88EpH+sjPQ/XsfcV9QVyPxC8JL4o8Mt9nQf2ja5ktm/veqfRsfmBXqZXjfq9Tll8L/q55mZ4P6xT5o/Ev6sfOdFKysrFWUqwOCCMEH0NJX2B8gFFFFABRRRQAUUUUAevfCPxflf+EVv5eVy9kzHqOrR/hyR7ZHYVH8byPP0Re+Jj/6BXlNvcT2l3FdW0rRTROHjkXqrA5BFdn488TQ+KtE8P342pcok0dzED9xwU/Q9R/8AWryZYLkxka8Nne/rZ/merHG8+DlQnurW9Lr8jiKKKK9Y8oKKKKACiiigAr374Q/8k2T/AK+Zf5ivAa9++EP/ACTZP+vmX+YryM7/AN3+a/U9bJv94+T/AEO8ooor5I+sCvnP4jeGz4d8ZzeTHtsrwm4gIHAyfmT8CfyIr6Mrm/G/hePxV4WlsgFW7j/e20h/hcdj7Hof/rV6GW4v6vWu/hejPPzLCfWKVl8S1R800U+aGa2uZLe4iaKWNijowwVYHBBplfaHxoUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUV0PgzwzL4q8UxWOGFqn7y6kH8MY7Z9T0H4ntUVKkacXOWyLp05VJKEd2eofCDw4dP8PS67cx4nv8CLI5WIHj/vo5P0Ar0mmRRRwQJBCipGihVRRgKAMACn18Lia7r1XUfU+4w1BUKaproFFFFYG4UUVFc3EVpZTXU7bYokMjt6ADJ/lQlfQG7angPxW1H7f8SJ4VbclnEluPrjc36t+lcRVnUb6TU9XutRm/1lzK0ze245xVavvsPS9lSjDsj4KvU9rUlPuwooorYyCiiigAooooAK9U+CX/ACGNY/64xf8AoTV5XXqnwS/5DGsf9cYv/QmrgzP/AHWfy/NHfln+9Q/roz2aiiivij7MKKKKACiiigDxL4s+Ef7P1P8A4SSwixbXTbblVHEcp6N9G/n9a8yr6w1HT7XVdKuNOvYhJbzoY3U9wf618y+JNAuvDXiS40q6y2w7opMYEsZ+6w/r7g19XlGN9rD2U37y/L/gHyubYP2U/ax2f5/8EyaKKK9k8cKKKKACiiigAooooAKKKKACiiigAooooAK9++EP/JNk/wCvmX+YrwGvfvhD/wAk2T/r5l/mK8jO/wDd/mv1PWyb/ePk/wBDvKKKK+SPrAooooA8s+KfgZr2N/E2kQlriNf9LhQcyKP4wP7wHX1H058Yr66rxr4jfDhrd5vEHh63LQnL3NpGOY/V0Hp6jt1HHT6LKsySSoVX6P8AT/I+ezTLm269Jeq/X/M8qooor6I+eCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooqSCCa6uY7a2ieaaRgiRoMsxPQAUAPs7O61DUIbGyhaa4mYJHGvVif8APWvpHwZ4Vt/CfhxLNCsl1JiS5mA+++Og/wBkdB+fesj4feAovDFl/aGoKkmrTLhiORAp/gU+vqfw6de5r5TNcw9u/ZU/hX4/8A+qyvL/AGK9rU+J/h/wQooorxj2AooooAK4T4sa0NM8BvZRvifUG8hQDzs6ufy4/wCBV3dfO3xL8QjXvHEyQPutLIG2iIPDEH52/E8fRRXpZVh/bV03tHX/ACPNzTEexoNLd6f5nHUUUV9kfHhRRRQAUUUUAFFFFABXqnwS/wCQxrH/AFxi/wDQmryuvVPgl/yGNY/64xf+hNXBmf8Aus/l+aO/LP8Aeof10Z7NRRRXxR9mFFFFABRRRQAVxfxH8IjxL4bNxaRg6lZgvDgcyL/FH+PUe4HrXaUVrRrSozVSG6Mq1GNaDpy2Z8i9Dggj2NFejfFbwj/ZOs/2/YxYsrx/3qqOIpTz+Tdfrn1Fec19zh68a9NVI9T4jEUJUKjpy6BRRRWxiFFFFABRRRQAUUUUAFFFFABRRRQAV798If8Akmyf9fMv8xXgNe/fCH/kmyf9fMv8xXkZ3/u/zX6nrZN/vHyf6HeUUUV8kfWBRRRQAUUUUAeXeOfhbHftLq3hpEhujlpbPhUlPcr2VvbofavGp7ee1upLa5hkhmjO145FKsp9CDX1tXO+J/BWieKrf/ToPKulGI7uLAkX2P8AeHsf0r28Dm8qVoVtV36r/M8XHZTGredHR9uj/wAj5norrPE3w88QeGy8zQG9sRz9qt1J2j/bXqv6j3rk+oyK+lpVYVY80HdHzdWlOlLlmrMKKKK0MwooooAKKKKACiiigAooooAKKK7jwr8Mdb18pdX6tptged8q/vJB/soen1P61lWrwox5qjsjWjRnWly01dnKaXpOoa1qcen6ZavcXD9FXoB6segHua968EfD+x8KwC7uCl1qjrhp8fLGD1VPT3PU+3St7QfDmkeG9O+x6VarEp5eQ8vIfVm7/wAvStWvl8fmksR7lPSP4s+nwOVxoe/U1l+CCiiivIPWCiiigAooqvf31rpumz397MsNvChd3bsBTSbdkJtJXZzHxF8Ujw34ScW8m2/u8w24HVePmf8AAfqRXzpW54s8SXPinxNNqcwZIh+7t4Sf9XGOg+p6n3NYdfaZdhPq1Kz+J7/15HxuYYv6zVuvhWwUUUV3nAFFFFABRRRQAUUUUAFeqfBL/kMax/1xi/8AQmryuvVPgl/yGNY/64xf+hNXBmf+6z+X5o78s/3qH9dGezUUUV8UfZhRRRQAUUUUAFFFFAFPVdLtNZ0a40y+j3wToUYdx6Ee4OCPpXzHr+iXfh7xDc6TeDLwt8r44kQ/dYfUfrkdq+qK4X4m+Ef+Eh8Pf2hZRbtRslLIFHMqdWT69x78d69bKcb7CpySfuv8GeVmuD9vT54/EvxR8/0UUV9cfJBRRRQAUUUUAFFFFABRRRQAUUUUAFe/fCH/AJJsn/XzL/MV4DXv3wh/5Jsn/XzL/MV5Gd/7v81+p62Tf7x8n+h3lFFFfJH1gUUUUAFFFFABRRRQAVx/iD4beGdeLzfZTY3Tcme0wuT/ALS9D+WfeuworSlWnSfNTdmZ1aMKq5Zq6PBdZ+EXiTTy0mmvDqcI6BD5cmP91uD+BriL7TtQ0yYxajY3Fo4/hnjKfz619Y1HNBDcQmKeFJYz1R1DA/ga9ijnlWOlSN/wPIrZJTlrTlb8T5Jor6Uvvh94O1BmabQbZHP8UGYj/wCOkVhXHwb8LS5MFxqVuewWUMB/30pr0IZ3QfxJo8+eS118LTPCKK9nk+CWmk/utevVH+1Ejf4U1fgjYBvn8QXZHoIUFbf2vhf5vwZl/ZOK/l/FHjVFe52/wY8NR83F9qc/t5ioP0Wtyy+G3gyxKsuixTuP4rl2l/Rjj9KynneHjtdmsMlxEt7I+d7SzvNQuBBYWs91KeAkCFz+ldvonwk8S6kyyaj5WlwHk+ad8mPZR0/Eivdra0tbOEQ2ltDbxjokSBB+QqavOrZ5UlpSjb8Tvo5JTjrUlf8AA5Pw78O/Dfh1knitjd3i/wDLzc4Zgf8AZHRfwGfeusoorx6tWdWXNN3Z7FKlClHlgrIKKKKzNAooooAKKKjnnhtbZ7i5lSKKNSzyOcKoHcmhK4N2HO6RxtJI6oiglmY4AA7k14J8RvHZ8SX39l6ZIRpUDZ3Dj7Q4/i/3R2H4+lTfED4jSeIGfSNGd4tLBxJJ0a5/wT279/SvPK+oyvLfZWrVV73Rdv8Ag/kfMZnmXtb0aT06vv8A8AKKKK9w8QKKKKACiiigAooooAKKKKACvVPgl/yGNY/64xf+hNXldeqfBL/kMax/1xi/9CauDM/91n8vzR35Z/vUP66M9mooor4o+zCiiigAooooAKKKKACiiigDwX4peEf7D17+17KLFheuSQo4il6kfQ8kfiK8/r6r1rSLPXtCudKvk3QzrtJHVT2Ye4ODXzHrWkXmha7c6VfLiaBtuQOHHZh7Ec19blON9tT9nL4o/ij5PNcH7Gp7SPwv8GUKKKK9c8kKKKKACiiigAooooAKKKKACvfvhD/yTZP+vmX+YrwGvfvhD/yTZP8Ar5l/mK8jO/8Ad/mv1PWyb/ePk/0O8ooor5I+sCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKgvL200+ze7vrmK3gQZaSVgqj8TXl3ij4wwxh7TwvD5r9DezrhR7qh5P1OB7GunD4SriHamv8jmxGLpYdXqP/M9B8QeJtH8M6f9q1W6Eef9XCvMkh9FXv8AXpXg/jDx5qviycwvm105WylojZz6Fz/Ef0H61zt9f3up373uoXUtzcP96SVsn6ew9hxVavqMFldPD+9LWX5eh8zjczqYj3Y6R/P1CiiivTPMCiiigAooooAKKKKACiiigAooooAK9U+CX/IY1j/rjF/6E1eV16p8Ev8AkMax/wBcYv8A0Jq4Mz/3Wfy/NHfln+9Q/roz2aiiivij7MKKKKACiiigAooooAKKKKACvPvil4Q/tzQv7YsYt1/ZKSVUcyxdSv1HUfiO9eg0Vth68qFRVI7oxr0I16bpy2Z8i9RkUV3PxM8I/wDCPeIf7Qs4sadesWQAcRSdWT6HqPxHauGr7mhWjWgqkNmfEVqMqM3TnugooorUyCiiigAooooAKKKKACvfvhD/AMk2T/r5l/mK8Br374Q/8k2T/r5l/mK8jO/93+a/U9bJv94+T/Q7yiiivkj6wKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoqG4ura0hM13cRQRjq8rhAPxNcvqPxM8G6dlTqoupB/BaIZf1HH61rTo1KukItmVStTp6zkkddRXkmo/GxBuXSNDZvSS7lx/46uf51x2rfEvxfqytGdR+xxH+CzXy/8Ax7lv1r0KWTYifxK3r/wDz6ucYeHwu/oe76x4k0PQYt+ranb2xxkIzZdvoo5P5V5vr3xn4aDw5p59Bc3f8wg/qfwryR3eSVpJHZ3bkuxyT9SabXr4fJqNPWfvP8Dya+c1qmkPdX4mhq2uavrt39p1e/munH3Q5+VP91RwPwFZ9FFevGKirRVkeTKTk7yd2FFFFMQUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAV6p8Ev+QxrH/XGL/0Jq8rr1T4Jf8AIY1j/rjF/wChNXBmf+6z+X5o78s/3qH9dGezUUUV8UfZhRRRQAUUUUAFFFFABRRRQAUUUUAZniDRLTxF4euNJvB8kq/K4HMbD7rD3Br5k1XTLvRtZuNLvo9lxA+xh2PoR7EYI+tfV1ecfFbwh/a2j/2/YRZvbNP3qqOZYup/FeT9M+1exlGN9jP2U/hf4M8fNsH7WHtY/EvyPDKKKK+sPlQooooAKKKKACiiigAr374Q/wDJNk/6+Zf5ivAa9++EP/JNk/6+Zf5ivIzv/d/mv1PWyb/ePk/0O8ooor5I+sCiiigAooooAKKKKACiiigAooooAKKKo6hpiaiuyS8vYVxjFtO0WfxXn9acUm9RSbS0Jrq+srGHzb27gtk/vTSBB+tcrqPxR8G6flV1Frxx/DaRl/8Ax7gfrST/AAu8I3Uxluba8nkP8ct5K5/Mmo/+FT+C/wDnwuP/AAKk/wAa7qUcGv4jk/RJfqzhqyxj/hqK+bf6I5fUfjY5yukaGB6SXcv/ALKv+NcjqPxL8ZajlTqptEP8Fogjx/wLlv1r1b/hU/gr/nwuP/AqT/Gj/hU/gr/nwuP/AAKk/wAa9Gli8vp/DTfzV/zZ59XCZhU+Ka+Tt+SPAbm6ub2Yy3lzNcSH+OZy5/M1FX0H/wAKn8Ff8+Fx/wCBUn+NH/Cp/BX/AD4XH/gVJ/jXYs7w60Sf3L/M5HkuIera+9/5Hz5RX0H/AMKn8Ff8+Fx/4FSf40f8Kn8Ff8+Fx/4FSf40f23h+z+5f5i/sXEd197/AMj58or6D/4VP4K/58Lj/wACpP8AGj/hU/gr/nwuP/AqT/Gj+28P2f3L/MP7FxHdfe/8j58or6D/AOFT+Cv+fC4/8CpP8aP+FT+Cv+fC4/8AAqT/ABo/tvD9n9y/zD+xcR3X3v8AyPnyivoP/hU/gr/nwuP/AAKk/wAaP+FT+Cv+fC4/8CpP8aP7bw/Z/cv8w/sXEd197/yPnyivoP8A4VP4K/58Lj/wKk/xo/4VP4K/58Lj/wACpP8AGj+28P2f3L/MP7FxHdfe/wDI+fKK+g/+FT+Cv+fC4/8AAqT/ABo/4VP4K/58Lj/wKk/xo/tvD9n9y/zD+xcR3X3v/I+fKK+g/wDhU/gr/nwuP/AqT/Gj/hU/gr/nwuP/AAKk/wAaP7bw/Z/cv8w/sXEd197/AMj58or6D/4VP4K/58Lj/wACpP8AGj/hU/gr/nwuP/AqT/Gj+28P2f3L/MP7FxHdfe/8j58or6D/AOFT+Cv+fC4/8CpP8aP+FT+Cv+fC4/8AAqT/ABo/tvD9n9y/zD+xcR3X3v8AyPnyivoP/hU/gr/nwuP/AAKk/wAaP+FT+Cv+fC4/8CpP8aP7bw/Z/cv8w/sXEd197/yPnyvVPgl/yGNY/wCuMX/oTV1//Cp/BX/Phcf+BUn+NbPh/wAHaF4Ynnm0i3liedQrl5WfIBJHU+5rmxua0a1GVOKd3/n6nVgsqrUa0akmrL/L0N6iiivnD6EKKKKACiiigAooooAKKKKACiiigAoIBGD0oooA+ePiP4SPhnxIZ7SPGm3hLw46Rt/FH+HUe30rjK+qda0TTfEGktp2q2/nQMwbAYqVI6EEcg1zP/Cp/BX/AD4XH/gVJ/jX0mFzqEaajWvdHzmKyacqjlRtZnz5RX0H/wAKn8Ff8+Fx/wCBUn+NH/Cp/BX/AD4XH/gVJ/jXR/beH7P7l/mc/wDYuI7r73/kfPlFfQf/AAqfwV/z4XH/AIFSf40f8Kn8Ff8APhcf+BUn+NH9t4fs/uX+Yf2LiO6+9/5Hz5RX0H/wqfwV/wA+Fx/4FSf40f8ACp/BX/Phcf8AgVJ/jR/beH7P7l/mH9i4juvvf+R8+V798If+SbJ/18y/zFS/8Kn8Ff8APhcf+BUn+NdLoehad4d0oadpcTx24dn2s5c5PXk1wZjmVLE0uSCd7/11O7Lstq4erzzatY0qKKK8I90KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCO4mFvaSzlSwjQuQO+BmvMB8btLKg/2DfcjP+sSvSdS/wCQNd/9cX/9BNfLeiWsV9r+nWU+7yp7iKJ9pwdrMAcH6GvZyvCUa8Zyqq9rfqeNmmLrUZQjSdr3/Q9b/wCF26Z/0Ab7/v4lB+N2lhSf7BvuBn/WJWp/wp/wh/1EP/Aj/wCtQfg94PII/wCJhz/08f8A1qrny3+V/wBfMnkzL+Zf18ju4JRPbRzAEB1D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">
+   <div><h1>Projetos Solares</h1><p>Do cadastro do equipamento à prancha pronta para a concessionária</p></div>
+  </div>
+  <div class="tabs" role="tablist" id="tabs">
+   <button role="tab" data-tab="lista" aria-selected="true">Projetos</button>
+   <button role="tab" data-tab="proj" aria-selected="false">1 Projeto</button>
+   <button role="tab" data-tab="sis" aria-selected="false">2 Sistema</button>
+   <button role="tab" data-tab="pl" aria-selected="false">3 Planta</button>
+   <button role="tab" data-tab="sit" aria-selected="false">Situação</button>
+   <button role="tab" data-tab="des" aria-selected="false">4 Desenhos</button>
+   <span class="gap"></span>
+   <button role="tab" data-tab="cat" aria-selected="false">Catálogo</button>
+   <button role="tab" data-tab="cfg" aria-selected="false">Configurações</button>
+  </div>
+ </header>
+ <div class="strip" id="strip" aria-live="polite"></div>
+
+ <main id="v-lista">
+  <section class="card">
+   <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Projetos salvos</h2><button class="btn" id="novo">Novo projeto</button></div>
+   <div class="scroll"><table class="list" id="tbl-proj"></table></div>
+   <p class="note" id="store-note"></p>
+  </section>
+ </main>
+
+ <main id="v-proj" class="hidden">
+  <div class="grid">
+   <div>
+    <section class="card"><h2>Cliente</h2><div class="fields">
+     <label class="full">Nome do proprietário<input data-p="cliente.nome" type="text"></label>
+     <label>CPF/CNPJ<input data-p="cliente.cpf" type="text"></label>
+     <label>Cidade / CEP<input data-p="cliente.cidade" type="text"></label>
+     <label class="full">Endereço<input data-p="cliente.endereco" type="text"></label>
+    </div></section>
+    <section class="card"><h2>Unidade consumidora e rede</h2><div class="fields">
+     <label>Distribuidora<select data-p="uc.distribuidora" id="sel-dist"></select></label>
+     <label>Padrão de entrada<select data-p="uc.padrao"><option value="mono">Monofásico</option><option value="bi">Bifásico</option><option value="tri">Trifásico</option></select></label>
+     <label>UC (número)<input data-p="uc.numero" type="text"></label>
+     <label>Nº do medidor<input data-p="uc.medidor" type="text"></label>
+     <label>Tensão da rede (V)<select data-p="uc.tensaoRede" id="sel-tensao"></select></label>
+     <label>Frequência (Hz)<input data-p="uc.frequencia" type="number" data-num></label>
+     <label>Disjuntor geral<select data-p="uc.disjGeral" id="sel-disjG"></select></label>
+     <label>Cabo do ramal de entrada (mm²)<select data-p="uc.caboRamal" data-num id="sel-ramal"></select></label>
+    </div></section>
+   </div>
+   <div>
+    <section class="card"><h2>Responsáveis</h2><div class="fields">
+     <label class="full">Autor do projeto<select data-p="tecnico.autorId" id="sel-autor"></select></label>
+     <label class="full">Responsável técnico<select data-p="tecnico.respId" id="sel-resp"></select></label>
+    </div><p class="note">A lista de engenheiros e CREA fica em Configurações.</p></section>
+    <section class="card"><h2>Folha e selo</h2><div class="fields">
+     <label>Formato<select data-p="folha.formato"><option>A3</option><option>A2</option></select></label>
+     <label>Data<input data-p="folha.data" type="text"></label>
+     <label>Escala<input data-p="folha.escala" type="text"></label>
+     <label>Revisão<input data-p="folha.rev" type="text"></label>
+     <label class="full">Assunto<input data-p="folha.assunto" type="text"></label>
+     <label class="chk full"><input type="checkbox" data-p="folha.memoria" data-bool>Incluir memória de validação e resumo elétrico na prancha</label>
+    </div></section>
+   </div>
+  </div>
+ </main>
+
+ <main id="v-sis" class="hidden">
+  <div class="grid">
+   <div>
+    <section class="card"><h2>Equipamentos e arranjo</h2><div class="fields">
+     <label class="full">Módulo fotovoltaico<select data-p="sistema.modulo" id="sel-mod"></select></label>
+     <label class="full">Inversor<select data-p="sistema.inversor" id="sel-inv"></select></label>
+     <label>Quantidade de módulos<input data-p="sistema.qtd" type="number" min="1" step="1" data-num></label>
+     <label>Número de strings<input data-p="sistema.strings" type="number" min="1" step="1" data-num></label>
+     <label>Cabo solar CC (mm²)<select data-p="sistema.caboCC" data-num id="sel-caboCC"></select></label>
+     <label>Disjuntor CA<select data-p="sistema.disjCA" id="in-disj"></select></label>
+     <label>Cabo CA (mm²)<select data-p="sistema.caboCA" data-num id="in-cabo"></select></label>
+    </div>
+    <div class="row mt"><button class="btn alt small" id="sugerir">Sugerir inversor e strings</button><span class="toast" id="sug-toast"></span></div>
+    <p class="note">Temperaturas de cálculo e faixa CC/CA ficam em Configurações.</p></section>
+    <section class="card"><h2>DPS (proteção contra surtos)</h2><div class="fields">
+     <label>Classe<select data-p="dps.classe"><option>I</option><option>II</option><option>I+II</option></select></label>
+     <label>Tensão Uc (V)<select data-p="dps.uc" data-num><option>175</option><option>275</option><option>385</option><option>460</option></select></label>
+     <label>Corrente (kA)<select data-p="dps.imax" data-num><option>10</option><option>20</option><option>40</option><option>45</option><option>60</option></select></label>
+     <label>Qtd. no padrão de medição (0 = igual às fases)<input data-p="dps.qMed" type="number" min="0" step="1" data-num></label>
+     <label>Qtd. no quadro CA (0 = igual às fases)<input data-p="dps.qCA" type="number" min="0" step="1" data-num></label>
+    </div><p class="note">Esses dados saem escritos ao lado de cada DPS no unifilar e no trifilar.</p></section>
+   </div>
+   <div>
+    <section class="card"><h2>Resumo</h2><div class="kpis" id="kpis"></div></section>
+    <section class="card"><h2>Validação elétrica</h2><ul class="checks" id="checks"></ul></section>
+   </div>
+  </div>
+ </main>
+
+
+ <main id="v-pl" class="hidden">
+  <div class="grid">
+   <div>
+    <section class="card"><h2>Imagens da prancha</h2><div class="fields">
+     <label class="full">Cobertura (foto de drone ou ortomosaico)<input type="file" accept="image/*" id="img-cob"></label>
+    </div>
+    <div class="row mt"><button class="btn alt small" id="del-cob">Remover cobertura</button><span class="toast" id="img-toast"></span></div>
+    <p class="note">As imagens são reduzidas para caber no armazenamento. Para a planta executiva isso é suficiente.</p></section>
+    <section class="card"><h2>Escala e orientação</h2><div class="fields">
+     <label>Largura real da imagem de cobertura (m)<input data-p="planta.larguraM" type="number" min="1" step="0.5" data-num></label>
+     <label>Rotação do norte (graus, horário)<input data-p="planta.norte" type="number" step="1" data-num></label>
+    </div><p class="note">A escala vem de uma medida conhecida. O jeito mais fácil: use "Calibrar escala", marque dois pontos na imagem (por exemplo, as duas pontas de um beiral ou de uma parede) e digite a distância real. Ou informe direto quantos metros a imagem inteira representa. O tamanho dos módulos na planta segue o datasheet.</p>
+     <div class="row mt"><button class="btn small" id="cal-pl">Calibrar escala na imagem</button></div>
+     <div class="row mt hidden" id="cal-box-pl" style="flex-wrap:wrap;gap:8px;align-items:center"><span class="note" id="cal-msg-pl" style="margin:0"></span><input id="cal-m-pl" class="hidden" type="text" inputmode="decimal" placeholder="metros (ex.: 12,5)" style="max-width:150px"><button class="btn small hidden" id="cal-ok-pl">Aplicar escala</button><button class="btn alt small" id="cal-x-pl">Cancelar</button></div></section>
+    <section class="card"><h2>Arranjos de módulos</h2>
+     <div class="row"><input id="atalho-txt" placeholder="ex.: 2x4  ou  1 linha de 5" style="flex:1;min-width:150px"><select id="atalho-or"><option value="R">Retrato</option><option value="P">Paisagem</option></select><button class="btn small" id="atalho-add">Adicionar</button></div>
+     <div class="row mt" style="flex-wrap:wrap;gap:6px" id="atalho-chips"></div>
+     <div class="scroll mt" id="ed-arr"></div><div class="row mt"><button class="btn small" id="arr-sync">Gerar arranjos pela aba Sistema</button><button class="btn alt small" id="arr-auto">Distribuir MPPT e strings automaticamente</button></div>
+     <p class="note" id="arr-sys"></p><p class="note" id="arr-note"></p><p class="note" id="arr-lim"></p></section>
+   </div>
+   <div><section class="card" id="pl-card"><h2 style="display:flex;justify-content:space-between;align-items:center">Posicionamento <button class="btn alt small" id="pl-full">Tela cheia</button></h2>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px"><span class="note" style="margin:0">Girar imagem:</span><button class="btn alt small" data-rimg="-90">90° anti-horário</button><button class="btn alt small" data-rimg="90">90° horário</button><button class="btn alt small" data-rimg="-1">−1°</button><button class="btn alt small" data-rimg="1">+1°</button><button class="btn alt small" data-rimg="-5">−5°</button><button class="btn alt small" data-rimg="5">+5°</button></div>
+    <div id="pl-wrap" class="vwrap"><div id="pl-view" class="vview"><img id="pl-img" alt="Cobertura" style="width:100%;display:block"><svg id="pl-svg" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></svg></div>
+     <div class="vtools" id="pl-tools">
+      <div class="grp"><button data-tool="sel" aria-pressed="true" title="Selecionar e mover">Mover</button><button data-tool="pan" aria-pressed="false" title="Arrastar a visão">Mão</button></div>
+      <div class="grp"><button data-tool="texto" aria-pressed="false">Texto</button><button data-tool="linha" aria-pressed="false">Linha</button><button data-tool="seta" aria-pressed="false">Seta</button><button data-tool="cota" aria-pressed="false">Cota</button><button data-tool="caneta" aria-pressed="false">Caneta</button></div>
+      <div class="grp"><button data-tool="simbolo" aria-pressed="false">Símbolo</button><select id="pl-sym"></select></div>
+      <div class="grp"><button data-z="out" title="Reduzir">−</button><button data-z="in" title="Ampliar">+</button><button data-z="fit" title="Ajustar">Ajustar</button></div></div></div>
+    <div id="pl-sel" class="selpanel"></div>
+    <p class="note">Roda do mouse amplia. Ferramenta Mão (ou botão do meio) arrasta a visão. Arranjos, textos e símbolos se movem com a ferramenta Mover; clique num elemento para editar cor, tamanho e rotação.</p></section></div>
+  </div>
+ </main>
+
+ <main id="v-sit" class="hidden">
+  <div class="grid">
+   <div>
+    <section class="card"><h2>Imagens</h2><div class="fields">
+     <label class="full">Mapa de situação (print do mapa ou satélite, com rua e rede)<input type="file" accept="image/*" id="img-loc"></label>
+     <label class="full">Foto da medição (padrão de entrada, medidor)<input type="file" accept="image/*" id="img-med"></label>
+    </div><div class="row mt"><button class="btn alt small" id="del-loc">Remover mapa</button><button class="btn alt small" id="del-med">Remover foto da medição</button><span class="toast" id="img-toast2"></span></div>
+    <p class="note">Dica: no mapa que você usa (Google Maps, satélite), faça um print com a rua, os postes e a casa. Ele vira o fundo desta planta.</p></section>
+    <section class="card"><h2>Ferramentas</h2>
+     <div class="subtabs" id="sit-tools" style="flex-wrap:wrap">
+      <button data-tool="sel" aria-selected="true">Mover</button><button data-tool="poste" aria-selected="false">Poste</button><button data-tool="trafo" aria-selected="false">Transformador</button><button data-tool="chave" aria-selected="false">Chave</button><button data-tool="uc" aria-selected="false">Casa / UC</button><button data-tool="MT" aria-selected="false">Rede MT</button><button data-tool="BT" aria-selected="false">Rede BT</button><button data-tool="ramal" aria-selected="false">Ramal</button>
+     </div>
+     <div class="row mt"><button class="btn alt small" id="sit-fim">Finalizar linha</button><button class="btn alt small" id="sit-undo">Desfazer último ponto/item</button><span class="note" id="sit-dica"></span></div>
+    </section>
+    <section class="card"><h2>Usina, escala e norte</h2><div class="fields">
+     <label>Largura real do mapa (m)<input data-p="situacao.larguraM" type="number" min="5" step="5" data-num></label>
+     <label>Rotação do norte (graus)<input data-p="situacao.norte" type="number" step="1" data-num></label>
+     <label>Usina: largura (m)<input data-p="situacao.usina.wm" type="number" min="1" step="0.5" data-num></label>
+     <label>Usina: profundidade (m)<input data-p="situacao.usina.hm" type="number" min="1" step="0.5" data-num></label>
+     <label>Usina: rotação (graus)<input data-p="situacao.usina.rot" type="number" step="1" data-num></label>
+    </div><p class="note">Arraste o retângulo verde para o local da usina e ajuste as medidas.</p>
+    <div class="row mt"><button class="btn small" id="cal-sit">Calibrar escala na imagem</button></div>
+     <div class="row mt hidden" id="cal-box-sit" style="flex-wrap:wrap;gap:8px;align-items:center"><span class="note" id="cal-msg-sit" style="margin:0"></span><input id="cal-m-sit" class="hidden" type="text" inputmode="decimal" placeholder="metros (ex.: 12,5)" style="max-width:150px"><button class="btn small hidden" id="cal-ok-sit">Aplicar escala</button><button class="btn alt small" id="cal-x-sit">Cancelar</button></div></section>
+    <section class="card"><h2>Equipamentos e redes</h2><div class="scroll" id="sit-tab"></div></section>
+   </div>
+   <div><section class="card"><h2>Planta de situação</h2><div id="sit-wrap" style="position:relative;line-height:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#e4e9e6"><img id="sit-img" alt="Mapa" style="width:100%;display:block"><svg id="sit-svg" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair"></svg></div>
+    <p class="note">Escolha a ferramenta e clique no mapa. Para as redes, clique ponto a ponto e use "Finalizar linha" (ou dê duplo clique).</p></section></div>
+  </div>
+ </main>
+
+ <main id="v-des" class="hidden">
+  <section class="card">
+   <div class="row" style="justify-content:space-between"><div class="row">
+     <button class="btn" id="b-pdf">Baixar PDF (4 folhas)</button><button class="btn alt" id="b-dxf">Baixar DXF (zip)</button><button class="btn alt" id="b-svg">Baixar SVG da folha</button>
+     <span class="toast" id="dl-toast" role="status"></span></div>
+     <span class="note" id="dl-note" style="margin:0"></span></div>
+   <div class="subtabs mt" id="shsel"><button data-sh="0" aria-selected="true">Folha 1 · Unifilar e trifilar</button><button data-sh="1" aria-selected="false">Folha 2 · Planta de cobertura</button><button data-sh="2" aria-selected="false">Folha 3 · Memória</button><button data-sh="3" aria-selected="false">Folha 4 · Situação e medição</button></div>
+   <p class="note">O DXF vai dentro de um .zip, uma folha por arquivo, com as imagens ao lado (o DXF marca só o contorno delas), porque a plataforma só aceita certos formatos de arquivo no download. Extraia e abra no AutoCAD.</p>
+  </section>
+  <div class="sheet mt" id="sheet"></div>
+ </main>
+
+ <main id="v-cat" class="hidden">
+  <section class="card"><h2>Módulos fotovoltaicos</h2><div class="scroll" id="ed-mod"></div></section>
+  <section class="card"><h2>Inversores</h2><div class="scroll" id="ed-inv"></div>
+   <p class="note">kW = potência nominal CA; kVA = potência aparente máx.; Fases: 1 mono, 2 bi, 3 tri. Campos em branco ou zero simplesmente não entram na validação.</p></section>
+  <section class="card"><h2>Trazer do Orçamento Solar</h2>
+   <p class="note" style="margin-top:0">No Orçamento Solar, abra Configurações e clique em "Copiar configurações (JSON)". Cole aqui. Módulos e inversores com a mesma marca e modelo são atualizados; os novos são adicionados. Para levar daqui para lá, use o botão ao lado.</p>
+   <textarea id="imp-json" placeholder="Cole o JSON das configurações"></textarea>
+   <div class="row mt"><button class="btn small" id="imp-go">Importar</button><button class="btn alt small" id="exp-cat">Copiar catálogo (JSON)</button><span class="toast" id="imp-toast"></span></div>
+  </section>
+ </main>
+
+ <main id="v-cfg" class="hidden">
+  <div class="grid">
+   <div>
+    <section class="card"><h2>Empresa e selo</h2><div class="fields">
+     <label class="full">Nome da empresa<input data-c="empresa" type="text"></label>
+     <label class="full">Logotipo do selo<input type="file" accept="image/*" id="logo-file"></label>
+    </div><div class="row mt"><img id="logo-prev" class="logo-prev hidden" alt="Logotipo"><button class="btn alt small hidden" id="logo-del">Remover logotipo</button></div></section>
+    <section class="card"><h2>Parâmetros de cálculo</h2><div class="fields">
+     <label>Temperatura mínima do local (°C)<input data-c="tmin" type="number" step="1" data-num></label>
+     <label>Temperatura máxima da célula (°C)<input data-c="tcell" type="number" step="1" data-num></label>
+     <label>Relação CC/CA mínima<input data-c="ccaMin" type="number" step="0.05" data-num></label>
+     <label>Relação CC/CA máxima<input data-c="ccaMax" type="number" step="0.05" data-num></label>
+    </div><p class="note">A temperatura mínima define a tensão máxima da string. A da célula define a tensão mínima de operação.</p></section>
+   </div>
+   <div>
+    <section class="card"><h2>Engenheiros</h2><div class="scroll" id="ed-eng"></div></section>
+    <section class="card"><h2>Distribuidoras</h2><div class="scroll" id="ed-dist"></div>
+     <p class="note">Os modelos de unifilar e os textos de advertência de cada distribuidora entram na próxima etapa.</p></section>
+    <section class="card"><h2>Backup</h2><div class="row"><button class="btn alt small" id="bk-save">Baixar backup (JSON)</button><span class="toast" id="bk-toast"></span></div></section>
+   </div>
+  </div>
+ </main>
+</div>
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script>
+
+/* ================= NÚCLEO PURO (sem DOM) ================= */
+const SHEET_W = 420, SHEET_H = 297;                 // folha A3 em mm; A2 = mesma folha x1,4142
+const FORMATOS = {A3:1, A2:Math.SQRT2};
+const LISTA_DISJ=[16,20,25,32,40,50,63,70,80,100,125], LISTA_CABOS=[1.5,2.5,4,6,10,16,25,35,50,70,95];
+function parseDisj(v){ const m=String(v==null?"":v).match(/^(?:(\d)x)?(\d+(?:[.,]\d+)?)$/); return m?{polos:m[1]?+m[1]:0,A:parseFloat(m[2].replace(",","."))}:{polos:0,A:0}; }
+const lblDisj=(polos,A)=>`${polos}x${A}A`;
+const STD_DISJ = [10,16,20,25,32,40,50,63,70,80,100,125,150,200];
+const CABO_CAP = {1.5:17.5,2.5:24,4:32,6:41,10:57,16:76,25:101,35:125,50:151,70:192,95:232};
+const HW = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const strip = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g,"");
+function textW(s,h){ let w=0; for(const ch of strip(s)){ const c=ch.charCodeAt(0); w += (c>=32&&c<=126)? HW[c-32] : 556; } return w*h/1000; }
+function wrap(s,maxW,h){ const out=[]; let cur=""; for(const w of String(s).split(" ")){ const t=cur?cur+" "+w:w; if(textW(t,h)>maxW && cur){ out.push(cur); cur=w; } else cur=t; } if(cur) out.push(cur); return out; }
+
+/* ---------- lista de primitivas (mm, y para cima) ---------- */
+class Draw{
+  constructor(){ this.it=[]; }
+  line(x1,y1,x2,y2,layer="UNIFILAR",dash=false){ this.it.push({t:"l",x1,y1,x2,y2,layer,dash}); }
+  poly(pts,layer="UNIFILAR",close=true,fill=false,dash=false){ this.it.push({t:"p",pts,layer,close,fill,dash}); }
+  rect(x,y,w,h,layer="UNIFILAR",dash=false){ this.poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],layer,true,false,dash); }
+  circle(cx,cy,r,layer="UNIFILAR"){ this.it.push({t:"c",cx,cy,r,layer}); }
+  text(s,x,y,h=2.4,al="l",layer="TEXTO"){ this.it.push({t:"t",s:String(s),x,y,h,al,layer}); }
+  image(jpg,x,y,w,h){ this.it.push({t:"i",jpg,x,y,w,h}); }
+}
+const LAYERS = {MOLDURA:{aci:7,w:0.5},UNIFILAR:{aci:7,w:0.3},CABOS:{aci:7,w:0.35},TEXTO:{aci:7,w:0.18},SELO:{aci:7,w:0.25},ALERTA:{aci:1,w:0.25,rgb:[0.85,0,0]},
+ COR_F:{aci:1,w:0.35,rgb:[0.85,0,0]},COR_N:{aci:5,w:0.35,rgb:[0,0,0.85]},COR_T:{aci:3,w:0.35,rgb:[0,0.55,0]},MODULO:{aci:5,w:0.2,rgb:[0,0.25,0.85]},IMAGEM:{aci:8,w:0.15,rgb:[0.5,0.5,0.5]},SIMBOLO:{aci:7,w:0.45},MODFILL:{aci:5,w:0.1,rgb:[0.07,0.1,0.2]},CELULA:{aci:8,w:0.06,rgb:[0.42,0.52,0.74]},
+ SELO_BG:{aci:5,w:0.1,rgb:[0.114,0.192,0.251]},SELO_AC:{aci:4,w:0.1,rgb:[0.392,0.671,0.871]},SELO_NV:{aci:5,w:0.18,rgb:[0.114,0.192,0.251]},TITULO:{aci:5,w:0.18,rgb:[0.114,0.192,0.251]},TITULO_LN:{aci:4,w:0.5,rgb:[0.392,0.671,0.871]},SELO_TX:{aci:7,w:0.18,rgb:[1,1,1]},SELO_LB:{aci:8,w:0.18,rgb:[0.42,0.48,0.45]},SELO_LN:{aci:8,w:0.15,rgb:[0.6,0.66,0.63]},
+ CC_NEG:{aci:7,w:0.4,rgb:[0,0,0]},STRING:{aci:30,w:0.4,rgb:[0.95,0.45,0]},REDE_MT:{aci:1,w:0.55,rgb:[0.8,0.1,0.1]},REDE_BT:{aci:5,w:0.45,rgb:[0.1,0.3,0.85]},RAMAL:{aci:8,w:0.35,rgb:[0.25,0.25,0.25]},USINA:{aci:3,w:0.6,rgb:[0.05,0.55,0.2]},EQUIP:{aci:7,w:0.35,rgb:[0.1,0.1,0.1]},MAPA_TX:{aci:7,w:0.18,rgb:[0.1,0.1,0.1]}};
+const rgbCss=L=>{ const c=L.rgb||[0,0,0]; return `rgb(${c.map(v=>Math.round(v*255)).join(",")})`; };
+
+/* ---------- SVG ---------- */
+function toSVG(d,k=1,opt){
+  const Y=y=>(opt?opt.vh:SHEET_H)-y, e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  let o=opt?`<svg x="0" y="0" width="${opt.w}" height="${opt.h}" viewBox="0 0 ${opt.vw} ${opt.vh}" preserveAspectRatio="none" font-family="Helvetica,Arial,sans-serif" fill="none" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;overflow:visible">`:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SHEET_W} ${SHEET_H}" width="${(SHEET_W*k).toFixed(1)}mm" height="${(SHEET_H*k).toFixed(1)}mm" font-family="Helvetica,Arial,sans-serif" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><rect width="${SHEET_W}" height="${SHEET_H}" fill="#fff" stroke="none"/>`;
+  for(const i of d.it){
+    const L=LAYERS[i.layer]||LAYERS.UNIFILAR, da=(i.dash?` stroke-dasharray="3 1.6"`:"")+` stroke="${rgbCss(L)}"`;
+    if(i.t==="l") o+=`<line x1="${i.x1}" y1="${Y(i.y1)}" x2="${i.x2}" y2="${Y(i.y2)}" stroke-width="${L.w}"${da}/>`;
+    else if(i.t==="p") o+=`<${i.close?"polygon":"polyline"} points="${i.pts.map(p=>p[0]+","+Y(p[1])).join(" ")}" stroke-width="${L.w}"${da}${i.fill?` fill="${rgbCss(L)}"`:""}/>`;
+    else if(i.t==="c") o+=`<circle cx="${i.cx}" cy="${Y(i.cy)}" r="${i.r}" stroke-width="${L.w}" stroke="${rgbCss(L)}"/>`;
+    else if(i.t==="t") o+=`<text x="${i.x}" y="${Y(i.y)}"${i.rot?` transform="rotate(${-i.rot} ${i.x} ${Y(i.y)})"`:""} font-size="${i.h}" text-anchor="${{l:"start",c:"middle",r:"end"}[i.al]}" fill="${rgbCss(LAYERS[i.layer]||LAYERS.TEXTO)}" stroke="none">${e(i.s)}</text>`;
+    else if(i.t==="i") o+=`<image href="data:image/jpeg;base64,${i.jpg.b64}" x="${i.x}" y="${Y(i.y+i.h)}" width="${i.w}" height="${i.h}" preserveAspectRatio="xMidYMid meet"/>`;
+  }
+  return o+"</svg>";
+}
+
+/* ---------- PDF (vetorial, multipágina, Helvetica padrão) ---------- */
+function pdfStr(s){ let o=""; for(const ch of String(s)){ let c=ch.charCodeAt(0); if(c>255){ c={"–":45,"—":45,"“":34,"”":34,"’":39,"‘":39,"•":183}[ch]||63; } if(c===40||c===41||c===92) o+="\\"+String.fromCharCode(c); else o+=String.fromCharCode(c); } return o; }
+function toPDF(pages,k=1,title="Projeto"){
+  if(!Array.isArray(pages)) pages=[pages];
+  const S=72/25.4*k, f=n=>(+n).toFixed(2), PW=SHEET_W*S, PH=SHEET_H*S, X=x=>f(x*S), Y=y=>f(y*S);
+  const imgs=[]; const imgIdx=j=>{ let n=imgs.indexOf(j); if(n<0){ imgs.push(j); n=imgs.length-1; } return n; };
+  const streams=pages.map(d=>{ let c="", cur="";
+    const setLayer=(L,dash)=>{ const key=L.w+"|"+dash; if(key!==cur){ cur=key; c+=`${f(L.w*S)} w ${dash?"["+f(3*S)+" "+f(1.6*S)+"] 0 d":"[] 0 d"}\n`; } };
+    for(const i of d.it){
+      const L=LAYERS[i.layer]||LAYERS.UNIFILAR, col=(L.rgb||[0,0,0]).join(" "); c+=`${col} RG ${col} rg\n`;
+      if(i.t==="l"){ setLayer(L,i.dash); c+=`${X(i.x1)} ${Y(i.y1)} m ${X(i.x2)} ${Y(i.y2)} l S\n`; }
+      else if(i.t==="p"){ setLayer(L,i.dash); c+=i.pts.map((p,n)=>`${X(p[0])} ${Y(p[1])} ${n?"l":"m"}`).join(" ")+(i.close?" h":"")+(i.fill?" f\n":" S\n"); }
+      else if(i.t==="c"){ setLayer(L,false); const K=0.5523*i.r, x=i.cx, y=i.cy, r=i.r;
+        c+=`${X(x+r)} ${Y(y)} m ${X(x+r)} ${Y(y+K)} ${X(x+K)} ${Y(y+r)} ${X(x)} ${Y(y+r)} c ${X(x-K)} ${Y(y+r)} ${X(x-r)} ${Y(y+K)} ${X(x-r)} ${Y(y)} c ${X(x-r)} ${Y(y-K)} ${X(x-K)} ${Y(y-r)} ${X(x)} ${Y(y-r)} c ${X(x+K)} ${Y(y-r)} ${X(x+r)} ${Y(y-K)} ${X(x+r)} ${Y(y)} c S\n`; }
+      else if(i.t==="t"){ const w=textW(i.s,i.h), off=i.al==="c"?-w/2:i.al==="r"?-w:0, a=(i.rot||0)*Math.PI/180, co=Math.cos(a), si=Math.sin(a), x=i.x+off*co, y=i.y+off*si; c+=i.rot?`BT /F1 ${f(i.h*S)} Tf ${f(co)} ${f(si)} ${f(-si)} ${f(co)} ${X(x)} ${Y(y)} Tm (${pdfStr(i.s)}) Tj ET\n`:`BT /F1 ${f(i.h*S)} Tf ${X(x)} ${Y(y)} Td (${pdfStr(i.s)}) Tj ET\n`; }
+      else if(i.t==="i"){ const n=imgIdx(i.jpg), r=Math.min(i.w/i.jpg.w, i.h/i.jpg.h), w=i.jpg.w*r, h=i.jpg.h*r;
+        c+=`q ${f(w*S)} 0 0 ${f(h*S)} ${X(i.x+(i.w-w)/2)} ${Y(i.y+(i.h-h)/2)} cm /Im${n} Do Q\n`; }
+    } return c; });
+  const objs=[]; objs[1]="<< /Type /Catalog /Pages 2 0 R >>";
+  const nI=imgs.length, firstPage=4+nI;
+  objs[2]=`<< /Type /Pages /Kids [${pages.map((_,n)=>(firstPage+n*2)+" 0 R").join(" ")}] /Count ${pages.length} >>`;
+  objs[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  imgs.forEach((j,n)=>{ const bin=atob(j.b64); objs[4+n]=`<< /Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bin.length} >>\nstream\n${bin}\nendstream`; });
+  const xo=nI?` /XObject << ${imgs.map((_,n)=>`/Im${n} ${4+n} 0 R`).join(" ")} >>`:"";
+  pages.forEach((_,n)=>{ const po=firstPage+n*2, co=po+1;
+    objs[po]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(PW)} ${f(PH)}] /Contents ${co} 0 R /Resources << /Font << /F1 3 0 R >>${xo} >> >>`;
+    objs[co]=`<< /Length ${streams[n].length} >>\nstream\n${streams[n]}endstream`; });
+  let out="%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"; const offs=[];
+  for(let n=1;n<objs.length;n++){ offs[n]=out.length; out+=`${n} 0 obj\n${objs[n]}\nendobj\n`; }
+  const xr=out.length; out+=`xref\n0 ${objs.length}\n0000000000 65535 f \n`+offs.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${objs.length} /Root 1 0 R /Info << /Title (${pdfStr(title)}) >> >>\nstartxref\n${xr}\n%%EOF`;
+  const u=new Uint8Array(out.length); for(let n=0;n<out.length;n++) u[n]=out.charCodeAt(n)&255; return u;
+}
+
+/* ---------- DXF (R12, ASCII, acentos em \U+XXXX) ---------- */
+function dxfTxt(s){ let o=""; for(const ch of String(s)){ const c=ch.codePointAt(0); o+= c<128 ? ch : "\\U+"+c.toString(16).toUpperCase().padStart(4,"0"); } return o; }
+function toDXF(d,k=1){
+  const n=v=>(+v*k).toFixed(4), out=[]; const g=(c,v)=>out.push(String(c),String(v));
+  g(0,"SECTION");g(2,"HEADER");g(9,"$ACADVER");g(1,"AC1009");g(9,"$INSUNITS");g(70,4);g(9,"$DWGCODEPAGE");g(3,"ANSI_1252");g(0,"ENDSEC");
+  g(0,"SECTION");g(2,"TABLES");
+  g(0,"TABLE");g(2,"LTYPE");g(70,2);
+  g(0,"LTYPE");g(2,"CONTINUOUS");g(70,0);g(3,"Solid line");g(72,65);g(73,0);g(40,0);
+  g(0,"LTYPE");g(2,"DASHED");g(70,0);g(3,"Dashed");g(72,65);g(73,2);g(40,4.6*k);g(49,3*k);g(49,-1.6*k);
+  g(0,"ENDTAB");
+  const ls=Object.keys(LAYERS); g(0,"TABLE");g(2,"LAYER");g(70,ls.length);
+  for(const l of ls){ g(0,"LAYER");g(2,l);g(70,0);g(62,LAYERS[l].aci);g(6,"CONTINUOUS"); }
+  g(0,"ENDTAB");g(0,"ENDSEC");
+  g(0,"SECTION");g(2,"ENTITIES");
+  const LN=(x1,y1,x2,y2,l,da)=>{ g(0,"LINE");g(8,l);if(da)g(6,"DASHED");g(10,n(x1));g(20,n(y1));g(30,0);g(11,n(x2));g(21,n(y2));g(31,0); };
+  for(const i of d.it){
+    if(i.t==="l") LN(i.x1,i.y1,i.x2,i.y2,i.layer,i.dash);
+    else if(i.t==="p"){
+      if(i.fill && i.pts.length>=3){ const p=i.pts; g(0,"SOLID");g(8,i.layer); [[10,p[0]],[11,p[1]],[12,p[3]||p[2]],[13,p[2]]].forEach(([c0,q])=>{g(c0,n(q[0]));g(c0+10,n(q[1]));g(c0+20,0);}); }
+      else for(let a=0;a<i.pts.length-(i.close?0:1);a++){ const p=i.pts[a], q=i.pts[(a+1)%i.pts.length]; LN(p[0],p[1],q[0],q[1],i.layer,i.dash); }
+    }
+    else if(i.t==="i"){ LN(i.x,i.y,i.x+i.w,i.y,"IMAGEM"); LN(i.x+i.w,i.y,i.x+i.w,i.y+i.h,"IMAGEM"); LN(i.x+i.w,i.y+i.h,i.x,i.y+i.h,"IMAGEM"); LN(i.x,i.y+i.h,i.x,i.y,"IMAGEM"); }
+    else if(i.t==="c"){ g(0,"CIRCLE");g(8,i.layer);g(10,n(i.cx));g(20,n(i.cy));g(30,0);g(40,n(i.r)); }
+    else if(i.t==="t"){ g(0,"TEXT");g(8,i.layer);g(10,n(i.x));g(20,n(i.y));g(30,0);g(40,n(i.h*0.72));g(1,dxfTxt(i.s)); if(i.rot) g(50,n(i.rot)); if(i.al!=="l"){ g(72,i.al==="c"?1:2); g(11,n(i.x));g(21,n(i.y));g(31,0); } }
+  }
+  g(0,"ENDSEC");g(0,"EOF"); return out.join("\r\n")+"\r\n";
+}
+
+/* ---------- ZIP "stored" (para entregar o DXF, que a plataforma não aceita como extensão) ---------- */
+function crc32(u){ let t=crc32.t; if(!t){ t=crc32.t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } } let c=~0; for(let i=0;i<u.length;i++) c=t[(c^u[i])&255]^(c>>>8); return (~c)>>>0; }
+function zipStore(files){ // files: [{name, data:Uint8Array}]
+  const enc=new TextEncoder(), parts=[], cen=[]; let off=0;
+  const u16=v=>[v&255,(v>>8)&255], u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  for(const f of files){ const nm=enc.encode(f.name), crc=crc32(f.data), sz=f.data.length;
+    const h=Uint8Array.from([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(sz),...u32(sz),...u16(nm.length),...u16(0)]);
+    parts.push(h,nm,f.data);
+    cen.push(Uint8Array.from([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(sz),...u32(sz),...u16(nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nm);
+    off+=h.length+nm.length+sz; }
+  let cs=0; cen.forEach(c=>cs+=c.length);
+  const end=Uint8Array.from([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cs),...u32(off),0,0]);
+  const all=[...parts,...cen,end], tot=all.reduce((s,a)=>s+a.length,0), o=new Uint8Array(tot); let p=0; all.forEach(a=>{o.set(a,p);p+=a.length;}); return o;
+}
+
+
+const num = (n,d=0)=>Number(n).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+function validar(P,CAT,CFG){
+  const S=P.sistema, mod=CAT.modulos.find(m=>m.id===S.modulo), inv=CAT.inversores.find(i=>i.id===S.inversor);
+  if(!mod||!inv) return {erro:"Selecione módulo e inversor."};
+  const N=Math.max(1,Math.round(+S.qtd||0)), s=Math.max(1,Math.round(+S.strings||1)), tmin=+CFG.tmin, tcell=+CFG.tcell;
+  const nBig=Math.ceil(N/s), nSmall=Math.floor(N/s), r={mod,inv,N,s,nBig,nSmall}, ck=[];
+  const add=(nv,t)=>ck.push({nv,t});
+  r.kwp=N*mod.wp/1000;
+  r.vocFrio=nBig*mod.voc*(1+mod.coefVoc/100*(tmin-25));
+  r.vmpQuente=nSmall*mod.vmp*(1+mod.coefP/100*(tcell-25));
+  r.vmpStc=nBig*mod.vmp;
+  r.cca=r.kwp/inv.kw;
+  // distribuição em MPPT
+  const m=Math.max(1,inv.mppt||1), base=Math.floor(s/m), ex=s%m; r.mppts=[];
+  for(let i=0;i<m;i++){ const q=base+(i<ex?1:0); if(q>0) r.mppts.push({i:i+1,strings:q}); }
+  const maxStr=m*(inv.strMppt||1), maxPorMppt=Math.max(...r.mppts.map(x=>x.strings));
+  if(nSmall!==nBig) add("ATENÇÃO",`Strings desiguais (${nSmall} e ${nBig} módulos): o ideal é o mesmo número por string no mesmo MPPT.`);
+  add(r.vocFrio>inv.vmax?"ERRO":"OK",`Voc da string a ${tmin} °C = ${num(r.vocFrio)} V (máx. do inversor ${num(inv.vmax)} V)`);
+  if(mod.vmaxSis && r.vocFrio>mod.vmaxSis) add("ERRO",`Voc acima da tensão máxima do sistema do módulo (${num(mod.vmaxSis)} V)`);
+  add(r.vmpQuente<inv.vmin?"ERRO":"OK",`Vmp da string a ${tcell} °C = ${num(r.vmpQuente)} V (MPPT mínimo ${num(inv.vmin)} V)`);
+  if(inv.vPlenaMin&&inv.vPlenaMax){ const ok=r.vmpStc>=inv.vPlenaMin&&r.vmpStc<=inv.vPlenaMax; add(ok?"OK":"ATENÇÃO",`Vmp STC = ${num(r.vmpStc)} V ${ok?"dentro":"fora"} da faixa de plena potência (${num(inv.vPlenaMin)}-${num(inv.vPlenaMax)} V)`); }
+  if(inv.vPartida && r.vocFrio<inv.vPartida) add("ERRO","Tensão da string abaixo da tensão de partida do inversor");
+  add(s>maxStr?"ERRO":"OK",`${s} string(s) em ${m} MPPT (cada MPPT aceita ${inv.strMppt||1} string(s); máximo ${maxStr})`);
+  const iscM=maxPorMppt*mod.isc; add(inv.iscMax&&iscM>inv.iscMax?"ERRO":"OK",`Isc por MPPT = ${num(iscM,2)} A (limite ${num(inv.iscMax||0,1)} A)`);
+  if(inv.iMppt){ const im=maxPorMppt*mod.imp; add(im>inv.iMppt?"ATENÇÃO":"OK",im>inv.iMppt?`Imp por MPPT = ${num(im,2)} A acima da corrente máx. de entrada (${num(inv.iMppt,1)} A): pequena limitação de corrente`:`Imp por MPPT = ${num(im,2)} A (limite ${num(inv.iMppt,1)} A)`); }
+  if(inv.pvMax) add(r.kwp*1000>inv.pvMax?"ERRO":"OK",`Potência FV ${num(r.kwp*1000)} Wp (máx. do inversor ${num(inv.pvMax)} Wp)`);
+  add(r.cca<CFG.ccaMin||r.cca>CFG.ccaMax?"ATENÇÃO":"OK",`Relação CC/CA = ${num(r.cca,2)} (faixa ${num(CFG.ccaMin,2)} a ${num(CFG.ccaMax,2)})`);
+  if(mod.fusivel && s>=3) add("ATENÇÃO","3 ou mais strings em paralelo no mesmo MPPT exigem fusível de string");
+  // proteção CA
+  const vca=inv.vca||220, iac=inv.iacMax||(inv.kva?inv.kva*1000/vca:inv.kw*1000/vca);
+  r.iac=iac; r.vca=vca;
+  const auto=STD_DISJ.find(x=>x>=iac*1.25)||STD_DISJ[STD_DISJ.length-1];
+  const nFas=({mono:1,bi:2,tri:3}[P.uc.padrao]||1), dj=parseDisj(S.disjCA); r.disjAuto=auto; r.disj=dj.A>0?dj.A:auto; r.disjPolos=dj.polos||nFas;
+  const caboAuto=+Object.keys(CABO_CAP).map(Number).sort((a,b)=>a-b).find(c=>CABO_CAP[c]>=r.disj)||95;
+  r.caboAuto=caboAuto; r.cabo=+S.caboCA>0?+S.caboCA:caboAuto;
+  const cap=CABO_CAP[r.cabo];
+  if(r.disj<iac) add("ERRO",`Disjuntor CA ${r.disj} A abaixo da corrente máx. do inversor (${num(iac,1)} A)`);
+  else if(cap&&r.disj>cap) add("ERRO",`Disjuntor ${r.disj} A acima da capacidade do cabo ${r.cabo} mm² (${cap} A)`);
+  else add("OK",`Disjuntor CA ${r.disj} A coordenado com o inversor (${num(iac,1)} A) e o cabo ${r.cabo} mm² (${cap} A)`);
+  if((inv.fases||1)>({mono:1,bi:2,tri:3}[P.uc.padrao]||1)) add("ERRO","Inversor com mais fases que o padrão de entrada da UC");
+  const pl=P.planta&&P.planta.arranjos; if(pl&&pl.length){ const tot=pl.reduce((a,x)=>a+(+x.cols||0)*(+x.rows||0),0); r.planta=tot; if(tot!==N) add("ATENÇÃO",`A planta tem ${tot} módulos desenhados e o projeto tem ${N}: ajuste os arranjos na etapa 3`); else add("OK",`Planta de cobertura com ${tot} módulos, igual ao projeto`); }
+  r.nMax=Math.floor(inv.vmax/(mod.voc*(1+mod.coefVoc/100*(tmin-25)))); r.nMin=Math.max(1,Math.ceil(inv.vmin/(mod.vmp*(1+mod.coefP/100*(tcell-25)))));
+  if(pl&&pl.length){ const g={}; pl.forEach(a=>{ const k=(+a.mppt||1)+"/"+(+a.str||1); g[k]=(g[k]||0)+(+a.cols||0)*(+a.rows||0); }); r.strPlanta=g;
+    const ks=Object.keys(g); add("OK",`Limite por string neste módulo e inversor: ${r.nMin} a ${r.nMax} módulos`);
+    for(const k of ks){ const q=g[k], [mp,st]=k.split("/"); if(q>r.nMax) add("ERRO",`MPPT ${mp} / string ${st}: ${q} módulos excedem o máximo de ${r.nMax}`); else if(q<r.nMin) add("ERRO",`MPPT ${mp} / string ${st}: ${q} módulos abaixo do mínimo de ${r.nMin}`); }
+    if(ks.length!==s) add("ATENÇÃO",`A planta tem ${ks.length} string(s) definida(s) e o projeto tem ${s}: confira o MPPT e a string de cada arranjo`);
+    const porM={}; ks.forEach(k=>{ const mp=k.split("/")[0]; porM[mp]=(porM[mp]||0)+1; }); for(const mp in porM){ if(+mp>m) add("ERRO",`MPPT ${mp} não existe neste inversor (${m} MPPT)`); else if(porM[mp]>(inv.strMppt||1)) add("ERRO",`MPPT ${mp} recebe ${porM[mp]} strings (máximo ${inv.strMppt||1})`); }
+    const q0=ks.map(k=>g[k]); if(Math.max(...q0)!==Math.min(...q0)) add("ATENÇÃO","Strings da planta com quantidades diferentes de módulos"); }
+  r.ck=ck; r.erros=ck.filter(c=>c.nv==="ERRO").length; r.avisos=ck.filter(c=>c.nv==="ATENÇÃO").length; return r;
+}
+function sugerir(N,fase,CAT,CFG,modId){
+  const mod=CAT.modulos.find(m=>m.id===modId); if(!mod) return null; const kwp=N*mod.wp/1000;
+  const cands=CAT.inversores.filter(i=>(i.fases||1)<=fase).sort((a,b)=>a.kw-b.kw);
+  const inv=cands.find(i=>kwp/i.kw<=CFG.ccaMax && kwp/i.kw>=CFG.ccaMin)||cands.find(i=>kwp/i.kw<=CFG.ccaMax)||cands[cands.length-1];
+  if(!inv) return null;
+  const vocC=mod.voc*(1+mod.coefVoc/100*(CFG.tmin-25)), nmax=Math.max(1,Math.floor(inv.vmax/vocC)), maxStr=(inv.mppt||1)*(inv.strMppt||1);
+  let s=Math.ceil(N/nmax); while(s<maxStr && N%s!==0 && s<N) s++; if(s>maxStr) s=maxStr;
+  return {inv:inv.id,strings:s};
+}
+
+/* ================= DESENHO DAS FOLHAS ================= */
+function aterr(d,x,y,l="SIMBOLO"){ d.line(x,y,x,y-3.2,"UNIFILAR"); d.line(x-3.2,y-3.2,x+3.2,y-3.2,l); d.line(x-2.1,y-4.6,x+2.1,y-4.6,l); d.line(x-1,y-6,x+1,y-6,l); }
+function cruz(d,x,y,r=0.9,l="SIMBOLO"){ d.line(x-r,y-r,x+r,y+r,l); d.line(x-r,y+r,x+r,y-r,l); }
+function disjSym(d,x,y){ d.line(x,y+7,x,y+2.4,"UNIFILAR"); d.line(x,y-2.4,x,y-7,"UNIFILAR"); d.circle(x,y-2.4,0.45,"SIMBOLO"); d.line(x,y-2.4,x+2.9,y+2.6,"SIMBOLO"); cruz(d,x,y+2.4); }
+function disjH(d,x,y,l="UNIFILAR"){ d.line(x-7,y,x-2.4,y,"UNIFILAR"); d.line(x+2.4,y,x+7,y,"UNIFILAR"); d.circle(x-2.4,y,0.45,"SIMBOLO"); d.line(x-2.4,y,x+2.2,y+3.1,"SIMBOLO"); cruz(d,x+2.4,y); }
+function dpsSym(d,x,y){ d.line(x,y,x+10,y,"UNIFILAR"); d.rect(x+10,y-4.5,4,9,"SIMBOLO"); d.line(x+12,y+3,x+12,y-0.6,"SIMBOLO"); d.poly([[x+11,y-0.6],[x+13,y-0.6],[x+12,y-2.6]],"SIMBOLO",true,true); d.line(x+12,y-4.5,x+12,y-8.5,"UNIFILAR"); aterr(d,x+12,y-8.5); }
+function dpsV(d,x,y){ d.line(x,y,x,y-5,"UNIFILAR"); d.rect(x-2,y-14,4,9,"SIMBOLO"); d.line(x,y-6,x,y-10.2,"SIMBOLO"); d.poly([[x-1,y-10.2],[x+1,y-10.2],[x,y-12.4]],"SIMBOLO",true,true); d.line(x,y-14,x,y-17,"UNIFILAR"); aterr(d,x,y-17); }
+function dpsTxt(P,q){ const D=P.dps||{}, u=P.uc, nf={mono:1,bi:2,tri:3}[u.padrao]||1; return [`${q||nf}x DPS CLASSE ${D.classe||"II"}`,`Uc ${D.uc||275} V · ${D.imax||20} kA`]; }
+function caixa(d,x0,y0,x1,y1,tit,dash=true){ d.rect(x0,y0,x1-x0,y1-y0,"UNIFILAR",dash); if(tit) d.text(tit,x0,y1+2,2.8); }
+function moduloIcone(d,x,y,w,h,cols=4,rows=2){ const cw=w/cols, ch=h/rows; for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) d.rect(x+c*cw,y+r*ch,cw,ch,"UNIFILAR"); }
+
+/* geometria dos módulos na planta (coordenadas em pixels da imagem, y para baixo) */
+function modPolys(a,mod,larguraM,iw,ih){
+  const pxm=iw/Math.max(0.1,+larguraM||20), mw=(a.orient==="P"?mod.comp:mod.larg)/1000, mh=(a.orient==="P"?mod.larg:mod.comp)/1000, g=0.015;
+  const th=(+a.rot||0)*Math.PI/180, co=Math.cos(th), si=Math.sin(th), cx=(+a.x)*iw, cy=(+a.y)*ih, out=[];
+  for(let r=0;r<(+a.rows||0);r++) for(let c=0;c<(+a.cols||0);c++){
+    const u0=(c-((+a.cols)-1)/2)*mw, v0=(r-((+a.rows)-1)/2)*mh;
+    out.push([[-1,-1],[1,-1],[1,1],[-1,1]].map(([sx,sy])=>{ const u=u0+sx*(mw/2-g), v=v0+sy*(mh/2-g); return [cx+(u*co-v*si)*pxm, cy+(u*si+v*co)*pxm]; }));
+  } return out;
+}
+
+
+/* aparência do módulo: grade de 132 células (6 x 22, meias-células) vista a partir do polígono [(-,-),(+,-),(+,+),(-,+)] */
+function modLinhas(p,orient){
+  const cu=orient==="P"?22:6, cv=orient==="P"?6:22, ins=0.03, out=[];
+  const P=(s,t)=>[p[0][0]+s*(p[1][0]-p[0][0])+t*(p[3][0]-p[0][0]), p[0][1]+s*(p[1][1]-p[0][1])+t*(p[3][1]-p[0][1])];
+  for(let i=1;i<cu;i++){ const s=i/cu; out.push([P(s,ins),P(s,1-ins)]); }
+  for(let j=1;j<cv;j++){ const t=j/cv; out.push([P(ins,t),P(1-ins,t)]); }
+  out.push([P(ins,ins),P(1-ins,ins)],[P(1-ins,ins),P(1-ins,1-ins)],[P(1-ins,1-ins),P(ins,1-ins)],[P(ins,1-ins),P(ins,ins)]);
+  return out;
+}
+function desenhaModulo(d,p,orient,X,Y){
+  const q=p.map(a=>[X?X(a[0]):a[0],Y?Y(a[1]):a[1]]);
+  d.poly(q,"MODFILL",true,true); modLinhas(q,orient).forEach(l=>d.line(l[0][0],l[0][1],l[1][0],l[1][1],"CELULA")); d.poly(q,"MODULO",true);
+}
+/* ABNT NBR 10068: margem esquerda 25 mm e demais 10 mm (A3); legenda NBR 10582 no canto inferior direito, até 175 mm de largura */
+function moldura(d){ d.rect(0,0,SHEET_W,SHEET_H,"MOLDURA"); d.rect(25,10,SHEET_W-35,SHEET_H-20,"MOLDURA"); }
+function ajustarConteudo(d){ const k=0.95, T=(x,y)=>[25+(x-10)*k,(SHEET_H-10)-((SHEET_H-5)-y)*k], fim=d._s==null?d.it.length:d._s;
+  for(let n=2;n<fim;n++){ const it=d.it[n];
+    if(it.t==="l"){ [it.x1,it.y1]=T(it.x1,it.y1); [it.x2,it.y2]=T(it.x2,it.y2); }
+    else if(it.t==="p") it.pts=it.pts.map(q=>T(q[0],q[1]));
+    else if(it.t==="c"){ [it.cx,it.cy]=T(it.cx,it.cy); it.r*=k; }
+    else if(it.t==="t"){ [it.x,it.y]=T(it.x,it.y); it.h*=k; }
+    else if(it.t==="i"){ [it.x,it.y]=T(it.x,it.y); it.w*=k; it.h*=k; } } return d; }
+function selo(d,P,CONF,n,total){
+  d._s=d.it.length;
+  const W=SHEET_W, c=P.cliente, u=P.uc, t=P.tecnico, f=P.folha, x1=W-10, x0=x1-175, y0=10, y1=76, lw=40, hh=9;
+  d.rect(x0,y0,x1-x0,y1-y0,"SELO");
+  d.poly([[x0+lw,y1-hh],[x1,y1-hh],[x1,y1],[x0+lw,y1]],"SELO_BG",true,true);
+  d.poly([[x0+lw,y1-hh-1.1],[x1,y1-hh-1.1],[x1,y1-hh],[x0+lw,y1-hh]],"SELO_AC",true,true);
+  d.text(f.assunto||"PROJETO FOTOVOLTAICO",x0+lw+4,y1-6,3.4,"l","SELO_TX"); d.text("REV. "+(f.rev||"R00"),x1-4,y1-6,2.8,"r","SELO_TX");
+  d.line(x0+lw,y0+13.5,x0+lw,y1,"SELO");
+  if(CONF.logo){ const lg=CONF.logo, w=Math.min(lw-8,(y1-y0-18)*lg.w/lg.h), h=w*lg.h/lg.w; d.image(lg,x0+(lw-w)/2,y0+13.5+((y1-y0-13.5)-h)/2,w,h); } else d.text(CONF.empresa||"LOGO",x0+lw/2,(y0+13.5+y1)/2-1,3,"c","SELO");
+  const cell=(lbl,val,x,y,sz=2.7)=>{ d.text(lbl.toUpperCase(),x,y+4.8,1.7,"l","SELO_LB"); d.text(String(val||""),x,y+0.9,sz,"l","SELO"); };
+  const quebra=s=>{ const k=String(s||"").split(" - "); return [k[0],k.slice(1).join(" - ")]; };
+  const bx=x0+lw+3, cw=66, top=y1-hh-1.1, rh=8.4;
+  const A=[["Proprietário",c.nome],["CPF / CNPJ",c.cpf],["Endereço",c.endereco],["Cidade",c.cidade]];
+  A.forEach((q,k)=>cell(q[0],q[1],bx,top-rh*(k+1)+1.2));
+  const au=quebra(t.autor), rt=quebra(t.responsavel);
+  const B=[["Autor do projeto",au[0]],["Responsável técnico",rt[0]],["Unidade consumidora",u.numero],["Distribuidora",u.distribuidora]];
+  B.forEach((q,k)=>cell(q[0],q[1],bx+cw,top-rh*(k+1)+1.2));
+  if(au[1]) d.text(au[1],bx+cw+textW(au[0],2.7)+3,top-rh+1.2+0.9,2,"l","SELO_LB"); if(rt[1]) d.text(rt[1],bx+cw+textW(rt[0],2.7)+3,top-2*rh+1.2+0.9,2,"l","SELO_LB");
+  for(let k=1;k<4;k++) d.line(bx,top-rh*k+0.3,x1-3,top-rh*k+0.3,"SELO_LN");
+  // assinaturas
+  const sy=y0+22.5; d.line(bx,sy,bx+60,sy,"SELO_LN"); d.text("Responsável técnico",bx+30,sy-3,1.8,"c","SELO_LB"); d.line(bx+cw,sy,bx+cw+60,sy,"SELO_LN"); d.text("Proprietário / Contratante",bx+cw+30,sy-3,1.8,"c","SELO_LB");
+  // rodapé
+  d.line(x0,y0+13.5,x1,y0+13.5,"SELO");
+  [["Data",f.data,x0+4],["Escala",f.escala,x0+30],["Frequência",`${u.frequencia} Hz`,x0+58],["Tensão da rede",`${u.tensaoRede} V`,x0+84]].forEach(q=>{ d.text(q[0].toUpperCase(),q[2],y0+9.4,1.7,"l","SELO_LB"); d.text(String(q[1]||""),q[2],y0+4,2.7,"l","SELO"); });
+  d.poly([[x1-34,y0],[x1,y0],[x1,y0+13.5],[x1-34,y0+13.5]],"SELO_AC",true,true);
+  d.text("FOLHA "+f.formato,x1-31,y0+9,1.8,"l","SELO_NV"); d.text(`${n}/${total}`,x1-31,y0+3.2,4.2,"l","SELO_NV");
+}
+function titulo(d,s,x,y,x2){ d.text(s,x,y,6.5,"l","TITULO"); d.line(x,y-3,x2,y-3,"TITULO_LN"); }
+function feixe(d,x1,x2,y,nF,mm,rotulo=true){ // condutores paralelos: fases (vermelho), neutro (azul)
+  for(let i=0;i<nF;i++) d.line(x1,y-i*2,x2,y-i*2,"COR_F"); d.line(x1,y-nF*2,x2,y-nF*2,"COR_N");
+  if(rotulo){ const nm=["FASE A","FASE B","FASE C"]; for(let i=0;i<nF;i++) d.text(`${nm[i]} - ${mm}mm²`,x1+2,y+2.5+(nF-1-i)*2.6,2); d.text(`NEUTRO - ${mm}mm²`,x1+2,y+2.5+nF*2.6,2); } }
+function feixeV(d,x,y1,y2,nF){ for(let i=0;i<nF;i++) d.line(x+i*2,y1,x+i*2,y2,"COR_F"); d.line(x+nF*2,y1,x+nF*2,y2,"COR_N"); }
+
+/* ---------- FOLHA 1: unifilar + trifilar ---------- */
+function folha1(P,CAT,CFG,CONF,R,total){
+  const d=new Draw(), c=P.cliente, u=P.uc, S=P.sistema, mod=R.mod, inv=R.inv, nF={mono:1,bi:2,tri:3}[u.padrao]||1, mmR=+u.caboRamal||10;
+  moldura(d);
+  titulo(d,"DIAGRAMA UNIFILAR",20,272,150);
+  d.text("REDE SECUNDÁRIA DE DISTRIBUIÇÃO (BT)",20,260,2.8); d.text(`${u.tensaoRede} Volts`,20,256,2.8);
+  d.text(`DISTRIBUIDORA ${u.distribuidora}`,118,260,2.8); d.text("(ACESSADA)",118,256,2.8);
+  const X=95; d.line(X,253,X,235,"CABOS");
+  caixa(d,40,172,150,235,"PADRÃO DE MEDIÇÃO");
+  d.circle(X,219,10); d.text("MEDIDOR",X,220.4,2.2,"c"); d.text("BIDIRECIONAL",X,217,2,"c");
+  d.text(`UC ${u.numero}`,109,222,2.3); d.text(`MEDIDOR: ${u.medidor}`,109,218,2.3);
+  d.line(X,235,X,229,"CABOS"); d.line(X,209,X,191,"CABOS"); dpsSym(d,X,202); dpsTxt(P,+(P.dps||{}).qMed).forEach((s,i)=>d.text(s,X+16,203.2-i*3.2,2.1)); disjSym(d,X,185); d.text(lblDisj(parseDisj(u.disjGeral).polos||nF,parseDisj(u.disjGeral).A||63),X-13,184,2.8,"c");
+  d.line(X,179,X,88,"CABOS");
+  d.text("DEMAIS CARGAS",X+14,176,2.3); d.line(X,175,X+12,175,"CABOS"); d.poly([[X+12,176.2],[X+12,173.8],[X+15,175]],"CABOS",true,true);
+  caixa(d,40,110,150,165,"QD. SIST. FOTOVOLTAICO");
+  dpsSym(d,X,150); dpsTxt(P,+(P.dps||{}).qCA).forEach((s,i)=>d.text(s,X+16,151.2-i*3.2,2.1)); disjSym(d,X,132); d.text(`${R.disj}A`,X-13,131,2.8,"c");
+  const cab=nF===1?["FASE A","NEUTRO","TERRA"]:nF===2?["FASE A","FASE B","NEUTRO","TERRA"]:["FASE A","FASE B","FASE C","NEUTRO","TERRA"];
+  cab.forEach((s,i)=>d.text(`1#${R.cabo}mm² (${s})`,X+3,106-i*3,2.2));
+  const iy=80; d.rect(X-13,iy-8,26,16); d.line(X-13,iy-8,X+13,iy+8); d.text("=",X-8,iy+3,3.4,"c"); d.text("~",X+8,iy-5,3.4,"c");
+  d.line(X+13,iy,X+22,iy,"CABOS"); aterr(d,X+22,iy);
+  d.text("INVERSOR FOTOVOLTAICO",20,iy+8,2.8);
+  [`Fabricante: ${inv.marca}`,`Modelo: ${inv.modelo.replace(inv.marca+" ","")}`,`Tensão de Operação: ${R.vca}V`,`Potência Nominal: ${num(inv.kw,2)} kW`].forEach((s,i)=>d.text(s,20,iy+3-i*3.8,2.3));
+  const mp=R.mppts, sp=Math.min(34,80/Math.max(1,mp.length)), by=58;
+  d.line(X,iy-8,X,by+2,"CABOS");
+  mp.forEach((m,idx)=>{ const cx=X+(idx-(mp.length-1)/2)*sp; d.line(cx,by+2,cx,by,"CABOS"); if(mp.length>1) d.line(cx,by+2,X,by+2,"CABOS");
+    const n=Math.min(R.nBig,16), L=layoutString(n), w=L.cols*5, h=L.rows*7; moduloIcone(d,cx-w/2,by-h,w,h,L.cols,L.rows);
+    d.text(`MPPT ${m.i}: ${m.strings} string(s) x ${R.nBig} módulos`,cx,by-h-3.5,2,"c"); });
+  ["MÓDULOS FOTOVOLTÁICOS",`Nº STRINGS: ${String(S.strings).padStart(2,"0")}`,`MARCA: ${mod.marca}`,`MODELO: ${mod.modelo}`,`QUANTIDADE: ${String(R.N).padStart(2,"0")} MÓDULOS`,`POTÊNCIA INDIVIDUAL: ${mod.wp}W`,`POTÊNCIA TOTAL DO SISTEMA: ${num(R.kwp,2)} kWp`].forEach((s,i)=>d.text(s,20,by-i*3.6,i?2.1:2.8));
+
+  /* ---- trifilar ---- */
+  const x0=172; titulo(d,"DIAGRAMA TRIFILAR",x0,272,SHEET_W-12);
+  d.text("REDE DA CONCESSIONÁRIA",x0,262,2.6);
+  const yb=248; feixe(d,x0,214,yb,nF,mmR);
+  d.rect(214,yb-24,24,32,"UNIFILAR"); d.circle(226,yb-2,8); d.text("kWh",226,yb-3,2.6,"c"); d.text("MEDIDOR",226,yb-16,2.2,"c"); d.text("BIDIRECIONAL",226,yb-19.5,1.9,"c");
+  d.text(`UC ${u.numero}`,214,yb-27,2.1); d.text(`Nº ${u.medidor}`,214,yb-30,2.1);
+  feixe(d,238,300,yb,nF,mmR,false); dpsV(d,250,yb-(nF*2)-0); dpsTxt(P,+(P.dps||{}).qMed).forEach((s,i)=>d.text(s,253,yb-9-i*3,1.9));
+  disjH(d,270,yb,"UNIFILAR"); d.text(lblDisj(parseDisj(u.disjGeral).polos||nF,parseDisj(u.disjGeral).A||63),270,yb+6,2.6,"c");
+  d.rect(300,yb-24,34,32,"UNIFILAR",true); d.text("QUADRO GERAL",317,yb+10,2.4,"c");
+  feixe(d,300,360,yb,nF,mmR,false); d.text("DEMAIS CARGAS",345,yb+6,2.4); d.poly([[360,yb+1],[360,yb-1],[364,yb]],"UNIFILAR",true,true);
+  // derivação para o quadro CA do sistema FV
+  const dx=282, bw=2*nF+6, qy1=214, qy0=168;
+  feixeV(d,dx,yb-nF*2-0,qy1,nF);
+  d.rect(dx-14,qy0,70,qy1-qy0,"UNIFILAR",true); d.text("QUADRO CA SIST. FV",dx-14,qy1+2.2,2.4);
+  // disjuntor geral do sistema FV (interrompe o feixe)
+  const dyT=206, dyB=199; d.rect(dx-2,dyB,bw,dyT-dyB,"SIMBOLO"); d.line(dx-0.5,dyB+1.2,dx+bw-3.5,dyT-1.2,"SIMBOLO"); cruz(d,dx+bw-3.2,dyT-1.2,0.8);
+  d.text(lblDisj(R.disjPolos,R.disj),dx+bw+1,dyT-3.2,2.5); d.text("DISJUNTOR CA",dx+bw+1,dyT-6.4,1.9);
+  // DPS em derivação
+  const dpy=191; d.line(dx+nF*2,dpy,dx+26,dpy,"COR_N"); dpsV(d,dx+26,dpy); dpsTxt(P,+(P.dps||{}).qCA).forEach((s,i)=>d.text(s,dx+29,dpy-6-i*3,1.9));
+  feixeV(d,dx,dyB,qy0,nF); feixeV(d,dx,qy0,162,nF);
+  const yI=140; d.rect(262,yI,44,22,"UNIFILAR"); d.line(262,yI,306,yI+22); d.text("=",270,yI+16,3.6,"c"); d.text("~",298,yI+4,3.6,"c");
+  d.text(`${inv.marca} ${inv.modelo.replace(inv.marca+" ","")} ${R.vca}V / ${P.uc.frequencia}Hz`,262,yI-4,2.4);
+  d.line(262,yI+3,255,yI+3,"COR_T"); d.line(255,yI+3,255,yI-5,"COR_T"); aterr(d,255,yI-5,"COR_T");
+  // strings separadas: cada string com seu bloco de módulos e cabo CC (+ vermelho / - preto)
+  const strs=[]; R.mppts.forEach(m=>{ for(let k=0;k<m.strings;k++) strs.push({mppt:m.i}); });
+  const ns=strs.length, base=Math.floor(R.N/ns), extra=R.N%ns, esp=ns>1?Math.min(18,36/(ns-1)):0, bxm=346;
+  strs.forEach((s,k)=>{ const n=base+(k<extra?1:0), L=layoutString(n), mw=L.cols*6.5, mh=L.rows*5, yc=143+((ns-1)/2-k)*esp, tp=143+((ns-1)/2-k)*4+1.5, tn=tp-3, rank=((ns-1)/2)-Math.abs(k-(ns-1)/2), xi=312+rank*4, xo=xi+2, up=yc>=143, xp=up?xi:xo, xn=up?xo:xi;
+    d.poly([[306,tp],[xp,tp],[xp,yc+1.5],[bxm,yc+1.5]],"COR_F",false); d.poly([[306,tn],[xn,tn],[xn,yc-1.5],[bxm,yc-1.5]],"CC_NEG",false);
+    d.text("+",bxm-2.4,yc+2.2,2.4,"c","COR_F"); d.text("-",bxm-2.4,yc-3.4,2.8,"c");
+    moduloIcone(d,bxm,yc-mh/2,mw,mh,L.cols,L.rows); d.line(bxm+mw,yc,bxm+mw+5,yc,"COR_T"); aterr(d,bxm+mw+5,yc,"COR_T");
+    d.text(`STRING ${k+1} · MPPT ${s.mppt} · ${n} MÓD.`,bxm,yc+mh/2+1.6,1.9); d.text(`Cabo solar CC ${S.caboCC||4} mm²`,bxm,yc+mh/2+4.6,1.8,"l","SELO_LB"); });
+  ["MÓDULOS FOTOVOLTAICOS",`Nº STRINGS: ${String(S.strings).padStart(2,"0")}`,`MARCA: ${mod.marca}`,`MODELO: ${mod.modelo}`,`QUANTIDADE: ${String(R.N).padStart(2,"0")} MÓDULOS`,`POTÊNCIA TOTAL: ${num(R.kwp,2)} kWp`].forEach((s,i)=>d.text(s,350,236-i*3.4,2));
+  d.text("INVERSOR FOTOVOLTAICO",x0,yI+22,2.6); [`Fabricante: ${inv.marca}`,`Potência nominal: ${num(inv.kw,2)} kW`,`Strings: ${S.strings} em ${R.mppts.length} MPPT`].forEach((s,i)=>d.text(s,x0,yI+18-i*3.6,2.2));
+
+  /* ---- placa de advertência e aterramento ---- */
+  d.rect(x0,98,40,30,"ALERTA"); d.text("CUIDADO",x0+20,118,4.4,"c","ALERTA"); d.text("RISCO DE CHOQUE ELÉTRICO",x0+20,112,1.8,"c","ALERTA"); d.text("GERAÇÃO PRÓPRIA",x0+20,104,2.4,"c","ALERTA");
+  wrap(`Fixar a placa de advertência na caixa de medição e no ponto de entrega, conforme as normas da distribuidora ${u.distribuidora}. DPS já instalados na medição, com livre acesso.`,70,2.2).forEach((l,i)=>d.text(l,x0+44,126-i*3.2,2.2,"l","ALERTA"));
+  d.text("FORMA DE MONTAGEM: ATERRAMENTO",x0,92,2.6);
+  wrap("Cabo de proteção de 6 mm² liga as estruturas de fixação direto à haste de aterramento. Cabo de proteção de 6 mm² liga o inversor à haste. Haste de cobre 1/4\" x 2,40 m com caixa de inspeção.",100,2.1).forEach((l,i)=>d.text(l,x0,88.2-i*3,2.1));
+  // legenda
+  const lx=300, ly=120; d.text("LEGENDA",lx,ly,3);
+  aterr(d,lx+3,ly-7); d.text("ATERRAMENTO",lx+10,ly-8.5,2.1);
+  d.rect(lx+1,ly-20,4,8); d.text("DISPOSITIVO DE PROTEÇÃO CONTRA SURTOS",lx+10,ly-16.5,1.9);
+  disjH(d,lx+3,ly-24,"UNIFILAR"); d.text("DISJUNTOR TERMOMAGNÉTICO",lx+10,ly-25,2.1);
+  d.rect(lx+0.5,ly-33,6,6); d.line(lx+0.5,ly-33,lx+6.5,ly-27); d.text("INVERSOR FOTOVOLTAICO",lx+10,ly-30.8,2.1);
+  d.line(lx,ly-37,lx+7,ly-37,"COR_F"); d.text("FASE / CC +",lx+10,ly-37.8,2.1); d.line(lx+38,ly-37,lx+45,ly-37,"COR_N"); d.text("NEUTRO",lx+48,ly-37.8,2.1);
+  d.line(lx,ly-41,lx+7,ly-41,"CC_NEG"); d.text("CC -",lx+10,ly-41.8,2.1);
+  selo(d,P,CONF,1,total); return d;
+}
+
+
+function legendaArranjo(d,a,polys,X,Y,iw){ const cx=X(a.x*iw), top=Math.max(...polys.flat().map(q=>Y(q[1]))), lab=`${String(polys.length).padStart(2,"0")} MÓDULOS ${a.label||""}`.trim(), lb=a.lbl||{}, tam=+lb.tam||2.6, txt=lb.txt||lab, ww=textW(txt,tam)+4, lx0=cx+(+lb.dx||0), ly0=top+2+(+lb.dy||0), cL=corLayer(lb.cor||"#d90000",0.25);
+  if(lb.oculta) return; if(lb.bg) d.poly([[lx0-ww/2,ly0],[lx0+ww/2,ly0],[lx0+ww/2,ly0+tam*2.1],[lx0-ww/2,ly0+tam*2.1]],corLayer(lb.bg,0.1),true,true);
+  d.rect(lx0-ww/2,ly0,ww,tam*2.1,cL); d.text(txt,lx0,ly0+tam*0.7,tam,"c",corLayer(lb.cor||"#d90000",0.2)); }
+/* ---------- objetos avulsos da planta (texto, símbolos, linhas, setas, cotas, caneta) ---------- */
+const ACI_BASE=[[[1,0,0],1],[[1,1,0],2],[[0,1,0],3],[[0,1,1],4],[[0,0,1],5],[[1,0,1],6],[[0,0,0],7]];
+function corLayer(hex,w=0.35){ hex=/^#[0-9a-f]{6}$/i.test(hex||"")?hex.toLowerCase():"#000000"; const key="U"+hex.slice(1)+"_"+w;
+  if(!LAYERS[key]){ const r=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255); let best=7,bd=9; ACI_BASE.forEach(([b,a])=>{ const dd=(b[0]-r[0])**2+(b[1]-r[1])**2+(b[2]-r[2])**2; if(dd<bd){ bd=dd; best=a; } }); LAYERS[key]={aci:best,w,rgb:r}; } return key; }
+const SIMBOLOS={quadro:"Quadro de distribuição",inversor:"Inversor",caixa:"Caixa de string",medidor:"Medidor",extintor:"Extintor",seta:"Seta"};
+function rotLocal(cx,cy,rotCW){ const a=-(+rotCW||0)*Math.PI/180, co=Math.cos(a), si=Math.sin(a); return (u,v)=>[cx+u*co-v*si, cy+u*si+v*co]; }
+function textoRot(d,s,cx,cy,h,rotCW,layer,al="c"){ d.it.push({t:"t",s:String(s),x:cx,y:cy,h,al,layer,rot:-(+rotCW||0)}); }
+function simboloObj(d,o,cx,cy){ const k=+o.esc||1, L=corLayer(o.cor||"#000000",0.4), F=corLayer(o.cor||"#000000",0.1), R=rotLocal(cx,cy,o.rot), P=(u,v)=>R(u*k,v*k), rc=(u0,v0,u1,v1,lay=L,fill=false)=>d.poly([P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)],lay,true,fill);
+  const tx=(s,u,v,h)=>{ const p=P(u,v); textoRot(d,s,p[0],p[1]-h*k*0.35,h*k,o.rot,L); };
+  if(o.sym==="quadro"){ rc(-6,-8,6,8); rc(-4,-6,4,6); d.line(...P(-4,0),...P(4,0),L); tx("QD",0,2.6,2.4); }
+  else if(o.sym==="inversor"){ rc(-7,-4.5,7,4.5); d.line(...P(-7,-4.5),...P(7,4.5),L); tx("=",-4,2,2.6); tx("~",4,-2.8,2.6); }
+  else if(o.sym==="caixa"){ rc(-4.5,-3,4.5,3); d.circle(...P(-2,-3),0.7*k,L); d.circle(...P(2,-3),0.7*k,L); tx("CS",0,0,2.2); }
+  else if(o.sym==="medidor"){ const p=P(0,0); d.circle(p[0],p[1],5.5*k,L); tx("kWh",0,0,2.6); }
+  else if(o.sym==="extintor"){ rc(-2,-5,2,3,L,true); rc(-0.8,3,0.8,5.2,L,true); d.line(...P(0.8,4.6),...P(3.2,4.6),L); d.line(...P(3.2,4.6),...P(3.2,2.8),L); }
+  else { d.line(...P(-8,0),...P(5,0),L); d.poly([P(8,0),P(4,2.2),P(4,-2.2)],L,true,true); } }
+function pontosObj(o,iw,ih){ return (o.pts||[]).map(q=>[q[0]*iw,q[1]*ih]); }
+function desenhaObjetos(d,objs,X,Y,s,iw,ih,pl){
+  (objs||[]).forEach(o=>{ const L=corLayer(o.cor||"#d00000",+o.esp||0.4), P=pontosObj(o,iw,ih).map(q=>[X(q[0]),Y(q[1])]);
+    if(o.tipo==="texto"){ const h=+o.tam||3, ls=String(o.txt||"").split("\n"), lh=h*1.3, w=Math.max(...ls.map(l=>textW(l,h)),1), H=ls.length*lh, R=rotLocal(X(o.x*iw),Y(o.y*ih),o.rot), TL=corLayer(o.cor||"#d00000",0.2);
+      if(o.bg){ const B=corLayer(o.bg,0.1), pd=1; d.poly([R(-w/2-pd,-H/2-pd*0.6),R(w/2+pd,-H/2-pd*0.6),R(w/2+pd,H/2+pd*0.6),R(-w/2-pd,H/2+pd*0.6)],B,true,true); }
+      ls.forEach((l,j)=>{ const p=R(0,(ls.length/2-j-0.5)*lh-h*0.35); textoRot(d,l,p[0],p[1],h,o.rot,TL,"c"); }); }
+    else if(o.tipo==="simbolo") simboloObj(d,o,X(o.x*iw),Y(o.y*ih));
+    else if((o.tipo==="linha"||o.tipo==="seta")&&P.length>1){ d.line(P[0][0],P[0][1],P[1][0],P[1][1],L); if(o.tipo==="seta"){ const a=Math.atan2(P[1][1]-P[0][1],P[1][0]-P[0][0]), hl=3.2, hw=1.3, bx=P[1][0]-hl*Math.cos(a), by=P[1][1]-hl*Math.sin(a); d.poly([P[1],[bx-hw*Math.sin(a),by+hw*Math.cos(a)],[bx+hw*Math.sin(a),by-hw*Math.cos(a)]],L,true,true); } }
+    else if(o.tipo==="caneta"&&P.length>1) d.poly(P,L,false);
+    else if(o.tipo==="cota"&&P.length>1){ const a=Math.atan2(P[1][1]-P[0][1],P[1][0]-P[0][0]), nx=-Math.sin(a), ny=Math.cos(a), t=1.6; d.line(P[0][0],P[0][1],P[1][0],P[1][1],L);
+      [P[0],P[1]].forEach(q=>d.line(q[0]-nx*t,q[1]-ny*t,q[0]+nx*t,q[1]+ny*t,L));
+      const [qa,qb]=pontosObj(o,iw,ih), m=Math.hypot(qb[0]-qa[0],qb[1]-qa[1])*((+pl.larguraM||20)/iw), txt=`${num(m,2)} m`, h=+o.tam||2.6, mx=(P[0][0]+P[1][0])/2+nx*(h*0.9+1), my=(P[0][1]+P[1][1])/2+ny*(h*0.9+1), deg=a*180/Math.PI, ang=(deg>90||deg<-90)?deg+180:deg;
+      textoRot(d,txt,mx,my-h*0.35,h,-ang,corLayer(o.cor||"#d00000",0.2)); } });
+}
+function bboxObj(o,iw,ih,s,pl){ // caixa aproximada em px da imagem (para seleção)
+  const mm=v=>v/s;
+  if(o.tipo==="texto"){ const h=+o.tam||3, ls=String(o.txt||"").split("\n"), w=Math.max(...ls.map(l=>textW(l,h)),1)+2, H=ls.length*h*1.3+1.2, r=Math.max(w,H)/2; return {cx:o.x*iw,cy:o.y*ih,w:mm(2*r*0+w),h:mm(H),r:mm(r)}; }
+  if(o.tipo==="simbolo"){ const r=9*(+o.esc||1); return {cx:o.x*iw,cy:o.y*ih,w:mm(2*r),h:mm(2*r),r:mm(r)}; }
+  const P=pontosObj(o,iw,ih); if(!P.length) return null; const xs=P.map(q=>q[0]), ys=P.map(q=>q[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys); return {cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0+mm(3),h:y1-y0+mm(3),r:Math.hypot(x1-x0,y1-y0)/2+mm(1.5)}; }
+
+/* ---------- FOLHA 2: planta de cobertura ---------- */
+function folha2(P,CAT,CFG,CONF,R,IM,total){
+  const d=new Draw(), pl=P.planta||{arranjos:[],larguraM:20,norte:0}, mod=R.mod; moldura(d);
+  titulo(d,"PLANTA DE COBERTURA E DISPOSIÇÃO DOS MÓDULOS",20,272,255);
+  const bx=15, by=78, bw=240, bh=186, cob=IM&&IM.cob, iw=cob?cob.w:1600, ih=cob?cob.h:1000, s=Math.min(bw/iw,bh/ih), ox=bx+(bw-iw*s)/2, oy=by+(bh-ih*s)/2;
+  d.rect(bx,by,bw,bh,"IMAGEM");
+  if(cob) d.image(cob,ox,oy,iw*s,ih*s); else { d.rect(ox,oy,iw*s,ih*s,"IMAGEM",true); d.text("Sem imagem de cobertura. Envie a foto do drone na etapa 3 (Planta).",bx+bw/2,by+bh/2,3,"c","IMAGEM"); }
+  const X=px=>ox+px*s, Y=py=>oy+(ih-py)*s;
+  let tot=0; const quadro=[];
+  (pl.arranjos||[]).forEach((a,idx)=>{ const polys=modPolys(a,mod,pl.larguraM,iw,ih); tot+=polys.length;
+    polys.forEach(p=>desenhaModulo(d,p,a.orient,X,Y));
+    if(polys.length) legendaArranjo(d,a,polys,X,Y,iw);
+    { const pts=ligaStrings(polys,a).map(q=>[X(q[0]),Y(q[1])]); if(pts.length>1){ d.poly(pts,"STRING",false); const q0=pts[0], q1=pts[pts.length-1]; d.circle(q0[0],q0[1],0.9,"STRING"); d.text("+",q0[0]+1.4,q0[1]+0.6,2.6,"l","STRING"); d.circle(q1[0],q1[1],0.9,"STRING"); d.text("-",q1[0]+1.4,q1[1]+0.6,2.6,"l","STRING"); } }
+    quadro.push([a.label||("Arranjo "+(idx+1)),polys.length,a.orient==="P"?"paisagem":"retrato",(+a.rot||0)+"°",(+a.mppt||1)+"/"+(+a.str||idx+1)]); });
+  desenhaObjetos(d,pl.objetos,X,Y,s,iw,ih,pl);
+  // norte
+  const nx=270, ny=240, nr=(+pl.norte||0)*Math.PI/180, rot=(x,y)=>[nx+x*Math.cos(nr)-y*Math.sin(nr), ny+x*Math.sin(nr)+y*Math.cos(nr)];
+  d.poly([rot(0,12),rot(-4,-4),rot(0,0),rot(4,-4)],"UNIFILAR",true,true); const tN=rot(0,15); d.text("N",tN[0],tN[1]-1,3.4,"c"); d.circle(nx,ny,9,"UNIFILAR");
+  // localização (miniatura da planta de situação)
+  const lx=292, lyb=190, lw=118, lh=72; d.text("PLANTA DE LOCALIZAÇÃO (VER FOLHA 4)",lx,lyb+lh+2,2.8); desenhaSitu(d,P,IM,{x:lx,y:lyb,w:lw,h:lh},true);
+  // quadro de arranjos
+  let y=178; d.text("QUADRO DE ARRANJOS",lx,y,3); y-=6; d.text("Arranjo",lx,y,2.2); d.text("Módulos",lx+44,y,2.2); d.text("Posição",lx+62,y,2.2); d.text("Rot.",lx+84,y,2.2); d.text("MPPT/Str.",lx+96,y,2.2); y-=1.5; d.line(lx,y,lx+lw,y,"TEXTO"); y-=4.2;
+  quadro.slice(0,12).forEach(q=>{ d.text(wrap(q[0],42,2.3)[0],lx,y,2.3); d.text(String(q[1]),lx+44,y,2.3); d.text(q[2],lx+62,y,2.3); d.text(q[3],lx+84,y,2.3); d.text(q[4],lx+96,y,2.3); y-=4.2; });
+  d.line(lx,y+2.4,lx+lw,y+2.4,"TEXTO"); d.text("TOTAL",lx,y-1.6,2.4); d.text(`${tot} (${num(tot*mod.wp/1000,2)} kWp)`,lx+44,y-1.6,2.4);
+  desenhaModulo(d,[[lx,y-17],[lx+4,y-17],[lx+4,y-9],[lx,y-9]],"R"); d.text(`MÓDULO ${mod.marca} ${mod.modelo} · ${mod.wp} Wp · ${mod.comp}x${mod.larg} mm`,lx+9,y-13.2,2.1);
+  d.text(`Escala da imagem: largura de ${num(pl.larguraM||0,1)} m`,lx,y-20,2.1); d.line(lx,y-26.5,lx+8,y-26.5,"STRING"); d.text("Ligação em série das strings (+ início / - fim)",lx+11,y-27.3,2.1);
+  selo(d,P,CONF,2,total); return d;
+}
+
+
+function layoutString(n){ return n>=6&&n%2===0?{rows:2,cols:n/2}:{rows:1,cols:n}; }
+function ligaStrings(polys,a){ const cols=+a.cols||1, rows=+a.rows||1, pts=[]; const cen=p=>[(p[0][0]+p[2][0])/2,(p[0][1]+p[2][1])/2];
+  for(let r=0;r<rows;r++){ const seq=[...Array(cols).keys()]; if(r%2) seq.reverse(); for(const k of seq){ const p=polys[r*cols+k]; if(p) pts.push(cen(p)); } } return pts; }
+const SIT_DEF=()=>({norte:0,larguraM:150,usina:{x:0.5,y:0.5,wm:10,hm:6,rot:0,ativa:true},itens:[],redes:[]});
+const TIPOS_IT={poste:"Poste",trafo:"Transformador",chave:"Chave / religador",uc:"Unidade consumidora"};
+const TIPOS_RD={MT:["Rede MT","REDE_MT",false],BT:["Rede BT","REDE_BT",false],ramal:["Ramal de ligação","RAMAL",true]};
+function simbEquip(d,tipo,x,y,r){ const L="EQUIP";
+  if(tipo==="poste"){ d.circle(x,y,r,L); d.circle(x,y,r*0.32,L); d.line(x-r*0.6,y,x+r*0.6,y,L); d.line(x,y-r*0.6,x,y+r*0.6,L); }
+  else if(tipo==="trafo"){ d.circle(x-r*0.45,y,r*0.8,L); d.circle(x+r*0.45,y,r*0.8,L); }
+  else if(tipo==="chave"){ d.rect(x-r,y-r,2*r,2*r,L); d.line(x-r,y-r,x+r,y+r,L); }
+  else { d.poly([[x-r,y-r],[x+r,y-r],[x+r,y+r*0.3],[x,y+r*1.4],[x-r,y+r*0.3]],L,true); d.line(x-r*0.4,y-r,x-r*0.4,y-r*0.2,L); d.line(x+r*0.4,y-r,x+r*0.4,y-r*0.2,L); } }
+function norteSim(d,nx,ny,r,graus){ const nr=(+graus||0)*Math.PI/180, rot=(x,y)=>[nx+x*Math.cos(nr)-y*Math.sin(nr), ny+x*Math.sin(nr)+y*Math.cos(nr)], k=r/9;
+  d.circle(nx,ny,r,"UNIFILAR"); d.poly([rot(0,12*k),rot(-4*k,-4*k),rot(0,0),rot(4*k,-4*k)],"UNIFILAR",true,true); const tN=rot(0,15*k); d.text("N",tN[0],tN[1]-1,3.4*k,"c"); }
+function desenhaSitu(d,P,IM,box,mini){
+  const st=Object.assign(SIT_DEF(),P.situacao||{}), us=Object.assign(SIT_DEF().usina,st.usina||{}), loc=IM&&IM.loc, iw=loc?loc.w:1100, ih=loc?loc.h:700;
+  const s=Math.min(box.w/iw,box.h/ih), ox=box.x+(box.w-iw*s)/2, oy=box.y+(box.h-ih*s)/2, X=px=>ox+px*s, Y=py=>oy+(ih-py)*s;
+  d.rect(box.x,box.y,box.w,box.h,"IMAGEM");
+  if(loc) d.image(loc,ox,oy,iw*s,ih*s); else d.text(mini?"Sem imagem de situação":"Sem imagem de situação. Envie o print do mapa na etapa Situação.",box.x+box.w/2,box.y+box.h/2,mini?2:3,"c","IMAGEM");
+  for(const r of (st.redes||[])){ const t=TIPOS_RD[r.tipo]||TIPOS_RD.BT; if((r.pts||[]).length>1) d.poly(r.pts.map(q=>[X(q[0]*iw),Y(q[1]*ih)]),t[1],false,false,t[2]); }
+  const rr=mini?1.1:2.1;
+  for(const it of (st.itens||[])){ const x=X(it.x*iw), y=Y(it.y*ih); simbEquip(d,it.tipo,x,y,rr); if(it.num) d.text(it.num,x+rr+0.8,y+rr*0.4,mini?1.5:2.4,"l","MAPA_TX"); }
+  if(us.ativa!==false){ const pxm=iw/Math.max(1,+st.larguraM||150), hw=us.wm*pxm/2, hh=us.hm*pxm/2, th=(+us.rot||0)*Math.PI/180, co=Math.cos(th), si=Math.sin(th), cx=us.x*iw, cy=us.y*ih;
+    const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{ const u=a*hw, v=b*hh; return [X(cx+u*co-v*si),Y(cy+u*si+v*co)]; });
+    d.poly(pts,"USINA",true); d.line(pts[0][0],pts[0][1],pts[2][0],pts[2][1],"USINA"); d.line(pts[1][0],pts[1][1],pts[3][0],pts[3][1],"USINA");
+    const tx=X(cx), ty=Y(cy)+Math.max(...pts.map(p=>p[1]-Y(cy)))+1.5; if(!mini){ const lab=`USINA FOTOVOLTAICA ${num(P._kwp||0,2)} kWp`; d.text(lab,tx,ty,2.6,"c","USINA"); } }
+  if(!mini){ norteSim(d,box.x+box.w-13,box.y+box.h-15,8,st.norte);
+    const ms=[5,10,20,50,100,200,500].filter(m=>m/Math.max(1,+st.larguraM||150)*iw*s<=box.w/4).pop(); if(ms&&loc){ const L=ms/Math.max(1,+st.larguraM||150)*iw*s, x=box.x+6, y=box.y+6; d.line(x,y,x+L,y,"UNIFILAR"); d.line(x,y-1.2,x,y+1.2,"UNIFILAR"); d.line(x+L,y-1.2,x+L,y+1.2,"UNIFILAR"); d.text(ms+" m",x+L/2,y+1.8,2.2,"c"); } }
+  return st;
+}
+function folha4(P,CAT,CFG,CONF,R,IM,total){
+  const d=new Draw(), u=P.uc, st=Object.assign(SIT_DEF(),P.situacao||{}); moldura(d);
+  titulo(d,"PLANTA DE SITUAÇÃO E LOCALIZAÇÃO",20,272,255);
+  desenhaSitu(d,Object.assign({},P,{_kwp:R.kwp}),IM,{x:15,y:78,w:240,h:186},false);
+  const lx=292; let y=262; d.text("LEGENDA",lx,y,3.2); d.line(lx,y-2,lx+118,y-2,"TEXTO"); y-=8;
+  const cnt={}, nums={}; (st.itens||[]).forEach(i=>{ cnt[i.tipo]=(cnt[i.tipo]||0)+1; (nums[i.tipo]=nums[i.tipo]||[]).push(i.num||"s/n"); });
+  for(const t in TIPOS_IT){ if(!cnt[t]) continue; simbEquip(d,t,lx+4,y+0.8,2.1); d.text(`${TIPOS_IT[t]} (${cnt[t]})`,lx+10,y,2.5); y-=4.2; wrap("Nºs: "+nums[t].join(", "),104,2.1).forEach(l=>{ d.text(l,lx+10,y,2.1,"l","SELO_LB"); y-=3.3; }); y-=1.2; }
+  const tr=new Set((st.redes||[]).map(r=>r.tipo)); for(const t in TIPOS_RD){ if(!tr.has(t)) continue; d.line(lx,y+0.8,lx+8,y+0.8,TIPOS_RD[t][1],TIPOS_RD[t][2]); d.text(TIPOS_RD[t][0],lx+10,y,2.5); y-=4.6; }
+  if(st.usina&&st.usina.ativa!==false){ d.rect(lx+1,y-0.6,6,3.4,"USINA"); d.text(`Usina fotovoltaica ${num(R.kwp,2)} kWp`,lx+10,y,2.5); y-=4.6; }
+  d.text(`Escala: largura do mapa = ${num(st.larguraM,0)} m`,lx,y-1,2.1,"l","SELO_LB");
+  const fy=84, fh=Math.max(40,y-18-fy); d.text("FOTO DO PADRÃO DE MEDIÇÃO",lx,fy+fh+2.6,2.8); d.rect(lx,fy,118,fh,"IMAGEM");
+  const med=IM&&IM.med; if(med){ const s=Math.min(118/med.w,fh/med.h), w=med.w*s, h=med.h*s; d.image(med,lx+(118-w)/2,fy+(fh-h)/2,w,h); } else d.text("Sem foto da medição",lx+59,fy+fh/2,2.6,"c","IMAGEM");
+  d.text(`UC ${u.numero||"-"} · Medidor ${u.medidor||"-"}`,lx,fy-4.2,2.2);
+  selo(d,P,CONF,4,total); return d;
+}
+
+/* ---------- FOLHA 3: memória de validação ---------- */
+function folha3(P,CAT,CFG,CONF,R,total){
+  const d=new Draw(), S=P.sistema, x0=20, W=SHEET_W; moldura(d);
+  titulo(d,"MEMÓRIA DE VALIDAÇÃO DO ARRANJO",x0,272,W-12);
+  d.text(`Arranjo: ${S.strings} string(s) de ${R.nBig===R.nSmall?R.nBig:R.nSmall+"-"+R.nBig} módulos em série | Temp. mínima: ${CFG.tmin} °C | Temp. máx. da célula: ${CFG.tcell} °C | ${R.mod.marca} ${R.mod.modelo} + ${R.inv.marca} ${R.inv.modelo}`,x0,262,2.8);
+  let y=252; for(const k of R.ck){ const lay=k.nv==="ERRO"?"ALERTA":"TEXTO"; d.text(k.nv==="OK"?"[OK]":k.nv==="ERRO"?"[ERRO]":"[ATENÇÃO]",x0,y,2.8,"l",lay);
+    const ls=wrap(k.t,W-12-x0-24,2.8); ls.forEach((l,i)=>d.text(l,x0+22,y-i*3.8,2.8,"l",lay)); y-=Math.max(1,ls.length)*3.8+2.6; }
+  y-=6; d.text("RESUMO ELÉTRICO",x0,y,3.8); y-=7;
+  [["Potência instalada (kWp)",num(R.kwp,2)],["Voc da string a frio (V)",num(R.vocFrio,1)],["Vmp da string STC (V)",num(R.vmpStc,1)],["Vmp da string quente (V)",num(R.vmpQuente,1)],["Relação CC/CA",num(R.cca,2)],["Corrente CA máx. do inversor (A)",num(R.iac,1)],["Disjuntor CA / cabo CA",`${R.disj} A / ${R.cabo} mm²`]].forEach(([a,b])=>{ d.text(a,x0,y,2.8); d.text(b,x0+75,y,2.8); y-=5; });
+  selo(d,P,CONF,3,total); return d;
+}
+function desenharFolhas(P,CAT,CFG,CONF,R,IM){ IM=IM||{}; return [folha1(P,CAT,CFG,CONF,R,4),folha2(P,CAT,CFG,CONF,R,IM,4),folha3(P,CAT,CFG,CONF,R,4),folha4(P,CAT,CFG,CONF,R,IM,4)].map(ajustarConteudo); return [folha1(P,CAT,CFG,CONF,R,4),folha2(P,CAT,CFG,CONF,R,IM,4),folha3(P,CAT,CFG,CONF,R,4),folha4(P,CAT,CFG,CONF,R,IM,4)]; }
+
+
+/* ================= DADOS PADRÃO ================= */
+const DEF_CAT={
+ modulos:[
+  {id:"m_era620",marca:"ERA SOLAR",modelo:"ERA-RC66HD620M(CF)",wp:620,comp:2382,larg:1134,voc:48.5,isc:16.15,vmp:40.15,imp:15.45,coefVoc:-0.24,coefP:-0.30,coefIsc:0.043,fusivel:30,vmaxSis:1500,garantia:30,preco:0},
+  {id:"m_ronma620",marca:"RONMA",modelo:"RM-620W-182R/132TB",wp:620,comp:2382,larg:1134,voc:49.6,isc:15.91,vmp:41.4,imp:14.99,coefVoc:-0.25,coefP:-0.30,coefIsc:0.046,fusivel:30,vmaxSis:1500,garantia:30,preco:0}],
+ inversores:[
+  {id:"i_s33",marca:"SOFAR",modelo:"3.3KTL2-G3",kw:3,kva:3.3,fases:1,vca:220,iacMax:16,mppt:1,strMppt:1,vmax:550,vmin:50,vPartida:70,vPlenaMin:160,vPlenaMax:500,iMppt:15,iscMax:20,pvMax:4950,preco:0},
+  {id:"i_s4",marca:"SOFAR",modelo:"4KTL2-G3",kw:4,kva:4.4,fases:1,vca:220,iacMax:19.3,mppt:1,strMppt:1,vmax:550,vmin:50,vPartida:70,vPlenaMin:160,vPlenaMax:500,iMppt:15,iscMax:20,pvMax:6000,preco:0},
+  {id:"i_s3m",marca:"SOFAR",modelo:"3KTLM-G3",kw:3,kva:3.3,fases:1,vca:220,iacMax:15,mppt:2,strMppt:1,vmax:600,vmin:80,vPartida:90,vPlenaMin:160,vPlenaMax:500,iMppt:15,iscMax:22.5,pvMax:5100,preco:0},
+  {id:"i_s4m",marca:"SOFAR",modelo:"4KTLM-G3",kw:4,kva:4.4,fases:1,vca:220,iacMax:20,mppt:2,strMppt:1,vmax:600,vmin:80,vPartida:90,vPlenaMin:160,vPlenaMax:500,iMppt:15,iscMax:22.5,pvMax:6800,preco:0},
+  {id:"i_s5m",marca:"SOFAR",modelo:"5KTLM-G3",kw:5,kva:5.5,fases:1,vca:220,iacMax:25,mppt:2,strMppt:1,vmax:600,vmin:80,vPartida:90,vPlenaMin:160,vPlenaMax:500,iMppt:15,iscMax:22.5,pvMax:8500,preco:0},
+  {id:"i_s6m",marca:"SOFAR",modelo:"6KTLM-G3",kw:6,kva:6,fases:1,vca:220,iacMax:29,mppt:2,strMppt:1,vmax:600,vmin:80,vPartida:90,vPlenaMin:160,vPlenaMax:500,iMppt:15,iscMax:22.5,pvMax:10200,preco:0}]
+};
+const DEF_LOGO={b64:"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e30rjK+qda0TTfEGktp2q2/nQMwbAYqVI6EEcg1zP/Cp/BX/AD4XH/gVJ/jX0mFzqEaajWvdHzmKyacqjlRtZnz5RX0H/wAKn8Ff8+Fx/wCBUn+NH/Cp/BX/AD4XH/gVJ/jXR/beH7P7l/mc/wDYuI7r73/kfPlFfQf/AAqfwV/z4XH/AIFSf40f8Kn8Ff8APhcf+BUn+NH9t4fs/uX+Yf2LiO6+9/5Hz5RX0H/wqfwV/wA+Fx/4FSf40f8ACp/BX/Phcf8AgVJ/jR/beH7P7l/mH9i4juvvf+R8+V798If+SbJ/18y/zFS/8Kn8Ff8APhcf+BUn+NdLoehad4d0oadpcTx24dn2s5c5PXk1wZjmVLE0uSCd7/11O7Lstq4erzzatY0qKKK8I90KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCO4mFvaSzlSwjQuQO+BmvMB8btLKg/2DfcjP+sSvSdS/wCQNd/9cX/9BNfLeiWsV9r+nWU+7yp7iKJ9pwdrMAcH6GvZyvCUa8Zyqq9rfqeNmmLrUZQjSdr3/Q9b/wCF26Z/0Ab7/v4lB+N2lhSf7BvuBn/WJWp/wp/wh/1EP/Aj/wCtQfg94PII/wCJhz/08f8A1qrny3+V/wBfMnkzL+Zf18ju4JRPbRzAEB1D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",w:520,h:390};
+const DEF_CFG={empresa:"ON Engenharia",logo:DEF_LOGO,tmin:-5,tcell:70,ccaMin:0.9,ccaMax:1.5,
+ engenheiros:[{id:"e1",nome:"ENG. LUCAS R. MENEZES OLIVEIRA",crea:"CREA RS 274917"},{id:"e2",nome:"ENG. LUAN STEFANELLO PIANESSO",crea:"CREA RS 278122"}],
+ distribuidoras:[{id:"d1",nome:"RGE"},{id:"d2",nome:"Coprel"},{id:"d3",nome:"Certhel"}]};
+const hoje=()=>{const d=new Date();return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();};
+const uid=p=>p+Math.random().toString(36).slice(2,8);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const newProject=()=>({id:uid("p"),atualizado:Date.now(),
+ cliente:{nome:"Novo cliente",cpf:"",endereco:"",cidade:""},
+ uc:{distribuidora:"RGE",padrao:"mono",numero:"",medidor:"",tensaoRede:"220",frequencia:60,disjGeral:"1x63",caboRamal:10},
+ tecnico:{autorId:"e1",respId:"e2"},
+ folha:{formato:"A3",data:hoje(),escala:"INDICADA",rev:"R00",assunto:"PROJETO DE MICROGERAÇÃO FOTOVOLTAICA",memoria:true},
+ dps:{classe:"II",uc:275,imax:20,qMed:0,qCA:0},sistema:{modulo:"m_era620",inversor:"i_s4",qtd:8,strings:1,disjCA:"",caboCA:0,caboCC:4},
+ planta:{larguraM:20,norte:0,arranjos:[{id:"a1",label:"String 1",cols:4,rows:2,orient:"R",x:0.5,y:0.5,rot:0,mppt:1,str:1}]},situacao:SIT_DEF(),imgs:{}});
+
+/* ================= ESTADO E ARMAZENAMENTO ================= */
+let CAT=clone(DEF_CAT), CFG=clone(DEF_CFG), PROJ=newProject(), PROJS={}, TAB="lista", R=null, IMGS={}, SH=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const getPath=(o,p)=>p.split(".").reduce((a,k)=>a&&a[k],o);
+const setPath=(o,p,v)=>{const ks=p.split("."),l=ks.pop();ks.reduce((a,k)=>a[k]=a[k]||{},o)[l]=v;};
+
+const QS=new URLSearchParams(location.search), NEG=QS.get("neg")||"", EMBED=QS.get("embed")==="1";
+let SB=null, CAN_EDIT=true, NEGDADOS=null;
+const Store={db:null,
+ async init(){ if(!NEG) return; const C=window.ON_CONFIG; SB=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true}});
+   const {data:{session}}=await SB.auth.getSession();
+   if(!session){ document.body.innerHTML='<div style="font:600 16px Montserrat,sans-serif;padding:40px;text-align:center">Entre no ON Obras e abra o negócio de novo.<br><a href="index.html" target="_top">Ir para o login</a></div>'; throw new Error("sem sessão"); }
+   let nivel=null; try{ const r=await SB.schema("orcarede").rpc("meu_nivel"); nivel=r.data||null; }catch(e){}
+   if(!nivel){ document.body.innerHTML='<div style="font:600 16px Montserrat,sans-serif;padding:40px;text-align:center">Sem acesso ao módulo de projetos. Peça ao administrador.</div>'; throw new Error("sem nível"); }
+   CAN_EDIT=nivel==="admin"||nivel==="editar"; this.nivel=nivel;
+   const r=await SB.from("negocios").select("id,titulo,cliente,cidade").eq("id",NEG).maybeSingle(); NEGDADOS=r.data; this.db=true; },
+ _cfg:{"dados/catalogo":"proj_catalogo","dados/config":"proj_config"},
+ async get(path){ try{ if(this.db){
+     if(this._cfg[path]){ const r=await SB.from("solar_config").select("dados").eq("id",this._cfg[path]).maybeSingle(); return r.data&&r.data.dados&&Object.keys(r.data.dados).length?r.data.dados:null; }
+     const r=await SB.from("neg_projeto_solar").select("dados").eq("negocio_id",NEG).eq("chave",path).maybeSingle(); return r.data?r.data.dados:null; } }catch(e){}
+   try{ const r=localStorage.getItem("ps:"+path); return r?JSON.parse(r):null; }catch(e){ return null; } },
+ async set(path,obj){ if(this.db){ try{ let r;
+     if(this._cfg[path]){ if(this.nivel!=="admin") return true; r=await SB.from("solar_config").upsert({id:this._cfg[path],dados:obj}); }
+     else { if(!CAN_EDIT) return false; r=await SB.from("neg_projeto_solar").upsert({negocio_id:NEG,chave:path,dados:obj,atualizado_em:new Date().toISOString()}); }
+     return !r.error; }catch(e){ return false; } }
+   try{ localStorage.setItem("ps:"+path,JSON.stringify(obj)); return true; }catch(e){ return false; } },
+ async del(path){ if(this.db){ try{ await SB.from("neg_projeto_solar").delete().eq("negocio_id",NEG).eq("chave",path); }catch(e){} return; } try{ localStorage.removeItem("ps:"+path); }catch(e){} },
+ async list(coll){ const out=[]; if(this.db){ try{ const r=await SB.from("neg_projeto_solar").select("dados").eq("negocio_id",NEG).like("chave",coll+"/%"); (r.data||[]).forEach(d=>out.push(d.dados)); }catch(e){} return out; }
+   try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith("ps:"+coll+"/")) out.push(JSON.parse(localStorage.getItem(k))); } }catch(e){} return out; }};
+const timers={};
+function later(key,fn,ms=700){ clearTimeout(timers[key]); timers[key]=setTimeout(fn,ms); }
+const saveCat=()=>later("cat",()=>Store.set("dados/catalogo",CAT));
+const saveCfg=()=>later("cfg",()=>Store.set("dados/config",CFG));
+function saveProj(){ PROJ.atualizado=Date.now(); PROJS[PROJ.id]=PROJ; later("proj",()=>Store.set("projetos/"+PROJ.id,PROJ)); }
+
+/* ================= AUXILIARES ================= */
+const engTxt=id=>{ const e=CFG.engenheiros.find(x=>x.id===id); return e?`${e.nome} - ${e.crea}`:""; };
+const derived=()=>{ const p=clone(PROJ); p.tecnico.autor=engTxt(p.tecnico.autorId); p.tecnico.responsavel=engTxt(p.tecnico.respId); return p; };
+const slug=s=>String(s||"projeto").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,40)||"projeto";
+function fillSelect(el,items,valKey,labelFn,cur){ const sel=el; sel.innerHTML=items.map(x=>`<option value="${esc(x[valKey])}">${esc(labelFn(x))}</option>`).join(""); if(cur!==undefined&&items.some(x=>String(x[valKey])===String(cur))) sel.value=cur; }
+function fillSelects(){
+  fillSelect($("sel-mod"),CAT.modulos,"id",m=>`${m.marca} ${m.modelo} · ${m.wp} Wp`,PROJ.sistema.modulo);
+  fillSelect($("sel-inv"),CAT.inversores,"id",i=>`${i.marca} ${i.modelo} · ${i.kw} kW`,PROJ.sistema.inversor);
+  fillSelect($("sel-autor"),CFG.engenheiros,"id",e=>e.nome,PROJ.tecnico.autorId);
+  fillSelect($("sel-resp"),CFG.engenheiros,"id",e=>e.nome,PROJ.tecnico.respId);
+  const ds=CFG.distribuidoras.slice(); if(PROJ.uc.distribuidora && !ds.some(d=>d.nome===PROJ.uc.distribuidora)) ds.push({nome:PROJ.uc.distribuidora});
+  fillSelect($("sel-dist"),ds,"nome",d=>d.nome,PROJ.uc.distribuidora);
+  // se o valor guardado não existe mais, aponta para o primeiro item
+  if(!CAT.modulos.some(m=>m.id===PROJ.sistema.modulo)&&CAT.modulos[0]) PROJ.sistema.modulo=CAT.modulos[0].id;
+  if(!CAT.inversores.some(i=>i.id===PROJ.sistema.inversor)&&CAT.inversores[0]) PROJ.sistema.inversor=CAT.inversores[0].id;
+  $("sel-mod").value=PROJ.sistema.modulo; $("sel-inv").value=PROJ.sistema.inversor;
+}
+function bindValues(){
+  document.querySelectorAll("[data-p]").forEach(el=>{ const v=getPath(PROJ,el.dataset.p); if(el.type==="checkbox") el.checked=!!v; else el.value=(el.hasAttribute("data-num")&&(v===0||v==null)&&(el.id==="in-disj"||el.id==="in-cabo"))?"":(v??""); });
+  document.querySelectorAll("[data-c]").forEach(el=>{ el.value=getPath(CFG,el.dataset.c)??""; });
+}
+
+/* ================= EDITOR GENÉRICO DE TABELAS ================= */
+const ED={
+ mod:{el:"ed-mod",get:()=>CAT.modulos,onc:saveCat,cols:[["marca","Marca","t"],["modelo","Modelo","t"],["wp","Wp","n"],["comp","Comp. (mm)","n"],["larg","Larg. (mm)","n"],["voc","Voc (V)","n"],["isc","Isc (A)","n"],["vmp","Vmp (V)","n"],["imp","Imp (A)","n"],["coefVoc","Coef. Voc (%/°C)","n"],["coefP","Coef. Pmax (%/°C)","n"],["coefIsc","Coef. Isc (%/°C)","n"],["fusivel","Fusível (A)","n"],["vmaxSis","Vmáx sist. (V)","n"],["garantia","Garantia (anos)","n"],["preco","Preço (R$)","n"]],
+  make:()=>({id:uid("m"),marca:"",modelo:"Novo módulo",wp:600,comp:2382,larg:1134,voc:48,isc:15.5,vmp:40,imp:15,coefVoc:-0.25,coefP:-0.30,coefIsc:0.04,fusivel:30,vmaxSis:1500,garantia:30,preco:0})},
+ inv:{el:"ed-inv",get:()=>CAT.inversores,onc:saveCat,cols:[["marca","Marca","t"],["modelo","Modelo","t"],["kw","kW","n"],["kva","kVA","n"],["fases","Fases","n"],["vca","Tensão CA (V)","n"],["iacMax","I CA máx. (A)","n"],["mppt","MPPTs","n"],["strMppt","Strings/MPPT","n"],["vmax","Vmáx CC (V)","n"],["vmin","Vmín MPPT (V)","n"],["vPartida","V partida (V)","n"],["vPlenaMin","Plena pot. mín. (V)","n"],["vPlenaMax","Plena pot. máx. (V)","n"],["iMppt","I máx. MPPT (A)","n"],["iscMax","Isc máx. MPPT (A)","n"],["pvMax","FV máx. (Wp)","n"],["preco","Preço (R$)","n"]],
+  make:()=>({id:uid("i"),marca:"",modelo:"Novo inversor",kw:5,kva:5.5,fases:1,vca:220,iacMax:25,mppt:2,strMppt:1,vmax:600,vmin:80,vPartida:90,vPlenaMin:160,vPlenaMax:500,iMppt:15,iscMax:22.5,pvMax:8500,preco:0})},
+ eng:{el:"ed-eng",get:()=>CFG.engenheiros,onc:saveCfg,cols:[["nome","Nome (como no selo)","t"],["crea","CREA","t"]],make:()=>({id:uid("e"),nome:"ENG. NOME",crea:"CREA RS 000000"})},
+ arr:{el:"ed-arr",get:()=>PROJ.planta.arranjos,onc:()=>{saveProj();renderPlanta();},cols:[["label","Nome","t"],["mppt","MPPT","n"],["str","String","n"],["cols","Colunas","n"],["rows","Linhas","n"],["orient","Orientação","o"],["rot","Rot. (°)","n"]],make:()=>({id:uid("a"),label:"String",cols:4,rows:2,orient:"R",x:0.5,y:0.5,rot:0,mppt:1,str:PROJ.planta.arranjos.length+1})},
+ dist:{el:"ed-dist",get:()=>CFG.distribuidoras,onc:saveCfg,cols:[["nome","Distribuidora","t"]],make:()=>({id:uid("d"),nome:"Nova"})}
+};
+function renderEd(k){ const e=ED[k], list=e.get();
+  $(e.el).innerHTML=`<table class="ed"><thead><tr>${e.cols.map(c=>`<th>${c[1]}</th>`).join("")}<th></th></tr></thead><tbody>`+
+   list.map((r,i)=>`<tr>${e.cols.map(([f,,t])=>t==="o"?`<td><select data-k="${k}" data-i="${i}" data-f="${f}" data-t="o"><option value="R"${r[f]!=="P"?" selected":""}>Retrato</option><option value="P"${r[f]==="P"?" selected":""}>Paisagem</option></select></td>`:`<td><input ${t==="n"?'type="number" step="any"':'type="text"'} data-k="${k}" data-i="${i}" data-f="${f}" data-t="${t}" value="${esc(r[f])}" aria-label="${esc(f)}"></td>`).join("")}<td><button class="icon-btn" data-del="${k}" data-i="${i}" aria-label="Remover linha">×</button></td></tr>`).join("")+
+   `</tbody></table><div style="margin-top:10px"><button class="btn alt small" data-add="${k}">Adicionar linha</button></div>`; }
+function bindEd(){ Object.keys(ED).forEach(k=>{ const el=$(ED[k].el);
+  el.addEventListener("input",ev=>{ const t=ev.target; if(!t.dataset.f) return; ED[k].get()[+t.dataset.i][t.dataset.f]= t.dataset.t==="n"?(parseFloat(t.value)||0):t.value; ED[k].onc(); refresh(); });
+  el.addEventListener("change",ev=>{ if(ev.target.dataset.f){ if(k!=="arr") fillSelects(); refresh(); } });
+  el.addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b) return;
+    if(b.dataset.add){ ED[k].get().push(ED[k].make()); }
+    else if(b.dataset.del!==undefined){ const l=ED[k].get(); if(l.length>1) l.splice(+b.dataset.i,1); else return; }
+    else return; ED[k].onc(); renderEd(k); fillSelects(); refresh(); });
+ }); }
+
+/* ================= ATUALIZAÇÃO ================= */
+function refresh(){
+  if(syncPlanta()&&TAB==='pl') renderEd("arr");
+  const Pd=derived(); R=validar(Pd,CAT,CFG);
+  const ok=!R.erro;
+  $("strip").innerHTML=[["Cliente",PROJ.cliente.nome||"-"],["Distribuidora",PROJ.uc.distribuidora],["Potência",ok?num(R.kwp,2)+" kWp":"-"],["Módulos",ok?R.N+" × "+R.mod.wp+" Wp":"-"],["Inversor",ok?R.inv.marca+" "+R.inv.modelo:"-"],["Validação",ok?(R.erros?R.erros+" erro(s)":R.avisos?R.avisos+" atenção":"tudo OK"):"-"],["Folha",PROJ.folha.formato]].map(([l,v])=>`<div><span class="l">${l}</span><span class="v">${esc(v)}</span></div>`).join("");
+  if(TAB==="sis") viewSis();
+  if(TAB==="des") viewDes();
+  if(TAB==="pl") viewPl();
+  if(TAB==="sit") viewSit();
+  if(TAB==="lista") viewLista();
+}
+function viewSis(){
+  if(R.erro){ $("kpis").innerHTML=""; $("checks").innerHTML=`<li>${esc(R.erro)}</li>`; return; }
+  $("kpis").innerHTML=[["Potência (kWp)",num(R.kwp,2)],["Módulos / strings",`${R.N} / ${R.s}`],["Relação CC/CA",num(R.cca,2)],["Voc a frio (V)",num(R.vocFrio)],["Vmp quente (V)",num(R.vmpQuente)],["I CA máx. (A)",num(R.iac,1)],["Disjuntor CA",R.disj+" A"],["Cabo CA",R.cabo+" mm²"],["Strings por MPPT",R.mppts.map(m=>m.strings).join(" + ")]].map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");
+  $("checks").innerHTML=R.ck.map(c=>`<li><span class="pill ${c.nv==="OK"?"ok":c.nv==="ERRO"?"err":"warn"}">${c.nv}</span><span>${esc(c.t)}</span></li>`).join("");
+  $("in-disj").options[0].text=`Automático (${R.disjPolos}x${R.disjAuto} A)`; $("in-cabo").options[0].text=`Automático (${R.caboAuto} mm²)`;
+}
+function imgsDraw(){ return {cob:IMGS.cob||null,loc:IMGS.loc||null,med:IMGS.med||null}; }
+function folhas(){ return desenharFolhas(derived(),CAT,CFG,CFG,R,imgsDraw()); }
+function viewDes(){
+  if(R.erro){ $("sheet").innerHTML=`<p style="padding:20px;line-height:1.5;color:#000">${esc(R.erro)}</p>`; return; }
+  const f=folhas(); $("sheet").innerHTML=toSVG(f[SH],1).replace(/ width="[^"]*mm" height="[^"]*mm"/,"");
+  document.querySelectorAll("#shsel button").forEach(b=>b.setAttribute("aria-selected",+b.dataset.sh===SH));
+  $("dl-note").textContent=`Folha ${PROJ.folha.formato} · ${R.erros?R.erros+" erro(s) de validação a corrigir antes de emitir":"validação sem erros"}`;
+}
+/* ---------- planta de cobertura (editor) ---------- */
+function viewPl(){ if(!$("ed-arr").innerHTML) renderEd("arr"); renderPlanta(); }
+function renderPlanta(){
+  const cob=IMGS.cob, iw=cob?cob.w:1600, ih=cob?cob.h:1000, img=$("pl-img"), svg=$("pl-svg");
+  if(cob){ img.src="data:image/jpeg;base64,"+cob.b64; img.style.display="block"; img.style.aspectRatio=""; } else { img.removeAttribute("src"); img.style.display="block"; img.style.aspectRatio=iw+"/"+ih; img.alt="Sem imagem de cobertura"; }
+  svg.setAttribute("viewBox",`0 0 ${iw} ${ih}`); svg.setAttribute("preserveAspectRatio","none");
+  if(!R||R.erro){ svg.innerHTML=""; return; }
+  const pl=PROJ.planta; let tot=0, o="";
+  pl.arranjos.forEach((ar,idx)=>{ const ps=modPolys(ar,R.mod,pl.larguraM,iw,ih); tot+=ps.length;
+    const hull=ps.length?[ps[0][0],ps[Math.min(ps.length,ar.cols)-1][1],ps[ps.length-1][2],ps[(Math.ceil(ps.length/ar.cols)-1)*ar.cols][3]]:null;
+    o+=`<g data-a="${idx}" style="cursor:grab">`+(hull?`<polygon points="${hull.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ")}" fill="transparent" stroke="none"/>`:"")+ps.map(p=>`<polygon points="${p.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ")}" fill="rgba(14,22,48,.9)" stroke="#9db4ff" stroke-width="${Math.max(1,iw/900)}"/><path d="${modLinhas(p,ar.orient).map(l=>"M"+l[0][0].toFixed(1)+" "+l[0][1].toFixed(1)+"L"+l[1][0].toFixed(1)+" "+l[1][1].toFixed(1)).join("")}" stroke="#6b84c0" stroke-width="${Math.max(0.4,iw/3000)}" fill="none" pointer-events="none"/>`).join("")+`</g>`; });
+  pl.arranjos.forEach(ar=>{ const ps=modPolys(ar,R.mod,pl.larguraM,iw,ih), pts=ligaStrings(ps,ar); if(pts.length>1){ const w=Math.max(1.4,iw/500); o+=`<polyline points="${pts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ")}" fill="none" stroke="#ff7a00" stroke-width="${w}" pointer-events="none"/><circle cx="${pts[0][0].toFixed(1)}" cy="${pts[0][1].toFixed(1)}" r="${w*2.2}" fill="#ff7a00" pointer-events="none"/><circle cx="${pts[pts.length-1][0].toFixed(1)}" cy="${pts[pts.length-1][1].toFixed(1)}" r="${w*2.2}" fill="#fff" stroke="#ff7a00" stroke-width="${w}" pointer-events="none"/>`; } });
+  svg.innerHTML=o+extrasPlanta(iw,ih)+hitsPlanta(iw,ih)+calSvg("pl"); svg.style.cursor=(CAL&&CAL.alvo==="pl")||!(PL_TOOL==="sel"||PL_TOOL==="pan")?"crosshair":(PL_TOOL==="pan"?"grab":"");
+  $("arr-lim").textContent=`Limites técnicos: ${R.nMin} a ${R.nMax} módulos por string · ${R.inv.mppt} MPPT com ${R.inv.strMppt||1} string(s) cada · máx. ${R.inv.pvMax||"-"} Wp. Cada MPPT/string diferente vira uma string própria; arranjos com o mesmo MPPT e string somam na mesma string.`;
+  $("arr-sys").textContent=PROJ.planta.auto!==false?`Arranjos automáticos: seguem a aba Sistema (${PROJ.sistema.qtd} módulos em ${PROJ.sistema.strings} string(s)). Você pode arrastar, girar e trocar a orientação deles.`:"Arranjos editados manualmente. Use \"Gerar arranjos pela aba Sistema\" para voltar a seguir o Sistema.";
+  $("arr-note").textContent=`${tot} módulo(s) na planta · ${R.N} no projeto${tot===R.N?" · confere":" · ajuste para igualar"}`;
+}
+let DRAG=null;
+function bindPlanta(){
+  const svg=$("pl-svg");
+  bindPlantaEd(svg);
+  $("ed-arr").addEventListener("click",ev=>{ if(ev.target.closest("[data-add],[data-del]")){ PROJ.planta.auto=false; } if(ev.target.closest("[data-add],[data-del]")) setTimeout(()=>{ renderEd("arr"); refresh(); },0); });
+  const sel=(id,k,max)=>$(id).addEventListener("change",async ev=>{ const f=ev.target.files[0]; if(!f) return; try{ const im=await prepararImagem(f,max); IMGS[k]=im; PROJ.imgs=PROJ.imgs||{}; PROJ.imgs[k]={w:im.w,h:im.h}; const ok=await Store.set(`imagens/${PROJ.id}_${k}`,im); saveProj(); toast("img-toast",ok?"Imagem salva.":"Imagem em uso, mas não foi possível salvar."); }catch(e){ toast("img-toast","Não foi possível ler a imagem."); } ev.target.value=""; renderPlanta(); refresh(); });
+  sel("img-cob","cob",1500); sel("img-loc","loc",1100); sel("img-med","med",900);
+  [["del-cob","cob"],["del-loc","loc"],["del-med","med"]].forEach(([b,k])=>$(b).addEventListener("click",async()=>{ delete IMGS[k]; if(PROJ.imgs) delete PROJ.imgs[k]; await Store.del(`imagens/${PROJ.id}_${k}`); saveProj(); renderPlanta(); refresh(); }));
+  document.querySelectorAll("#shsel button").forEach(b=>b.addEventListener("click",()=>{ SH=+b.dataset.sh; viewDes(); }));
+}
+function prepararImagem(file,maxDim){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onerror=rej; fr.onload=()=>{ const im=new Image(); im.onerror=rej; im.onload=()=>{
+  let sc=Math.min(1,maxDim/Math.max(im.width,im.height)), q=0.78;
+  for(let t=0;t<8;t++){ const w=Math.round(im.width*sc), h=Math.round(im.height*sc), cv=document.createElement("canvas"); cv.width=w; cv.height=h; const cx=cv.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,w,h); cx.drawImage(im,0,0,w,h);
+    const b64=cv.toDataURL("image/jpeg",q).split(",")[1]; if(b64.length<235000||t===7){ res({b64,w,h}); return; } sc*=0.85; q=Math.max(0.5,q-0.05); } }; im.src=fr.result; }; fr.readAsDataURL(file); }); }
+async function loadImgs(){ IMGS={}; const m=PROJ.imgs||{}; for(const k of ["cob","loc","med"]) if(m[k]){ const d=await Store.get(`imagens/${PROJ.id}_${k}`); if(d) IMGS[k]=d; } renderPlanta(); refresh(); }
+function viewLista(){
+  const items=Object.values(PROJS).sort((a,b)=>b.atualizado-a.atualizado);
+  $("tbl-proj").innerHTML=`<thead><tr><th>Cliente</th><th>Distribuidora</th><th>Potência</th><th>Atualizado</th><th></th></tr></thead><tbody>`+(items.map(p=>{ const m=CAT.modulos.find(x=>x.id===p.sistema.modulo); const kwp=m?p.sistema.qtd*m.wp/1000:0;
+    return `<tr><td>${esc(p.cliente.nome)}${p.id===PROJ.id?' <span class="pill ok" style="min-width:0">aberto</span>':""}</td><td>${esc(p.uc.distribuidora)}</td><td>${num(kwp,2)} kWp</td><td>${new Date(p.atualizado).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}</td><td class="act"><button class="btn small" data-open="${p.id}">Abrir</button> <button class="btn alt small" data-dup="${p.id}">Duplicar</button> <button class="btn alt small danger" data-delp="${p.id}">Excluir</button></td></tr>`; }).join("")||`<tr><td colspan="5">Nenhum projeto salvo ainda.</td></tr>`)+`</tbody>`;
+  $("store-note").textContent=Store.db?"Projetos e catálogo ficam salvos na plataforma e aparecem para quem tiver acesso a esta página.":"Armazenamento compartilhado indisponível: os dados ficam só neste navegador. Use Configurações > Backup.";
+}
+function go(tab){ TAB=tab; document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
+  ["lista","proj","sis","pl","sit","des","cat","cfg"].forEach(t=>$("v-"+t).classList.toggle("hidden",t!==tab)); refresh(); }
+
+
+
+/* ===== a planta segue a aba Sistema (qtd de módulos e strings) ===== */
+function syncPlanta(force){
+  const pl=PROJ.planta, S=PROJ.sistema, N=Math.max(0,Math.round(+S.qtd||0)), ns=Math.max(1,Math.round(+S.strings||1));
+  if(pl.auto===false&&!force) return false;
+  const tot=pl.arranjos.reduce((s,x)=>s+(+x.cols||0)*(+x.rows||0),0);
+  if(!force&&pl.arranjos.length===ns&&tot===N) return false;
+  if(!N) return false;
+  const inv=CAT.inversores.find(x=>x.id===S.inversor), m=(inv&&inv.mppt)||1, base=Math.floor(N/ns), extra=N%ns, old=pl.arranjos;
+  pl.arranjos=Array.from({length:ns},(_,k)=>{ const n=base+(k<extra?1:0), L=layoutString(n), o=old[k]||{};
+    return {id:o.id||uid("a"),label:"String "+(k+1),cols:L.cols,rows:L.rows,orient:o.orient||"R",x:o.x!=null?o.x:0.5,y:o.y!=null?o.y:Math.min(0.85,0.3+0.2*k),rot:o.rot||0,mppt:(k%m)+1,str:k+1}; });
+  pl.auto=true; saveProj(); return true;
+}
+
+
+function preencherListas(){ const opt=(v,t)=>`<option value="${v}">${t}</option>`;
+  $("sel-tensao").innerHTML=["220","127","220/127","380/220","440/220"].map(v=>opt(v,v+" V")).join("");
+  const dj=()=>[1,2,3].map(p=>`<optgroup label="${["","Monopolar","Bipolar","Tripolar"][p]}">${LISTA_DISJ.map(x=>opt(p+"x"+x,p+"x"+x+" A")).join("")}</optgroup>`).join("");
+  $("in-disj").innerHTML=opt("","Automático")+dj(); $("sel-disjG").innerHTML=dj();
+  const cb=(arr,auto)=>(auto?opt("","Automático"):"")+arr.map(x=>opt(x,x+" mm²")).join("");
+  $("in-cabo").innerHTML=cb(LISTA_CABOS,true); $("sel-caboCC").innerHTML=cb([4,6]); $("sel-ramal").innerHTML=cb(LISTA_CABOS); }
+function migrarProjeto(p){ p.dps=Object.assign({classe:"II",uc:275,imax:20,qMed:0,qCA:0},p.dps||{}); const nf={mono:1,bi:2,tri:3}[p.uc.padrao]||1, perto=(v,l)=>l.includes(+v)?+v:(l.find(x=>x>=+v)||l[l.length-1]);
+  if(!["220","127","220/127","380/220","440/220"].includes(p.uc.tensaoRede)) p.uc.tensaoRede=p.uc.tensaoRede==="220/380"?"380/220":"220";
+  const nd=v=>{ if(v===""||v==null||+v===0&&typeof v!=="string") return ""; if(/^\dx\d+$/.test(String(v))) return String(v); const A=perto(parseFloat(v)||63,LISTA_DISJ); return nf+"x"+A; };
+  p.uc.disjGeral=nd(p.uc.disjGeral)||nf+"x63"; p.sistema.disjCA=nd(p.sistema.disjCA); delete p.uc.coord;
+  p.sistema.caboCC=+p.sistema.caboCC===6?6:4; if(+p.sistema.caboCA>0) p.sistema.caboCA=perto(p.sistema.caboCA,LISTA_CABOS); p.uc.caboRamal=perto(p.uc.caboRamal||10,LISTA_CABOS); return p; }
+
+/* ================= ATALHOS DE ARRANJO ================= */
+function novoArranjo(rows,cols,orient){ PROJ.planta.auto=false; const L=PROJ.planta.arranjos, m=(R&&R.inv&&R.inv.mppt)||1, i=L.length;
+  L.push({id:uid("a"),label:"String "+(i+1),cols,rows,orient,x:0.5,y:Math.min(0.85,0.3+0.15*i),rot:0,mppt:(i%m)+1,str:i+1}); saveProj(); renderEd("arr"); refresh(); }
+function lerAtalho(t){ const m=String(t).toLowerCase().match(/(\d+)\s*(?:x|×|linhas?\s*de|fileiras?\s*de)\s*(\d+)/); return m?{rows:Math.min(20,+m[1]),cols:Math.min(30,+m[2])}:null; }
+function bindAtalhos(){
+  $("atalho-chips").innerHTML=["1x4","1x5","1x6","1x8","2x3","2x4","2x5","3x4"].map(s=>`<button class="btn alt small" data-at="${s}">${s.replace("x"," × ")}</button>`).join("");
+  $("atalho-chips").addEventListener("click",ev=>{ const b=ev.target.closest("[data-at]"); if(!b) return; const q=lerAtalho(b.dataset.at); novoArranjo(q.rows,q.cols,$("atalho-or").value); });
+  const go1=()=>{ const q=lerAtalho($("atalho-txt").value); if(!q){ toast("img-toast","Digite assim: 2x4 (linhas x colunas) ou 1 linha de 5."); return; } novoArranjo(q.rows,q.cols,$("atalho-or").value); $("atalho-txt").value=""; };
+  $("atalho-add").addEventListener("click",go1); $("atalho-txt").addEventListener("keydown",ev=>{ if(ev.key==="Enter") go1(); });
+  $("ed-arr").addEventListener("input",()=>{ PROJ.planta.auto=false; });
+  $("arr-sync").addEventListener("click",()=>{ syncPlanta(true); renderEd("arr"); refresh(); });
+  $("arr-auto").addEventListener("click",()=>{ PROJ.planta.auto=false; const m=(R&&R.inv&&R.inv.mppt)||1; PROJ.planta.arranjos.forEach((x,i)=>{ x.str=i+1; x.mppt=(i%m)+1; }); saveProj(); renderEd("arr"); refresh(); });
+}
+
+/* ================= SITUAÇÃO (mapa com postes, redes e usina) ================= */
+let SIT_TOOL="sel", SIT_CUR=null, SIT_DRAG=null;
+const sitObj=()=>{ PROJ.situacao=Object.assign(SIT_DEF(),PROJ.situacao||{}); PROJ.situacao.usina=Object.assign(SIT_DEF().usina,PROJ.situacao.usina||{}); return PROJ.situacao; };
+const SIT_COR={MT:"#cc1a1a",BT:"#1a4dd9",ramal:"#444"};
+function sitDims(){ const l=IMGS.loc; return {iw:l?l.w:1100, ih:l?l.h:700}; }
+function viewSit(){ renderSit(); renderSitTab(); document.querySelectorAll("#sit-tools button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tool===SIT_TOOL));
+  $("sit-dica").textContent={sel:"Arraste equipamentos ou a usina.",poste:"Clique no mapa para inserir um poste.",trafo:"Clique para inserir o transformador.",chave:"Clique para inserir a chave.",uc:"Clique na casa / UC.",MT:"Clique ponto a ponto para traçar a rede MT.",BT:"Clique ponto a ponto para traçar a rede BT.",ramal:"Clique ponto a ponto para traçar o ramal."}[SIT_TOOL]; }
+function renderSit(){
+  const st=sitObj(), {iw,ih}=sitDims(), img=$("sit-img"), svg=$("sit-svg"), ah=ih/iw, U=st.usina;
+  if(IMGS.loc){ img.src="data:image/jpeg;base64,"+IMGS.loc.b64; img.style.aspectRatio=""; } else { img.removeAttribute("src"); img.style.aspectRatio=iw+"/"+ih; }
+  svg.setAttribute("viewBox",`0 0 1 ${ah}`); svg.setAttribute("preserveAspectRatio","none");
+  const sw=0.0028, rr=0.011; let o="";
+  st.redes.forEach((r,i)=>{ if(r.pts.length>1) o+=`<polyline points="${r.pts.map(q=>q[0]+","+(q[1]*ah)).join(" ")}" fill="none" stroke="${SIT_COR[r.tipo]}" stroke-width="${sw*(r.tipo==="MT"?1.5:1)}"${r.tipo==="ramal"?` stroke-dasharray="${sw*4} ${sw*2.5}"`:""} pointer-events="none"/>`; if(i===SIT_CUR) r.pts.forEach(q=>{ o+=`<circle cx="${q[0]}" cy="${q[1]*ah}" r="${sw*1.6}" fill="${SIT_COR[r.tipo]}" pointer-events="none"/>`; }); });
+  const pxm=iw/Math.max(1,+st.larguraM||150), hw=U.wm*pxm/iw/2, hh=U.hm*pxm/iw/2, th=(+U.rot||0)*Math.PI/180, co=Math.cos(th), si=Math.sin(th);
+  const cp=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>{ const u=x*hw, v=y*hh; return [U.x+u*co-v*si*1, (U.y*ah)+u*si+v*co]; });
+  o+=`<g data-us="1" style="cursor:grab"><polygon points="${cp.map(q=>q[0].toFixed(5)+","+q[1].toFixed(5)).join(" ")}" fill="rgba(20,160,60,.25)" stroke="#0e8a2e" stroke-width="${sw*1.5}"/><line x1="${cp[0][0]}" y1="${cp[0][1]}" x2="${cp[2][0]}" y2="${cp[2][1]}" stroke="#0e8a2e" stroke-width="${sw*.6}"/><line x1="${cp[1][0]}" y1="${cp[1][1]}" x2="${cp[3][0]}" y2="${cp[3][1]}" stroke="#0e8a2e" stroke-width="${sw*.6}"/></g>`;
+  st.itens.forEach((it,i)=>{ const x=it.x, y=it.y*ah, s=`stroke="#111" stroke-width="${sw}" fill="#fff"`; let g="";
+    if(it.tipo==="poste") g=`<circle cx="${x}" cy="${y}" r="${rr}" ${s}/><circle cx="${x}" cy="${y}" r="${rr*.32}" fill="#111"/>`;
+    else if(it.tipo==="trafo") g=`<circle cx="${x-rr*.45}" cy="${y}" r="${rr*.8}" ${s} fill-opacity=".6"/><circle cx="${x+rr*.45}" cy="${y}" r="${rr*.8}" ${s} fill-opacity=".6"/>`;
+    else if(it.tipo==="chave") g=`<rect x="${x-rr}" y="${y-rr}" width="${2*rr}" height="${2*rr}" ${s}/><line x1="${x-rr}" y1="${y-rr}" x2="${x+rr}" y2="${y+rr}" stroke="#111" stroke-width="${sw}"/>`;
+    else g=`<polygon points="${x-rr},${y-rr} ${x+rr},${y-rr} ${x+rr},${y+rr*.3} ${x},${y+rr*1.4} ${x-rr},${y+rr*.3}" ${s}/>`;
+    o+=`<g data-it="${i}" style="cursor:grab">${g}<text x="${x+rr*1.3}" y="${y+rr*.4}" font-size="${rr*1.9}" fill="#111" stroke="#fff" stroke-width="${sw*.8}" paint-order="stroke" font-family="Manrope,sans-serif">${esc(it.num||"")}</text></g>`; });
+  svg.innerHTML=o+calSvg("sit"); svg.style.cursor=(CAL&&CAL.alvo==="sit")||SIT_TOOL!=="sel"?"crosshair":"default";
+}
+function renderSitTab(){ const st=sitObj(), T={poste:"Poste",trafo:"Transformador",chave:"Chave",uc:"Casa / UC"};
+  $("sit-tab").innerHTML=`<table class="ed"><thead><tr><th>Equipamento</th><th>Nº / identificação</th><th></th></tr></thead><tbody>`+
+   (st.itens.map((it,i)=>`<tr><td><select data-si="${i}" data-sf="tipo">${Object.keys(T).map(k=>`<option value="${k}"${it.tipo===k?" selected":""}>${T[k]}</option>`).join("")}</select></td><td><input type="text" data-si="${i}" data-sf="num" value="${esc(it.num)}"></td><td><button class="btn alt small" data-sdel="i${i}">Excluir</button></td></tr>`).join("")||`<tr><td colspan="3" class="note">Nenhum equipamento inserido.</td></tr>`)+
+   st.redes.map((r,i)=>`<tr><td colspan="2">${r.tipo==="MT"?"Rede MT":r.tipo==="BT"?"Rede BT":"Ramal"} · ${r.pts.length} ponto(s)</td><td><button class="btn alt small" data-sdel="r${i}">Excluir</button></td></tr>`).join("")+`</tbody></table>`; }
+function bindSit(){
+  const svg=$("sit-svg"), pos=ev=>{ const r=svg.getBoundingClientRect(), {iw,ih}=sitDims(); return [Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height))]; };
+  document.querySelectorAll("#sit-tools button").forEach(b=>b.addEventListener("click",()=>{ SIT_TOOL=b.dataset.tool; SIT_CUR=null; viewSit(); }));
+  svg.addEventListener("pointerdown",ev=>{ const st=sitObj(), p=pos(ev); if(CAL&&CAL.alvo==="sit"){ calClick("sit",p); ev.preventDefault(); return; }
+    if(SIT_TOOL==="sel"){ const g=ev.target.closest("[data-it],[data-us]"); if(!g) return; const o=g.dataset.it!=null?st.itens[+g.dataset.it]:st.usina; SIT_DRAG={o,dx:o.x-p[0],dy:o.y-p[1]}; svg.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
+    if(TIPOS_IT[SIT_TOOL]){ const pre={poste:"P",trafo:"T",chave:"CH",uc:"UC"}[SIT_TOOL], n=st.itens.filter(i=>i.tipo===SIT_TOOL).length+1; st.itens.push({id:uid("e"),tipo:SIT_TOOL,x:p[0],y:p[1],num:pre+n}); }
+    else { if(SIT_CUR==null||!st.redes[SIT_CUR]||st.redes[SIT_CUR].tipo!==SIT_TOOL){ st.redes.push({id:uid("r"),tipo:SIT_TOOL,pts:[]}); SIT_CUR=st.redes.length-1; } st.redes[SIT_CUR].pts.push(p); }
+    saveProj(); viewSit(); refresh(); });
+  svg.addEventListener("pointermove",ev=>{ if(!SIT_DRAG) return; const p=pos(ev); SIT_DRAG.o.x=Math.min(1,Math.max(0,SIT_DRAG.dx+p[0])); SIT_DRAG.o.y=Math.min(1,Math.max(0,SIT_DRAG.dy+p[1])); renderSit(); });
+  const fim=()=>{ if(SIT_DRAG){ SIT_DRAG=null; saveProj(); } }; svg.addEventListener("pointerup",fim); svg.addEventListener("pointercancel",fim);
+  svg.addEventListener("dblclick",()=>{ SIT_CUR=null; viewSit(); });
+  $("sit-fim").addEventListener("click",()=>{ SIT_CUR=null; viewSit(); });
+  $("sit-undo").addEventListener("click",()=>{ const st=sitObj(); if(SIT_CUR!=null&&st.redes[SIT_CUR]){ st.redes[SIT_CUR].pts.pop(); if(!st.redes[SIT_CUR].pts.length){ st.redes.splice(SIT_CUR,1); SIT_CUR=null; } } else if(TIPOS_IT[SIT_TOOL]||SIT_TOOL==="sel"){ st.itens.pop(); } else st.redes.pop(); saveProj(); viewSit(); refresh(); });
+  $("sit-tab").addEventListener("input",ev=>{ const t=ev.target; if(t.dataset.si==null) return; sitObj().itens[+t.dataset.si][t.dataset.sf]=t.value; saveProj(); renderSit(); });
+  $("sit-tab").addEventListener("change",ev=>{ if(ev.target.tagName==="SELECT"){ refresh(); } });
+  $("sit-tab").addEventListener("click",ev=>{ const b=ev.target.closest("[data-sdel]"); if(!b) return; const st=sitObj(), k=b.dataset.sdel; if(k[0]==="i") st.itens.splice(+k.slice(1),1); else { st.redes.splice(+k.slice(1),1); SIT_CUR=null; } saveProj(); viewSit(); refresh(); });
+}
+
+
+
+/* ================= VISTA (zoom / mão / tela cheia) ================= */
+function mkVista(wrapId,viewId,cardId,fullId){ const w=$(wrapId), v=$(viewId), V={k:1,tx:0,ty:0,pan:null};
+  V.apply=()=>{ v.style.transform=`translate(${V.tx}px,${V.ty}px) scale(${V.k})`; };
+  V.zoom=(f,cx,cy)=>{ const r=w.getBoundingClientRect(), mx=cx==null?r.width/2:cx-r.left, my=cy==null?r.height/2:cy-r.top, k2=Math.min(16,Math.max(0.4,V.k*f)); V.tx=mx-(mx-V.tx)*(k2/V.k); V.ty=my-(my-V.ty)*(k2/V.k); V.k=k2; V.apply(); };
+  V.fit=()=>{ V.k=1; V.tx=0; V.ty=0; if($(cardId).classList.contains("vfull")){ const wr=w.getBoundingClientRect(), vw=v.offsetWidth, vh=v.offsetHeight; if(vh){ V.k=Math.min(wr.width/vw,wr.height/vh); V.tx=(wr.width-vw*V.k)/2; V.ty=(wr.height-vh*V.k)/2; } } V.apply(); };
+  V.panStart=ev=>{ V.pan={x:ev.clientX,y:ev.clientY,tx:V.tx,ty:V.ty}; };
+  V.panMove=ev=>{ if(!V.pan) return false; V.tx=V.pan.tx+ev.clientX-V.pan.x; V.ty=V.pan.ty+ev.clientY-V.pan.y; V.apply(); return true; };
+  w.addEventListener("wheel",e=>{ e.preventDefault(); V.zoom(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY); },{passive:false});
+  $(fullId).addEventListener("click",()=>{ const c=$(cardId); c.classList.toggle("vfull"); $(fullId).textContent=c.classList.contains("vfull")?"Sair da tela cheia":"Tela cheia"; setTimeout(V.fit,40); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$(cardId).classList.contains("vfull")){ $(cardId).classList.remove("vfull"); $(fullId).textContent="Tela cheia"; setTimeout(V.fit,40); } });
+  return V; }
+const zoomBtns=(toolsId,V)=>$(toolsId).addEventListener("click",e=>{ const b=e.target.closest("[data-z]"); if(!b) return; if(b.dataset.z==="fit") V.fit(); else V.zoom(b.dataset.z==="in"?1.4:1/1.4); });
+
+/* ================= EDITOR DA PLANTA (ferramentas e objetos) ================= */
+let PL_V=null, PL_TOOL="sel", PL_SEL=null, PL_DRAW=null, PL_DRAG=null;
+const plDims=()=>({iw:IMGS.cob?IMGS.cob.w:1600,ih:IMGS.cob?IMGS.cob.h:1000});
+const objs=()=>(PROJ.planta.objetos=PROJ.planta.objetos||[]);
+function extrasPlanta(iw,ih){ if(!R||R.erro) return ""; const pl=PROJ.planta, s=Math.min(240/iw,186/ih), d=new Draw(), X=px=>px*s, Y=py=>(ih-py)*s;
+  pl.arranjos.forEach(ar=>{ const ps=modPolys(ar,R.mod,pl.larguraM,iw,ih); if(ps.length) legendaArranjo(d,ar,ps,X,Y,iw); });
+  desenhaObjetos(d,pl.objetos,X,Y,s,iw,ih,pl);
+  if(PL_DRAW&&PL_DRAW.pts.length) desenhaObjetos(d,[{tipo:PL_DRAW.tipo,cor:"#ff2d55",pts:PL_DRAW.pts.concat(PL_DRAW.cur?[PL_DRAW.cur]:[])}],X,Y,s,iw,ih,pl);
+  return toSVG(d,1,{w:iw,h:ih,vw:iw*s,vh:ih*s}); }
+function hitsPlanta(iw,ih){ if(!R||R.erro) return ""; const pl=PROJ.planta, s=Math.min(240/iw,186/ih); let o="";
+  objs().forEach((ob,i)=>{ const b=bboxObj(ob,iw,ih,s,pl); if(!b) return; const sel=PL_SEL&&PL_SEL.k==="o"&&PL_SEL.i===i;
+    o+=`<g data-o="${i}" style="cursor:move"><circle cx="${b.cx}" cy="${b.cy}" r="${Math.max(b.r,iw/120)}" fill="rgba(0,0,0,0.001)"/>`+(sel?`<rect x="${b.cx-b.w/2}" y="${b.cy-b.h/2}" width="${b.w}" height="${b.h}" fill="none" stroke="#1d90ff" stroke-width="${iw/600}" stroke-dasharray="${iw/150} ${iw/300}"/>`:"")+`</g>`; });
+  if(PL_SEL&&PL_SEL.k==="a"){ const ar=pl.arranjos[PL_SEL.i]; if(ar){ const ps=modPolys(ar,R.mod,pl.larguraM,iw,ih); if(ps.length){ const xs=ps.flat().map(q=>q[0]), ys=ps.flat().map(q=>q[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys), m=iw/200; o+=`<rect x="${x0-m}" y="${y0-m}" width="${x1-x0+2*m}" height="${y1-y0+2*m}" fill="none" stroke="#1d90ff" stroke-width="${iw/600}" stroke-dasharray="${iw/150} ${iw/300}" pointer-events="none"/>`; } } }
+  return o; }
+function plSelecionar(k,i){ PL_SEL=k==null?null:{k,i}; renderSelPl(); renderPlanta(); }
+function rotObj(o,deg,iw,ih){ if(o.x!=null&&o.pts==null){ o.rot=((+o.rot||0)+deg)%360; return; }
+  const P=o.pts||[]; if(!P.length) return; const cx=P.reduce((s,q)=>s+q[0]*iw,0)/P.length, cy=P.reduce((s,q)=>s+q[1]*ih,0)/P.length, r=deg*Math.PI/180, c=Math.cos(r), sn=Math.sin(r);
+  o.pts=P.map(q=>{ const x=q[0]*iw-cx, y=q[1]*ih-cy; return [(cx+x*c-y*sn)/iw,(cy+x*sn+y*c)/ih]; }); }
+function renderSelPl(){ const el=$("pl-sel"); if(!PL_SEL||!R||R.erro){ el.innerHTML=`<span class="note full" style="margin:0">Nada selecionado. Use a ferramenta Mover e clique em um arranjo, texto ou símbolo para editar.</span>`; return; }
+  const col=(f,t,v)=>`<label>${t}<input type="color" data-f="${f}" value="${v}"></label>`, num_=(f,t,v,st=1)=>`<label>${t}<input type="number" step="${st}" data-f="${f}" value="${v}"></label>`;
+  let h="";
+  if(PL_SEL.k==="a"){ const a=PROJ.planta.arranjos[PL_SEL.i]; if(!a){ el.innerHTML=""; return; } const lb=a.lbl=a.lbl||{};
+    h+=`<span class="full" style="font-weight:700;font-size:13px">Arranjo: ${esc(a.label||"")} · legenda da string</span>
+    <label class="full">Texto da legenda (vazio = automático)<input type="text" data-f="lbl.txt" value="${esc(lb.txt||"")}"></label>${col("lbl.cor","Cor do texto",lb.cor||"#d90000")}${col("lbl.bg","Cor de fundo",lb.bg||"#ffffff")}<label>Fundo<select data-f="lbl.semfundo"><option value="0"${lb.bg?" selected":""}>Com fundo</option><option value="1"${lb.bg?"":" selected"}>Sem fundo</option></select></label>${num_("lbl.tam","Tamanho (mm)",lb.tam||2.6,0.2)}${num_("lbl.dx","Mover → (mm)",lb.dx||0,1)}${num_("lbl.dy","Mover ↑ (mm)",lb.dy||0,1)}<label>Legenda<select data-f="lbl.oculta"><option value="0"${lb.oculta?"":" selected"}>Visível</option><option value="1"${lb.oculta?" selected":""}>Oculta</option></select></label>
+    ${num_("rot","Rotação do arranjo (°)",a.rot||0,1)}<label>Orientação<select data-f="orient"><option value="R"${a.orient==="P"?"":" selected"}>Retrato</option><option value="P"${a.orient==="P"?" selected":""}>Paisagem</option></select></label>
+    <button class="btn alt small" data-rot="-15">⟲ 15°</button><button class="btn alt small" data-rot="15">⟳ 15°</button>`; }
+  else { const o=objs()[PL_SEL.i]; if(!o){ el.innerHTML=""; return; }
+    h+=`<span class="full" style="font-weight:700;font-size:13px">${{texto:"Texto",simbolo:"Símbolo",linha:"Linha",seta:"Seta",cota:"Cota",caneta:"Traço"}[o.tipo]}</span>`;
+    if(o.tipo==="texto") h+=`<label class="full">Texto<textarea rows="2" data-f="txt" style="width:100%">${esc(o.txt||"")}</textarea></label>${col("cor","Cor do texto",o.cor||"#d00000")}${col("bg","Cor de fundo",o.bg||"#ffffff")}<label>Fundo<select data-f="semfundo"><option value="0"${o.bg?" selected":""}>Com fundo</option><option value="1"${o.bg?"":" selected"}>Sem fundo</option></select></label>${num_("tam","Tamanho (mm)",o.tam||3,0.2)}`;
+    else if(o.tipo==="simbolo") h+=`<label>Símbolo<select data-f="sym">${Object.keys(SIMBOLOS).map(k=>`<option value="${k}"${o.sym===k?" selected":""}>${SIMBOLOS[k]}</option>`).join("")}</select></label>${col("cor","Cor",o.cor||"#000000")}${num_("esc","Escala",o.esc||1,0.1)}`;
+    else h+=`${col("cor","Cor",o.cor||"#d00000")}${num_("esp","Espessura (mm)",o.esp||0.4,0.1)}`+(o.tipo==="cota"?num_("tam","Texto (mm)",o.tam||2.6,0.2):"");
+    if(o.tipo==="texto"||o.tipo==="simbolo") h+=num_("rot","Rotação (°)",o.rot||0,1);
+    h+=`<button class="btn alt small" data-rot="-15">⟲ 15°</button><button class="btn alt small" data-rot="15">⟳ 15°</button><button class="btn alt small" data-dup="1">Duplicar</button><button class="btn alt small" data-del="1">Excluir</button>`; }
+  el.innerHTML=h; }
+function bindPlantaEd(svg){
+  PL_V=mkVista("pl-wrap","pl-view","pl-card","pl-full"); zoomBtns("pl-tools",PL_V);
+  $("pl-sym").innerHTML=Object.keys(SIMBOLOS).map(k=>`<option value="${k}">${SIMBOLOS[k]}</option>`).join("");
+  $("pl-tools").addEventListener("click",ev=>{ const b=ev.target.closest("[data-tool]"); if(!b) return; PL_TOOL=b.dataset.tool; PL_DRAW=null; document.querySelectorAll("#pl-tools [data-tool]").forEach(x=>x.setAttribute("aria-pressed",x===b)); renderPlanta(); });
+  const pos=ev=>{ const r=svg.getBoundingClientRect(); return [Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height))]; };
+  const fimDesenho=()=>{ if(PL_DRAW&&PL_DRAW.pen){ if(PL_DRAW.pts.length>2) objs().push({id:uid("o"),tipo:"caneta",cor:"#d00000",esp:0.5,pts:PL_DRAW.pts}); PL_DRAW=null; saveProj(); PL_SEL={k:"o",i:objs().length-1}; renderSelPl(); renderPlanta(); } };
+  svg.addEventListener("pointerdown",ev=>{ const {iw,ih}=plDims();
+    if(CAL&&CAL.alvo==="pl"){ calClick("pl",pos(ev)); ev.preventDefault(); return; }
+    if(PL_TOOL==="pan"||ev.button===1){ PL_V.panStart(ev); svg.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
+    const p=pos(ev);
+    if(PL_TOOL==="sel"){ const go=ev.target.closest("[data-o]"), ga=ev.target.closest("g[data-a]");
+      if(go){ const i=+go.dataset.o, o=objs()[i]; PL_SEL={k:"o",i}; PL_DRAG={o,p0:p,x:o.x,y:o.y,pts:o.pts?o.pts.map(q=>q.slice()):null}; svg.setPointerCapture(ev.pointerId); renderSelPl(); renderPlanta(); ev.preventDefault(); return; }
+      if(ga){ const i=+ga.dataset.a, ar=PROJ.planta.arranjos[i]; PL_SEL={k:"a",i}; PL_DRAG={o:ar,p0:p,x:ar.x,y:ar.y,pts:null}; svg.setPointerCapture(ev.pointerId); renderSelPl(); renderPlanta(); ev.preventDefault(); return; }
+      if(PL_SEL){ plSelecionar(null); } return; }
+    const novo=o=>{ objs().push(Object.assign({id:uid("o")},o)); PL_SEL={k:"o",i:objs().length-1}; PL_TOOL="sel"; document.querySelectorAll("#pl-tools [data-tool]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tool==="sel")); saveProj(); renderSelPl(); renderPlanta(); };
+    if(PL_TOOL==="texto") novo({tipo:"texto",x:p[0],y:p[1],txt:"Texto",tam:3,cor:"#d00000",bg:"",rot:0});
+    else if(PL_TOOL==="simbolo") novo({tipo:"simbolo",sym:$("pl-sym").value,x:p[0],y:p[1],esc:1,rot:0,cor:"#000000"});
+    else if(PL_TOOL==="caneta"){ PL_DRAW={tipo:"caneta",pen:true,pts:[p]}; svg.setPointerCapture(ev.pointerId); }
+    else if(["linha","seta","cota"].includes(PL_TOOL)){ if(!PL_DRAW) PL_DRAW={tipo:PL_TOOL,pts:[p]}; else { const t=PL_DRAW.tipo, PL_PREV=PL_DRAW.pts[0]; PL_DRAW=null; novo({tipo:t,pts:[PL_PREV,p],cor:t==="cota"?"#0b5fd8":"#d00000",esp:0.4,tam:2.6}); } }
+    ev.preventDefault(); });
+  svg.addEventListener("pointermove",ev=>{ const {iw,ih}=plDims();
+    if(PL_V.panMove(ev)) return; const p=pos(ev);
+    if(PL_DRAG){ const dx=p[0]-PL_DRAG.p0[0], dy=p[1]-PL_DRAG.p0[1], o=PL_DRAG.o; if(PL_DRAG.pts) o.pts=PL_DRAG.pts.map(q=>[q[0]+dx,q[1]+dy]); else { o.x=Math.min(1,Math.max(0,PL_DRAG.x+dx)); o.y=Math.min(1,Math.max(0,PL_DRAG.y+dy)); } renderPlanta(); return; }
+    if(PL_DRAW){ if(PL_DRAW.pen){ const l=PL_DRAW.pts[PL_DRAW.pts.length-1]; if(Math.hypot((p[0]-l[0])*iw,(p[1]-l[1])*ih)>iw/400){ PL_DRAW.pts.push(p); renderPlanta(); } } else { PL_DRAW.cur=p; renderPlanta(); } } });
+  const fim=()=>{ if(PL_V.pan) PL_V.pan=null; if(PL_DRAG){ PL_DRAG=null; saveProj(); } if(PL_DRAW&&PL_DRAW.pen) fimDesenho(); };
+  svg.addEventListener("pointerup",fim); svg.addEventListener("pointercancel",fim);
+  document.addEventListener("keydown",ev=>{ if(TAB!=="pl"||/INPUT|TEXTAREA|SELECT/.test((ev.target||{}).tagName||"")) return; if((ev.key==="Delete"||ev.key==="Backspace")&&PL_SEL&&PL_SEL.k==="o"){ objs().splice(PL_SEL.i,1); PL_SEL=null; saveProj(); renderSelPl(); renderPlanta(); ev.preventDefault(); } if(ev.key==="Escape"){ PL_DRAW=null; renderPlanta(); } });
+  // painel do elemento selecionado
+  const painel=$("pl-sel"), setF=(obj,f,v)=>{ const ks=f.split("."); let t=obj; while(ks.length>1){ const k=ks.shift(); t[k]=t[k]||{}; t=t[k]; } t[ks[0]]=v; };
+  painel.addEventListener("input",ev=>{ const t=ev.target, f=t.dataset.f; if(!f||!PL_SEL) return; const obj=PL_SEL.k==="a"?PROJ.planta.arranjos[PL_SEL.i]:objs()[PL_SEL.i]; if(!obj) return;
+    let v=t.type==="number"?(parseFloat(t.value)||0):t.value; if(f==="semfundo"||f==="lbl.semfundo"){ const base=f==="semfundo"?obj:(obj.lbl=obj.lbl||{}); if(v==="1") base.bg=""; else base.bg=base.bg||"#ffffff"; }
+    else if(f==="lbl.oculta"){ (obj.lbl=obj.lbl||{}).oculta=v==="1"; } else if(f==="lbl.bg"||f==="bg"){ setF(obj,f,v); if(f==="bg") obj.bg=v; } else setF(obj,f,v);
+    if(f==="rot"&&PL_SEL.k==="a") PROJ.planta.arranjos[PL_SEL.i].rot=v; saveProj(); renderPlanta(); });
+  painel.addEventListener("change",ev=>{ if(ev.target.tagName==="SELECT"){ renderSelPl(); } });
+  painel.addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b||!PL_SEL) return; const {iw,ih}=plDims();
+    if(b.dataset.rot){ const dg=+b.dataset.rot; if(PL_SEL.k==="a"){ const a=PROJ.planta.arranjos[PL_SEL.i]; a.rot=((+a.rot||0)+dg)%360; } else rotObj(objs()[PL_SEL.i],dg,iw,ih); saveProj(); renderSelPl(); renderPlanta(); }
+    if(b.dataset.del){ objs().splice(PL_SEL.i,1); PL_SEL=null; saveProj(); renderSelPl(); renderPlanta(); }
+    if(b.dataset.dup){ const o=clone(objs()[PL_SEL.i]); o.id=uid("o"); if(o.pts) o.pts=o.pts.map(q=>[q[0]+0.02,q[1]+0.02]); else { o.x+=0.02; o.y+=0.02; } objs().push(o); PL_SEL={k:"o",i:objs().length-1}; saveProj(); renderSelPl(); renderPlanta(); } });
+  document.querySelectorAll("[data-rimg]").forEach(b=>b.addEventListener("click",()=>rotacionarFundo(+b.dataset.rimg)));
+  renderSelPl(); }
+async function rotacionarFundo(deg){ const im=IMGS.cob; if(!im){ toast("img-toast","Envie a foto da cobertura primeiro."); return; }
+  const img=await new Promise((res,rej)=>{ const x=new Image(); x.onload=()=>res(x); x.onerror=rej; x.src="data:image/jpeg;base64,"+im.b64; });
+  const rad=deg*Math.PI/180, co=Math.abs(Math.cos(rad)), si=Math.abs(Math.sin(rad)), w=im.w, h=im.h; let nw=w*co+h*si, nh=w*si+h*co, f=Math.min(1,1500/Math.max(nw,nh)); nw=Math.round(nw*f); nh=Math.round(nh*f);
+  const cv=document.createElement("canvas"); cv.width=nw; cv.height=nh; const cx=cv.getContext("2d"); cx.fillStyle="#d9e0dc"; cx.fillRect(0,0,nw,nh); cx.translate(nw/2,nh/2); cx.rotate(rad); cx.scale(f,f); cx.drawImage(img,-w/2,-h/2,w,h);
+  const novo={b64:cv.toDataURL("image/jpeg",0.82).split(",")[1],w:nw,h:nh}; const pl=PROJ.planta, cs=Math.cos(rad), sn=Math.sin(rad);
+  const mv=(fx,fy)=>{ const x=fx*w-w/2, y=fy*h-h/2; return [((x*cs-y*sn)*f+nw/2)/nw,((x*sn+y*cs)*f+nh/2)/nh]; };
+  pl.arranjos.forEach(a=>{ [a.x,a.y]=mv(a.x,a.y); a.rot=(((+a.rot||0)+deg)%360); });
+  (pl.objetos||[]).forEach(o=>{ if(o.pts) o.pts=o.pts.map(q=>mv(q[0],q[1])); else { [o.x,o.y]=mv(o.x,o.y); o.rot=(((+o.rot||0)+deg)%360); } });
+  pl.larguraM=Math.round((pl.larguraM/w)/f*nw*100)/100; pl.norte=(((+pl.norte||0)+deg)%360);
+  IMGS.cob=novo; PROJ.imgs=PROJ.imgs||{}; PROJ.imgs.cob={w:nw,h:nh}; await Store.set(`imagens/${PROJ.id}_cob`,novo); saveProj(); bindValues(); renderPlanta(); refresh(); }
+
+/* ================= CALIBRAR ESCALA ================= */
+let CAL=null;
+const calDims=t=>t==="pl"?{iw:IMGS.cob?IMGS.cob.w:1600,ih:IMGS.cob?IMGS.cob.h:1000}:sitDims();
+function calSvg(t){ if(!CAL||CAL.alvo!==t||!CAL.pts.length) return ""; const {iw,ih}=calDims(t), ah=ih/iw, S=t==="pl"?q=>[q[0]*iw,q[1]*ih]:q=>[q[0],q[1]*ah], w=t==="pl"?Math.max(2,iw/450):0.003, r=w*2.4, P=CAL.pts.map(S);
+  let o=""; if(P.length===2) o+=`<line x1="${P[0][0]}" y1="${P[0][1]}" x2="${P[1][0]}" y2="${P[1][1]}" stroke="#ff2d55" stroke-width="${w}" stroke-dasharray="${w*3} ${w*2}" pointer-events="none"/>`;
+  P.forEach((q,i)=>{ o+=`<circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="#fff" stroke="#ff2d55" stroke-width="${w}" pointer-events="none"/><text x="${q[0]+r*1.4}" y="${q[1]-r*1.2}" font-size="${r*2.4}" fill="#ff2d55" stroke="#fff" stroke-width="${w*0.5}" paint-order="stroke" font-weight="700" pointer-events="none">${i?"B":"A"}</text>`; }); return o; }
+function calUI(){ ["pl","sit"].forEach(t=>{ const on=CAL&&CAL.alvo===t, n=on?CAL.pts.length:0;
+    $("cal-box-"+t).classList.toggle("hidden",!on); $("cal-"+t).classList.toggle("hidden",!!on);
+    if(on){ $("cal-msg-"+t).textContent=n<2?`Clique no ponto ${n?"B":"A"} da imagem (dois pontos com distância conhecida).`:"Digite a distância real entre A e B, em metros:"; $("cal-m-"+t).classList.toggle("hidden",n<2); $("cal-ok-"+t).classList.toggle("hidden",n<2); if(n===2) $("cal-m-"+t).focus(); } });
+  renderPlanta(); renderSit(); }
+function calClick(t,p){ if(!CAL||CAL.alvo!==t) return false; if(CAL.pts.length<2){ CAL.pts.push(p); calUI(); } return true; }
+function calAplicar(t){ const m=parseFloat(String($("cal-m-"+t).value).replace(",",".")); if(!CAL||CAL.pts.length<2||!(m>0)){ $("cal-m-"+t).focus(); return; }
+  const {iw,ih}=calDims(t), d=Math.hypot((CAL.pts[1][0]-CAL.pts[0][0])*iw,(CAL.pts[1][1]-CAL.pts[0][1])*ih); if(d<2){ $("cal-msg-"+t).textContent="Os pontos estão muito próximos. Cancele e marque de novo."; return; }
+  const L=Math.round(m*iw/d*100)/100; if(t==="pl") PROJ.planta.larguraM=L; else sitObj().larguraM=L; CAL=null; saveProj(); bindValues(); calUI(); refresh(); }
+function bindCal(){ ["pl","sit"].forEach(t=>{ $("cal-"+t).addEventListener("click",()=>{ CAL={alvo:t,pts:[]}; SIT_CUR=null; calUI(); });
+    $("cal-x-"+t).addEventListener("click",()=>{ CAL=null; calUI(); }); $("cal-ok-"+t).addEventListener("click",()=>calAplicar(t));
+    $("cal-m-"+t).addEventListener("keydown",ev=>{ if(ev.key==="Enter") calAplicar(t); }); }); }
+
+/* ================= DOWNLOADS ================= */
+let DL=undefined;
+async function getDl(){ if(DL!==undefined) return DL; try{ DL=(typeof claude!=="undefined")?await claude.use("downloads"):null; }catch(e){ DL=null; } return DL; }
+function toast(id,msg){ const t=$(id); t.textContent=msg; clearTimeout(t._t); t._t=setTimeout(()=>t.textContent="",5000); }
+async function salvar(nome,data,id="dl-toast"){ const dl=await getDl(); if(!dl){ toast(id,"Download indisponível nesta visualização."); return; }
+  try{ await dl.save({filename:nome,data}); toast(id,"Arquivo enviado: "+nome); }catch(e){ toast(id,e&&e.code==="declined"?"Download cancelado.":"Não foi possível salvar ("+((e&&e.code)||"erro")+")."); } }
+function prancha(){ return {f:folhas(),k:FORMATOS[PROJ.folha.formato]||1}; }
+const base=()=>`Unifilar_${slug(PROJ.cliente.nome)}_${PROJ.folha.formato}`;
+
+/* ================= IMPORTAÇÃO DO ORÇAMENTO SOLAR ================= */
+function importar(txt){
+  const s=JSON.parse(txt); let nm=0,ni=0,um=0,ui=0;
+  const merge=(dest,src,keys)=>{ for(const x of (src||[])){ const f=dest.find(y=>(y.marca||"").trim().toLowerCase()===(x.marca||"").trim().toLowerCase()&&(y.modelo||"").trim().toLowerCase()===(x.modelo||"").trim().toLowerCase());
+    if(f){ Object.assign(f,x,{id:f.id}); keys.u++; } else { dest.push(Object.assign({},x,{id:uid(keys.p)})); keys.n++; } } };
+  const km={n:0,u:0,p:"m"}, ki={n:0,u:0,p:"i"}; merge(CAT.modulos,s.modulos,km); merge(CAT.inversores,s.inversores,ki);
+  if(s.tec){ ["tmin","tcell","ccaMin","ccaMax"].forEach(k=>{ if(typeof s.tec[k]==="number") CFG[k]=s.tec[k]; }); }
+  saveCat(); saveCfg(); return `${km.n} módulo(s) novo(s), ${km.u} atualizado(s); ${ki.n} inversor(es) novo(s), ${ki.u} atualizado(s).`;
+}
+
+/* ================= LOGO ================= */
+function usarLogo(file){ const fr=new FileReader(); fr.onload=()=>{ const im=new Image(); im.onload=()=>{ const sc=Math.min(1,600/im.width), w=Math.round(im.width*sc), h=Math.round(im.height*sc), cv=document.createElement("canvas"); cv.width=w; cv.height=h; const cx=cv.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,w,h); cx.drawImage(im,0,0,w,h);
+  CFG.logo={b64:cv.toDataURL("image/jpeg",0.85).split(",")[1],w,h}; saveCfg(); showLogo(); refresh(); }; im.src=fr.result; }; fr.readAsDataURL(file); }
+function showLogo(){ const p=$("logo-prev"), b=$("logo-del"); if(CFG.logo){ p.src="data:image/jpeg;base64,"+CFG.logo.b64; p.classList.remove("hidden"); b.classList.remove("hidden"); } else { p.classList.add("hidden"); b.classList.add("hidden"); } }
+
+/* ================= EVENTOS ================= */
+function bindAll(){
+  document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
+  document.querySelectorAll("[data-p]").forEach(el=>el.addEventListener("input",()=>{ let v=el.type==="checkbox"?el.checked:el.value; if(el.hasAttribute("data-num")) v=parseFloat(v)||0; setPath(PROJ,el.dataset.p,v); saveProj(); refresh(); }));
+  document.querySelectorAll("[data-c]").forEach(el=>el.addEventListener("input",()=>{ let v=el.value; if(el.hasAttribute("data-num")) v=parseFloat(v)||0; setPath(CFG,el.dataset.c,v); saveCfg(); refresh(); }));
+  $("novo").addEventListener("click",()=>{ PROJ=newProject(); PROJS[PROJ.id]=PROJ; IMGS={}; saveProj(); fillSelects(); bindValues(); renderEd("arr"); go("proj"); });
+  $("tbl-proj").addEventListener("click",async ev=>{ const b=ev.target.closest("button"); if(!b) return;
+    if(b.dataset.open){ PROJ=clone(PROJS[b.dataset.open]); PROJS[PROJ.id]=PROJ; fillSelects(); bindValues(); renderEd("arr"); go("proj"); loadImgs(); }
+    else if(b.dataset.dup){ const p=clone(PROJS[b.dataset.dup]); p.id=uid("p"); p.cliente.nome+=" (cópia)"; p.atualizado=Date.now(); PROJS[p.id]=p; await Store.set("projetos/"+p.id,p); for(const k of ["cob","loc"]){ if(p.imgs&&p.imgs[k]){ const im=await Store.get(`imagens/${b.dataset.dup}_${k}`); if(im) await Store.set(`imagens/${p.id}_${k}`,im); } } viewLista(); }
+    else if(b.dataset.delp){ if(b.dataset.confirm!=="1"){ b.dataset.confirm="1"; b.textContent="Confirmar exclusão"; return; } const id=b.dataset.delp; delete PROJS[id]; await Store.del("projetos/"+id); await Store.del(`imagens/${id}_cob`); await Store.del(`imagens/${id}_loc`); await Store.del(`imagens/${id}_med`); if(id===PROJ.id){ PROJ=Object.values(PROJS)[0]||newProject(); PROJS[PROJ.id]=PROJ; fillSelects(); bindValues(); renderEd("arr"); loadImgs(); } refresh(); } });
+  $("sugerir").addEventListener("click",()=>{ const s=sugerir(PROJ.sistema.qtd,{mono:1,bi:2,tri:3}[PROJ.uc.padrao]||1,CAT,CFG,PROJ.sistema.modulo); if(!s){ toast("sug-toast","Nenhum inversor compatível."); return; }
+    PROJ.sistema.inversor=s.inv; PROJ.sistema.strings=s.strings; fillSelects(); bindValues(); saveProj(); refresh(); toast("sug-toast","Sugestão aplicada."); });
+  $("b-pdf").addEventListener("click",()=>{ if(R.erro) return; const {f,k}=prancha(); salvar(base()+".pdf",toPDF(f,k,"Projeto fotovoltaico - "+PROJ.cliente.nome)); });
+  $("b-svg").addEventListener("click",()=>{ if(R.erro) return; const {f,k}=prancha(); salvar(base()+`_folha${SH+1}.svg`,toSVG(f[SH],k)); });
+  $("b-dxf").addEventListener("click",()=>{ if(R.erro) return; const {f,k}=prancha(), enc=new TextEncoder(), files=f.map((d,n)=>({name:`${base()}_folha${n+1}.dxf`,data:enc.encode(toDXF(d,k))}));
+    const b64u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)); if(IMGS.cob) files.push({name:`${base()}_imagem_cobertura.jpg`,data:b64u(IMGS.cob.b64)}); if(IMGS.loc) files.push({name:`${base()}_imagem_localizacao.jpg`,data:b64u(IMGS.loc.b64)}); if(IMGS.med) files.push({name:`${base()}_foto_medicao.jpg`,data:b64u(IMGS.med.b64)});
+    salvar(base()+".zip",zipStore(files)); });
+  $("imp-go").addEventListener("click",()=>{ try{ const m=importar($("imp-json").value); renderEd("mod"); renderEd("inv"); fillSelects(); bindValues(); refresh(); toast("imp-toast",m); }catch(e){ toast("imp-toast","JSON inválido."); } });
+  $("exp-cat").addEventListener("click",async()=>{ const txt=JSON.stringify({modulos:CAT.modulos,inversores:CAT.inversores,tec:{tmin:CFG.tmin,tcell:CFG.tcell,ccaMin:CFG.ccaMin,ccaMax:CFG.ccaMax}}); try{ await navigator.clipboard.writeText(txt); toast("imp-toast","Catálogo copiado."); }catch(e){ $("imp-json").value=txt; toast("imp-toast","Copie o texto da caixa acima."); } });
+  $("logo-file").addEventListener("change",ev=>{ if(ev.target.files[0]) usarLogo(ev.target.files[0]); });
+  $("logo-del").addEventListener("click",()=>{ CFG.logo=null; saveCfg(); showLogo(); refresh(); });
+  $("bk-save").addEventListener("click",()=>salvar("backup_projetos_solares.json",JSON.stringify({catalogo:CAT,config:CFG,projetos:Object.values(PROJS)}),"bk-toast"));
+  bindEd(); bindPlanta(); preencherListas(); bindAtalhos(); bindSit(); bindCal();
+}
+
+/* ================= INÍCIO ================= */
+(async function(){
+  bindAll(); fillSelects(); bindValues(); ["mod","inv","eng","dist","arr"].forEach(renderEd); showLogo(); refresh();
+  await Store.init();
+  const [c,g,ps]=await Promise.all([Store.get("dados/catalogo"),Store.get("dados/config"),Store.list("projetos")]);
+  if(c&&c.modulos&&c.inversores) CAT=c; else Store.set("dados/catalogo",CAT);
+  if(g) CFG=Object.assign(clone(DEF_CFG),g); else Store.set("dados/config",CFG);
+  if(!CFG.logo) CFG.logo=DEF_LOGO;
+  ps.forEach(p=>{ if(p&&p.id){ migrarProjeto(p); const n=newProject(); p.planta=p.planta||n.planta; p.planta.arranjos.forEach((x,i)=>{ x.mppt=x.mppt||1; x.str=x.str||i+1; }); p.situacao=Object.assign(SIT_DEF(),p.situacao||{}); p.situacao.usina=Object.assign(SIT_DEF().usina,p.situacao.usina||{}); p.imgs=p.imgs||{}; p.uc.caboRamal=p.uc.caboRamal||10; p.sistema.caboCC=p.sistema.caboCC||4; PROJS[p.id]=p; } });
+  const ult=Object.values(PROJS).sort((a,b)=>b.atualizado-a.atualizado)[0];
+  if(ult) PROJ=clone(ult); else { if(NEGDADOS){ PROJ.cliente.nome=NEGDADOS.cliente||NEGDADOS.titulo||""; if(NEGDADOS.cidade) PROJ.cliente.cidade=NEGDADOS.cidade; } PROJS[PROJ.id]=PROJ; Store.set("projetos/"+PROJ.id,PROJ); }
+  PROJS[PROJ.id]=PROJ;
+  fillSelects(); bindValues(); ["mod","inv","eng","dist","arr"].forEach(renderEd); showLogo(); refresh(); loadImgs();
+})();
+
+</script>
+</body>
+</html>
