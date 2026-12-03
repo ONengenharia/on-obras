@@ -547,7 +547,7 @@ aceite:d=>{const a=d.aceite,wa=`https://wa.me/${a.whats}?text=${encodeURICompone
 const proj=d.cliente.projeto+(d.cliente.cidade?', em '+d.cliente.cidade:'');
 return `<div class="ring"></div><div class="pad" style="padding-top:8cqw"><div class="kicker">${esc(a.kicker)}</div><h2 class="big" style="font-size:8cqw">${rich(a.titulo)}</h2>
 <p>${rich(a.texto).replace('{projeto}',esc(proj))}</p>${d.orc.validade?`<div class="chip" style="margin-top:5cqw">Validade da proposta: ${esc(d.orc.validade)}</div>`:''}
-<p style="font-size:3cqw;color:#cfe0ee">${esc(a.resp)}<br>${esc(a.local)}</p>
+<p style="font-size:3cqw;color:#cfe0ee">${esc(a.resp)}<br>${esc(a.local)}${d.empresa&&d.empresa.nome?`<br><small>Contratada: ${esc(d.empresa.nome)}${d.empresa.cnpj?" · CNPJ "+esc(d.empresa.cnpj):""}</small>`:""}</p>
 <div class="acts"><button class="demo" id="btnAceite">${STATE.status==='aceita'?'Proposta aceita ✓':'Aceitar proposta <span>✓</span>'}</button>
 <a class="demo gmaps" id="waRep" href="${wa}" target="_blank" rel="noopener">Falar com o representante <span>→</span></a>
 <button class="demo alt" id="btnPdf">Baixar proposta em PDF <span>↓</span></button></div>
@@ -697,7 +697,8 @@ const nbr=(n,c)=>(+n||0).toLocaleString('pt-BR',{minimumFractionDigits:c,maximum
 function curtaHtml(d){const c=d.curta||{},cl=c.cli||{},o=d.orc||{};
   const itens=c.itens||[],par=c.parcelas||[];const tot=itens.reduce((t,i)=>t+(+i.qtd||0)*(+i.unit||0),0);
   const cel=(a,b)=>`<div class="kv"><i>${a}</i><span>${esc(b||'')}</span></div>`;
-  return `<div class="ch"><img src="${LOGO}" alt="ON Engenharia"><div class="ce"><b>ON ENGENHARIA</b><span>CNPJ: 40.258.369/0001-13</span><span>VL ARROIO GRANDE, SN (PRÓXIMO À COOPEAGRI) - INTERIOR</span><span>Ibirubá/RS - CEP: 98200-000</span></div>
+  const EM=d.empresa||{};
+  return `<div class="ch"><img src="${LOGO}" alt="ON Engenharia"><div class="ce">${EM.nome?`<b>${esc(EM.nome)}</b>${EM.cnpj?`<span>CNPJ: ${esc(EM.cnpj)}</span>`:''}${EM.end?`<span>${esc(EM.end)}</span>`:''}${EM.cid?`<span>${esc(EM.cid)}</span>`:''}`:`<b>ON ENGENHARIA</b><span>CNPJ: 40.258.369/0001-13</span><span>VL ARROIO GRANDE, SN (PRÓXIMO À COOPEAGRI) - INTERIOR</span><span>Ibirubá/RS - CEP: 98200-000</span>`}</div>
 <div class="cc"><span>(54) 9976-6465 · (55) 99133-7296</span><span>projetos.on.engenharia@gmail.com</span><span>www.onengenhariaeletrica.com.br</span>${c.vendedor?`<span>Vendedor: <b>${esc(c.vendedor)}</b></span>`:''}${c.cuidados?`<span>Aos cuidados de: <b>${esc(c.cuidados)}</b></span>`:''}</div></div>
 <div class="ct"><b>ORÇAMENTO Nº ${esc(o.numero||'—')}${o.versao&&+String(o.versao).replace(/^v/i,'')>1?` · v${esc(String(o.versao).replace(/^v/i,''))}`:''}</b><span>${esc(dBR(o.data))}</span></div>
 ${c.intro?`<p class="ci">${rich(c.intro)}</p>`:''}
