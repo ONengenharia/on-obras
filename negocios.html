@@ -91,8 +91,8 @@ header .btn{background:var(--navy2);border-color:#3b5670;color:#e8f1f9}header .b
 .msg .b small{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}.msg .b small b{color:var(--ink)}
 .msg.eu .b{background:var(--accent-soft);border-color:transparent}
 .mention{color:var(--accent);font-weight:600}
-.comp{display:flex;gap:8px;padding:10px 18px;border-top:1px solid var(--line)}
-.comp textarea{flex:1;resize:none;height:44px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.comp{display:flex;gap:8px;align-items:flex-end;padding:10px 18px;border-top:1px solid var(--line)}
+.comp textarea{flex:1;resize:vertical;min-height:84px;max-height:45vh;height:84px;font:inherit;line-height:1.4;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .hist{display:grid;gap:8px}.hist div{font-size:12.5px;display:grid;grid-template-columns:110px 1fr;gap:8px}.hist time{font-family:var(--mono);font-size:11px;color:var(--muted)}
 .anx{display:grid;gap:6px}.anx div{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px}
 .anx i{font-style:normal;font-family:var(--mono);font-size:10px;font-weight:700;background:var(--accent-soft);color:var(--accent);border-radius:5px;padding:6px}
@@ -295,6 +295,7 @@ img.logo{width:auto;height:38px;border-radius:0;object-fit:contain;background:no
 .rz .btn{padding:5px 10px;font-size:12px}.rz .note{font-size:10.5px}
 .vtile .pvtxt{display:block;font-size:12.5px;font-weight:700;margin-top:6px;opacity:.95;text-align:center}.vtile .pvtxt:empty{display:none}
 .gcac{position:absolute;left:0;right:0;top:100%;z-index:80;background:var(--panel);border:1px solid var(--line,#ccd);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:300px;overflow:auto;margin-top:2px}.gcac button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;cursor:pointer;color:inherit;font:inherit}.gcac button:hover{background:rgba(37,99,235,.1)}.gcac small{display:block;opacity:.7;font-size:11.5px}.gcac .gcn{padding:8px 10px;font-size:12px;opacity:.75}
+.msg .mact{display:none;gap:4px;margin-left:auto}.msg .b:hover .mact,.msg .b:focus-within .mact{display:inline-flex}.mact button{border:0;background:rgba(127,140,160,.15);color:inherit;border-radius:6px;padding:1px 7px;font-size:11px;cursor:pointer}.mquo{border-left:3px solid #4b9be0;background:rgba(75,155,224,.08);padding:4px 8px;margin:3px 0 5px;border-radius:4px;font-size:12px;opacity:.85;cursor:pointer}.mquo b{font-size:11px}.repbar{display:flex;gap:8px;align-items:center;padding:6px 18px 0;font-size:12px}.repbar .mquo{flex:1;margin:0}.msg .ed{font-size:10.5px;opacity:.6}
 </style>
 <script src="vendor/supabase.js"></script>
 <script src="js/config.js"></script>
@@ -921,9 +922,21 @@ async function abrir(id,manter){
     const ANX=/\[\[anexo:([^|\]]+)\|([^|\]]*)\|([^\]]*)\]\]/g;
     const fmt=t=>{const anx=[];const t2=String(t||"").replace(ANX,(m,u,n,ty)=>{anx.push({u,n,ty});return""}).trim();let h=esc(t2);nomes.forEach(n=>{h=h.split("@"+esc(n)).join(`<span class="mention">@${esc(n)}</span>`)});
       return h+(anx.length?`<div class="manx">${anx.map(a=>/^image\//.test(a.ty)?`<a href="${esc(a.u)}" target="_blank" rel="noopener"><img src="${esc(a.u)}" alt="${esc(a.n)}"></a>`:`<a class="mfile" href="${esc(a.u)}" target="_blank" rel="noopener">📄 ${esc(a.n)}</a>`).join("")}</div>`:"")};
-    const desenhar=()=>{gb.innerHTML=extras.msgs.length?`<div class="chat">${extras.msgs.map(m=>{const u=uById(m.autor);return `<div class="msg ${m.autor===eu?"eu":""}"><span class="dot" style="background:${u.cor};width:30px;height:30px;font-size:11px">${sigla(m.autor_nome)}</span><div class="b"><small><b>${esc(m.autor_nome)}</b> · ${fdt(m.criado_em)}</small>${fmt(m.texto)}</div></div>`}).join("")}</div>`:'<p class="note">Nenhuma mensagem ainda. Todos podem conversar aqui, mesmo quem só visualiza a etapa. Digite @ para chamar alguém: a pessoa recebe na caixa de entrada.</p>';gb.scrollTop=gb.scrollHeight};
+    const RESP=/\n?\[\[resp:([0-9a-f-]+)\]\]/;const ED=/\n?\[\[editada:([^\]]+)\]\]$/;
+    const corpo=t=>String(t||"").replace(RESP,"").replace(ED,"");
+    const quo=rid=>{const o=extras.msgs.find(x=>x.id===rid);if(!o)return`<div class="mquo"><i>mensagem apagada</i></div>`;const tt=corpo(o.texto).replace(/\[\[anexo:[^\]]*\]\]/g,"📎").trim();return `<div class="mquo" data-goto="${o.id}"><b>${esc(o.autor_nome)}</b><br>${esc(tt.length>160?tt.slice(0,160)+"…":tt)}</div>`};
+    const desenhar=()=>{gb.innerHTML=extras.msgs.length?`<div class="chat">${extras.msgs.map(m=>{const u=uById(m.autor),r=String(m.texto||"").match(RESP),e=String(m.texto||"").match(ED);return `<div class="msg ${m.autor===eu?"eu":""}" id="m-${m.id}"><span class="dot" style="background:${u.cor};width:30px;height:30px;font-size:11px">${sigla(m.autor_nome)}</span><div class="b"><small style="display:flex;gap:6px;align-items:center"><span><b>${esc(m.autor_nome)}</b> · ${fdt(m.criado_em)}${e?` <span class="ed">(editada)</span>`:""}</span><span class="mact"><button data-rep="${m.id}" title="Responder">↩ Responder</button>${m.autor===eu?`<button data-edm="${m.id}" title="Editar">✏️</button><button data-dlm="${m.id}" title="Apagar">🗑</button>`:""}</span></small>${r?quo(r[1]):""}${fmt(corpo(m.texto))}</div></div>`}).join("")}</div>`:'<p class="note">Nenhuma mensagem ainda. Todos podem conversar aqui, mesmo quem só visualiza a etapa. Digite @ para chamar alguém: a pessoa recebe na caixa de entrada.</p>';gb.scrollTop=gb.scrollHeight
+      gb.querySelectorAll("[data-goto]").forEach(q=>q.onclick=()=>{const el=document.getElementById("m-"+q.dataset.goto);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.style.outline="2px solid #4b9be0";setTimeout(()=>el.style.outline="",1500)}});
+      gb.querySelectorAll("[data-rep]").forEach(b=>b.onclick=()=>{const o=extras.msgs.find(x=>x.id===b.dataset.rep);if(!o)return;REP=o;drawRep();const at="@"+o.autor_nome+" ";if(o.autor!==eu&&!tx.value.includes(at.trim()))tx.value=at+tx.value;tx.focus();tx.setSelectionRange(tx.value.length,tx.value.length)});
+      gb.querySelectorAll("[data-edm]").forEach(b=>b.onclick=async()=>{const o=extras.msgs.find(x=>x.id===b.dataset.edm);if(!o)return;const r=String(o.texto).match(RESP),anx=(String(o.texto).match(/\[\[anexo:[^\]]*\]\]/g)||[]);const atual=corpo(o.texto).replace(/\n?\[\[anexo:[^\]]*\]\]/g,"").trim();
+        const nv=prompt("Editar mensagem:",atual);if(nv==null||nv.trim()===atual)return;const novo=nv.trim()+(anx.length?"\n"+anx.join("\n"):"")+(r?"\n"+r[0].trim():"")+"\n[[editada:"+new Date().toISOString()+"]]";
+        const {error}=await sb.from("neg_mensagens").update({texto:novo,mencoes:U.filter(u=>nv.includes("@"+u.nome)).map(u=>u.id)}).eq("id",o.id);if(error){toast("Não foi possível editar: "+error.message);return}await carregarExtras(id);desenhar()});
+      gb.querySelectorAll("[data-dlm]").forEach(b=>b.onclick=async()=>{if(!confirm("Apagar esta mensagem?"))return;const {error}=await sb.from("neg_mensagens").delete().eq("id",b.dataset.dlm);if(error){toast("Não foi possível apagar: "+error.message);return}await carregarExtras(id);desenhar()});
+    };
+    let REP=null;const tx=$("#tx",g);
+    const drawRep=()=>{let rb=g.querySelector(".repbar");if(!REP){if(rb)rb.remove();return}if(!rb){rb=document.createElement("div");rb.className="repbar";g.querySelector(".comp").before(rb)}rb.innerHTML=`<span>↩ Respondendo</span>${quo(REP.id)}<button class="btn sm" type="button" data-repx>✕</button>`;rb.querySelector("[data-repx]").onclick=()=>{REP=null;drawRep()}};
     desenhar();
-    const tx=$("#tx",g);tx.value=rascunho;tx.focus();
+    tx.value=rascunho;tx.focus();
     autocompletar(tx,$("#ment",g));
     const FILA=[];const txf=$("#txf",g);
     const drawF=()=>{txf.innerHTML=FILA.map((f,i)=>`<span class="tfc">${/^image\//.test(f.type)?`<img src="${URL.createObjectURL(f)}">`:"📄"} ${esc(f.name||"print.png")} <button data-tfx="${i}" title="Tirar">✕</button></span>`).join("");txf.querySelectorAll("[data-tfx]").forEach(b=>b.onclick=()=>{FILA.splice(+b.dataset.tfx,1);drawF()})};
@@ -931,11 +944,11 @@ async function abrir(id,manter){
     tx.addEventListener("paste",e=>{const fs=[...(e.clipboardData||{}).items||[]].filter(i=>i.kind==="file").map(i=>{const f=i.getAsFile();return f&&!f.name.includes(".")?new File([f],"print-"+Date.now()+".png",{type:f.type}):f}).filter(Boolean);if(fs.length){e.preventDefault();addF(fs)}});
     $("#txA",g).onchange=e=>{addF(e.target.files);e.target.value=""};
     const comp=g.querySelector(".comp");comp.addEventListener("dragover",e=>{e.preventDefault();comp.classList.add("drop")});comp.addEventListener("dragleave",()=>comp.classList.remove("drop"));comp.addEventListener("drop",e=>{e.preventDefault();comp.classList.remove("drop");if(e.dataTransfer.files.length)addF(e.dataTransfer.files)});
-    const enviar=async()=>{let t=tx.value.trim();if(!t&&!FILA.length)return;const men=U.filter(u=>t.includes("@"+u.nome)).map(u=>u.id);
+    const enviar=async()=>{let t=tx.value.trim();if(!t&&!FILA.length)return;const men=U.filter(u=>t.includes("@"+u.nome)).map(u=>u.id);if(REP&&REP.autor&&REP.autor!==eu&&!men.includes(REP.autor))men.push(REP.autor);if(REP)t=t+"\n[[resp:"+REP.id+"]]";
       $("#env",g).disabled=true;
       try{for(const f of FILA){const nome=f.name||"print.png";toast("Enviando "+nome+"…");const url=await subirArquivo(id,f,nome);await sb.from("neg_anexos").insert({negocio_id:id,nome,tipo:f.type||"",tam:f.size,url});t+=`\n[[anexo:${url}|${nome.replace(/[|\]]/g,"_")}|${f.type||""}]]`}}catch(e){$("#env",g).disabled=false;toast("Não foi possível enviar o anexo: "+(e.message||e));return}
       const {error}=await sb.from("neg_mensagens").insert({negocio_id:id,texto:t.trim(),mencoes:men});$("#env",g).disabled=false;
-      if(error){toast("Não foi possível enviar: "+error.message);return}FILA.length=0;tx.value="";await carregarExtras(id);abrir(id,true)};
+      if(error){toast("Não foi possível enviar: "+error.message);return}FILA.length=0;tx.value="";REP=null;await carregarExtras(id);abrir(id,true)};
     $("#env",g).onclick=enviar;
     tx.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))enviar()});
     pollChat=setInterval(async()=>{if(aberto!==id||abaCard!=="chat"){clearInterval(pollChat);return}const n=extras.msgs.length;await carregarExtras(id);if(extras.msgs.length!==n)desenhar()},2000);
