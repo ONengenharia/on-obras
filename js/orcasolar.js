@@ -175,7 +175,13 @@ const $ = id => document.getElementById(id);
 const brl = n => n.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
 const brl2 = n => n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const num = (n,d=0) => n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
-const v = id => { const x = parseFloat($(id).value); return isFinite(x) ? x : 0; };
+const pBR = t => { let s=String(t==null?"":t).replace(/[^\d,.\-]/g,""); if(s.includes(",")) s=s.replace(/\./g,"").replace(",","."); const x=parseFloat(s); return isFinite(x)?x:NaN; };
+const fBR = n => (+n||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const v = id => { const e=$(id); const x = e&&e.dataset&&("moeda" in e.dataset) ? pBR(e.value) : parseFloat(e.value); return isFinite(x) ? x : 0; };
+/* campos em moeda: mostram "112.500,00" fora do foco */
+function moedaFmt(){ document.querySelectorAll("input[data-moeda]").forEach(e=>{ if(document.activeElement===e) return; const x=pBR(e.value); if(e.value!==""&&isFinite(x)){ const f=fBR(x); if(e.value!==f) e.value=f; } }); }
+document.addEventListener("focusout",e=>{ if(e.target&&e.target.matches&&e.target.matches("input[data-moeda]")) setTimeout(moedaFmt,0); });
+setInterval(moedaFmt,800);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
 const uid = p => p+Math.random().toString(36).slice(2,7);
@@ -1883,7 +1889,7 @@ txmFill();
 function kitMargemSync(r){
   const P=r.P, mr=P.lista-P.K, pc=P.lista>0?mr/P.lista*100:0, a=document.activeElement;
   if(a!==$("km-pct")) $("km-pct").value=(Math.round(pc*10)/10);
-  if(a!==$("km-rs")) $("km-rs").value=Math.round(mr*100)/100;
+  if(a!==$("km-rs")) $("km-rs").value=fBR(Math.round(mr*100)/100);
   $("kit-soma").innerHTML=`<span>Kit <b>${brl2(P.K)}</b></span><span>+</span><span>Margem <b style="color:var(--accent)">${brl2(mr)}</b> (${num(pc,1)}%)</span><span>=</span><span>Preço de lista <b>${brl2(P.lista)}</b></span>${P.desc>0?`<span class="mini">· com desconto: ${brl2(P.receita)}</span>`:""}`;
 }
 function kmAplicar(modo,val){
@@ -1891,7 +1897,7 @@ function kmAplicar(modo,val){
   $("margem").value=val; $("margem").dispatchEvent(new Event("input",{bubbles:true}));
 }
 $("km-pct").addEventListener("input",()=>{ const x=parseFloat($("km-pct").value); if(isFinite(x)) kmAplicar("venda",Math.min(x,95)); });
-$("km-rs").addEventListener("input",()=>{ const x=parseFloat($("km-rs").value); if(isFinite(x)) kmAplicar("rs",x); });
+$("km-rs").addEventListener("input",()=>{ const x=pBR($("km-rs").value); if(isFinite(x)) kmAplicar("rs",x); });
 
 /* ---- proposta: linhas de financiamento ---- */
 function finUI(){
@@ -2508,7 +2514,7 @@ function runAs(key,fn){
 }
 function estConfigurados(){
   const ks=["on"];
-  ["hib","off","zero"].forEach(k=>{ const sl=k===EST.cur?slotGet():EST.data[k]; if(sl&&+sl.f.kitcot>0) ks.push(k); });
+  ["hib","off","zero"].forEach(k=>{ const sl=k===EST.cur?slotGet():EST.data[k]; if(sl&&pBR(sl.f.kitcot)>0) ks.push(k); });
   return ks;
 }
 function pseudoInv(dy,r0){
