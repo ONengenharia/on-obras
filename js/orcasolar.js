@@ -1456,7 +1456,7 @@ async function integrar(){
   if(rc.data&&rc.data.dados) aplicarConfig(rc.data.dados);
   const neg=rn.data; window.ORC_EM=ro.data?ro.data.atualizado_em:null;
   try{ window.GC_NUM=String((((neg||{}).cadastro||{}).gc_orc||{}).codigo||""); }catch(e){}
-  if(ro.data&&ro.data.dados&&ro.data.dados.f){ restore(ro.data.dados); setSv("Orçamento carregado · "+new Date(ro.data.atualizado_em).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})); }
+  if(ro.data&&ro.data.dados&&ro.data.dados.f){ restore(ro.data.dados); try{ if(!(propVer()>0)) pmPadrao(); else { const at=pmList().find(x=>x.nome===$("pm-atual").value); pmFill(at?at.id:undefined); } }catch(e){ console.error(e); } setSv("Orçamento carregado · "+new Date(ro.data.atualizado_em).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})); }
   else if(neg){
     $("cliente").value=neg.cliente||neg.titulo||""; $("pcid").value=neg.cidade||""; if(neg.cidade){ const mc=aplicarCidade(neg.cidade); if(mc&&!mc.exato) setSv("Cidade fora da lista: usei "+mc.k+" como irradiação. Ajuste se quiser."); }
     try{ zerarNovo(); }catch(e){ console.error(e); }
@@ -2602,7 +2602,13 @@ const _ap0=atualizarPrev; atualizarPrev=function(){ if(VERBLK) return; return _a
 /* ---- DRE: todo orçamento novo entra com o modelo de precificação padrão (V1) ---- */
 const _pmApl0=$("pm-apl").onclick;
 $("pm-apl").onclick=function(){ _pmApl0.apply(this,arguments); const m=pmList().find(x=>x.id===$("pm-sel").value); if(m){ $("pm-atual").value=m.nome; try{ renderPreco(); }catch(e){} } };
-function pmPadrao(){ const a=pmList(), m=a.find(x=>/v1/i.test(x.nome))||a[0]; if(!m) return; pmFill(m.id); $("pm-sel").value=m.id; $("pm-apl").onclick(); }
+function pmDef(){ const a=pmList(); return a.find(x=>x.padrao)||a.find(x=>/v1/i.test(x.nome))||a[0]; }
+function pmPadrao(){ const m=pmDef(); if(!m) return; pmFill(m.id); $("pm-sel").value=m.id; $("pm-apl").onclick(); }
+/* botão para marcar o modelo padrão (aplicado sempre ao abrir um orçamento sem proposta gerada) */
+(function(){ const b=document.createElement("button"); b.className="btn alt small"; b.type="button"; b.id="pm-pad"; b.title="Este modelo será aplicado sempre que abrir um orçamento que ainda não gerou proposta";
+  const lbl=()=>{ const m=pmList().find(x=>x.id===$("pm-sel").value); b.textContent=m&&m.padrao?"★ Padrão":"☆ Definir como padrão"; };
+  b.onclick=()=>{ if(!ISADM&&NEG){ pmMsg("Só o administrador define o padrão."); return; } const id=$("pm-sel").value; if(!id) return; pmList().forEach(m=>{ if(m.id===id) m.padrao=true; else delete m.padrao; }); saveCfg(); if(NEG&&ISADM) $("cfg-save").click(); lbl(); pmMsg("Modelo padrão definido."); };
+  $("pm-del").after(b); $("pm-sel").addEventListener("change",lbl); const f0=pmFill; pmFill=function(sel){ f0(sel||((pmDef()||{}).id)); lbl(); }; lbl(); })();
 
 const _ip0=iconProd;
 iconProd=function(t){
