@@ -402,11 +402,11 @@ function compute(){
   let sel = opts.find(o=>o.id===OPT && !o.ref); if(!sel){ sel = opts.find(o=>o.id==="sug"); }
   // ajuste manual de módulos e inversor escolhido
   const madd=0, ovr=$("invsel").value, ovrInv=(ovr&&ovr!=="auto")?CONFIG.inversores.find(i=>i.id===ovr):null;
-  const pickX = k => ovrInv ? {inv:ovrInv, qtd:Math.max(1,Math.ceil(k/(T.ccaMax*ovrInv.kw)))} : pickInverter(k,fase);
+  const MQ=Math.max(0,Math.floor(+$("invqtd").value||0)), pickX = k => { const p0=ovrInv ? {inv:ovrInv, qtd:Math.max(1,Math.ceil(k/(T.ccaMax*ovrInv.kw)))} : pickInverter(k,fase); return (MQ>0&&p0)?{inv:p0.inv,qtd:MQ}:p0; };
   let N = Math.max(1, sel.N+madd), pkx = pickX(N*wp/1000);
   const NmaxInv = pkx ? Math.floor(pkx.inv.kw*pkx.qtd*T.ccaMax*1000/wp) : N;
   let limitado = "";
-  if(N>NmaxInv){ N=NmaxInv; limitado="inversor"; }
+  if(N>NmaxInv&&!(MQ>0)){ N=NmaxInv; limitado="inversor"; }
   if(comArea && capT>0 && N>capT){ N=capT; limitado="área"; }
   N=Math.max(1,N);
   const sz = sizeFor(N), kwp = sz.kwp, gerMes = sz.ger, areaTotal = sz.area, al = alloc(N,AA);
@@ -821,7 +821,7 @@ document.addEventListener("click",e=>{
   const m=e.target.closest("[data-metabtn]"); if(m){ const x=Math.min(150,Math.max(10,(v("meta")||100)+(+m.dataset.metabtn))); $("meta").value=x; calc(); return; }
   const a=e.target.closest("[data-madd]"); if(a){ $("madd").value=(parseInt($("madd").value)||0)+(+a.dataset.madd); calc(); }
 });
-$("madd").addEventListener("input",()=>calc()); $("invsel").addEventListener("change",()=>calc());
+$("madd").addEventListener("input",()=>calc()); $("invqtd").addEventListener("input",()=>calc()); $("invsel").addEventListener("change",()=>calc());
 $("irr-tog").onclick=()=>{ const s=$("irr-chart"), on=s.style.display==="none"; s.style.display=on?"block":"none"; $("irr-tog").textContent=on?"Ocultar gráfico de irradiação":"Mostrar gráfico de irradiação"; $("irr-tog").setAttribute("aria-expanded",on); };
 
 const VIEWS = ["ent","sis","preco","dre","prop","conf"];
@@ -1732,7 +1732,7 @@ function criarOutraProposta(){
   const nv=Math.max(propVer(),...a.map(h=>h.v))+1;
   // volta ao dimensionamento puro da fatura: mantém consumo, tarifa, concessionária, telhado e custos
   [["madd","0"],["desc","0"],["kitcot",""]].forEach(([id,v_])=>{ const e=$(id); if(e) e.value=v_; });
-  const iv=$("invsel"); if(iv&&[...iv.options].some(o=>o.value==="auto")) iv.value="auto";
+  const iv=$("invsel"); if(iv&&[...iv.options].some(o=>o.value==="auto")) iv.value="auto"; if($("invqtd")) $("invqtd").value="";
   const mt=$("meta"); if(mt) mt.value=mt.defaultValue||"100";
   $("pr-hist").value=JSON.stringify(a); novaVersao(nv); $("pr-verkey").value="";
   calc(); $("pr-verkey").value=chaveVer(); histSel(); verTxt(); if(typeof agendar==="function") agendar();
@@ -2478,7 +2478,7 @@ function slotSet(s){
   HIB.cargas=clone(s.hib||[]);
   try{ renderEditor(); }catch(e){} try{ updateMargemLabel(); }catch(e){}
 }
-function slotNovo(base){ const s=clone(base); s.f.kitcot=""; if("invsel" in s.f) s.f.invsel="auto"; s.real={}; s.hib=[]; return s; }
+function slotNovo(base){ const s=clone(base); s.f.kitcot=""; if("invsel" in s.f) s.f.invsel="auto"; if("invqtd" in s.f) s.f.invqtd=""; s.real={}; s.hib=[]; return s; }
 const ZGDEF=c=>/^B1/.test(c)?30:/^B2/.test(c)?70:50;
 function zgNovoSlot(s){ s.f["zg-sim"]=String(ZGDEF($("pclasse").value||"")); s.f["zg-cob"]="100"; }
 function estForcaOn(){
