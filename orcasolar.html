@@ -424,10 +424,10 @@ table.ed td:first-child input{min-width:96px}
         <section class="card" id="card-kit" style="border:2px solid var(--accent);background:linear-gradient(180deg,rgba(100,171,222,.12),transparent 70%)">
           <h2>Kit do projeto</h2>
           <div class="fields">
-            <label class="full"><b style="font-size:15px;color:var(--accent)">Valor do kit cotado no distribuidor (R$)</b><input id="kitcot" type="text" inputmode="decimal" data-moeda placeholder="vazio = usa o kit calculado do catálogo" style="font-size:26px;font-weight:700;padding:14px 12px;border:2px solid var(--accent)"></label>
+            <label class="full"><b style="font-size:15px;color:var(--accent)">Valor do kit cotado no distribuidor (R$)</b><input id="kitcot" type="number" min="0" step="50" placeholder="vazio = usa o kit calculado do catálogo" style="font-size:26px;font-weight:700;padding:14px 12px;border:2px solid var(--accent)"></label>
             <p class="note full" id="kit-ref" style="margin:2px 0 0"></p>
             <label>Margem de contribuição (%)<input data-own id="km-pct" type="number" min="0" step="0.5" style="font-size:18px;font-weight:600"></label>
-            <label>Margem de contribuição (R$)<input data-own id="km-rs" type="text" inputmode="decimal" data-moeda style="font-size:18px;font-weight:600"></label>
+            <label>Margem de contribuição (R$)<input data-own id="km-rs" type="number" min="0" step="50" style="font-size:18px;font-weight:600"></label>
             <p class="note full" id="km-aviso" hidden style="margin:0;color:var(--warn,#f0a64a);font-weight:600"></p>
             <div class="full" id="kit-soma" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px"></div>
           </div>
@@ -481,7 +481,7 @@ table.ed td:first-child input{min-width:96px}
             <button class="btn alt small" id="pm-del" type="button">Excluir</button>
             <span class="mini" id="pm-msg"></span>
           </div>
-          <p class="note">O modelo guarda a lista de custos e deduções (com unidade ou %), o método e o valor da margem e o desconto máximo liberado. Não guarda o valor do kit nem o desconto aplicado. O modelo marcado com ★ é aplicado sozinho ao abrir qualquer orçamento que ainda não gerou proposta. Salvar também grava como padrão para todos.</p>
+          <p class="note">O modelo guarda a lista de custos e deduções (com unidade ou %), o método e o valor da margem e o desconto máximo liberado. Não guarda o valor do kit nem o desconto aplicado. Salvar também grava como padrão para todos.</p>
         </section>
         <section class="card">
           <h2>Margem e preço de venda</h2>
