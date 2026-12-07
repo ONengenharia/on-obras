@@ -390,7 +390,7 @@ async function carregarTudo(){
   if(!QUADROS[quadro])quadro=Object.keys(QUADROS)[0];
 }
 async function carregarAvisos(){const {data}=await sb.from("notificacoes").select("*").order("criado_em",{ascending:false}).limit(150);const T=data||[];
-  INBOX=inboxTudo||ADM&&false?T:T.filter(n=>n.tipo==="mencao"||n.tipo==="msg"||n.tipo==="adicionado"||!n.negocio_id||ehMeu(CARDS.find(c=>c.id===n.negocio_id)))}
+  INBOX=inboxTudo&&ADM?T:T.filter(n=>n.tipo==="mencao"||n.tipo==="msg"||n.tipo==="adicionado"||!n.negocio_id||ehMeu(CARDS.find(c=>c.id===n.negocio_id)))}
 window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.orcsolar==="valor"){const c=CARDS.find(k=>k.id===e.data.neg);if(c){if(e.data.valor!=null)c.valor=e.data.valor;c.pot=e.data.pot;c.un="kWp";try{if(document.querySelector('iframe[src*="neg='+encodeURIComponent(c.id)+'"]')){const vm=(c.cadastro||{}).valor_manual;const inp=document.querySelector('[data-f="valor"]');if(inp&&!(vm&&vm.ativo))inp.value=brlTxt(c.valor);const hn=document.querySelector(".gvh h2 + .note");if(hn)hn.textContent=hn.textContent.replace(/·\s*R\$[\s\d.,]*$/,"· "+brl(c.valor))}}catch(_){}}return}if(e.origin!==location.origin||!e.data||e.data.orcsolar!=="aplicado")return;const c=CARDS.find(k=>k.id===e.data.neg);if(c)carregarTudo().then(()=>{render()}).catch(()=>{})});
 async function recarregar(){await carregarTudo();await carregarAvisos();render();if(aberto&&CARDS.find(c=>c.id===aberto))abrir(aberto,true)}
 
@@ -1317,10 +1317,10 @@ function caixa(){
   fechar();
   const g=document.createElement("div");g.className="gv lado";
   const draw=()=>{const nl=INBOX.filter(n=>!n.lido).length;
-    g.innerHTML=`<div class="gvf"></div><aside class="gvp" style="width:min(460px,100%)"><div class="gvh" style="cursor:default"><div class="row"><div><h2>Caixa de entrada</h2><span class="note">${nl} não lida${nl===1?"":"s"}</span></div><button class="btn" id="x">Fechar</button></div><label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ibT" ${inboxTudo?"checked":""}> mostrar também avisos de negócios que não são meus</label><div style="display:flex;gap:6px;flex-wrap:wrap">${nl?'<button class="btn" id="todas">Marcar todas como lidas</button>':""}${INBOX.some(n=>n.lido)?'<button class="btn" id="limpa">Limpar lidos</button>':""}</div></div>
+    g.innerHTML=`<div class="gvf"></div><aside class="gvp" style="width:min(460px,100%)"><div class="gvh" style="cursor:default"><div class="row"><div><h2>Caixa de entrada</h2><span class="note">${nl} não lida${nl===1?"":"s"}</span></div><button class="btn" id="x">Fechar</button></div>${ADM?`<label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ibT" ${inboxTudo?"checked":""}> mostrar também avisos de negócios que não são meus</label>`:""}<div style="display:flex;gap:6px;flex-wrap:wrap">${nl?'<button class="btn" id="todas">Marcar todas como lidas</button>':""}${INBOX.some(n=>n.lido)?'<button class="btn" id="limpa">Limpar lidos</button>':""}</div></div>
      <div class="gvb">${INBOX.length?INBOX.map(n=>`<div class="ibw"><button class="ib ${n.lido?"":"nl"}" data-n="${n.id}"><span class="ii">${ic[n.tipo]||"•"}</span><span><span class="it">${esc(n.texto)}</span><small>${fdt(n.criado_em)}</small></span></button><button class="ibx" data-del="${n.id}" title="Excluir aviso">✕</button></div>`).join(""):'<p class="note">Nada por aqui. Quando um negócio chegar numa etapa sua, alguém te mencionar com @ ou te adicionar num card, aparece aqui.</p>'}</div></aside>`;
     $(".gvf",g).onclick=$("#x",g).onclick=()=>{g.remove();render()};
-    $("#ibT",g).onchange=async e=>{inboxTudo=e.target.checked;try{localStorage.setItem("neg.inboxTudo",inboxTudo?"1":"0")}catch(x){}await carregarAvisos();draw()};
+    ($("#ibT",g)||{}).onchange=async e=>{inboxTudo=e.target.checked;try{localStorage.setItem("neg.inboxTudo",inboxTudo?"1":"0")}catch(x){}await carregarAvisos();draw()};
     if($("#todas",g))$("#todas",g).onclick=async()=>{await sb.from("notificacoes").update({lido:true}).eq("lido",false);INBOX.forEach(n=>n.lido=true);draw()};
     if($("#limpa",g))$("#limpa",g).onclick=async()=>{const ids=INBOX.filter(n=>n.lido).map(n=>n.id);await sb.from("notificacoes").delete().in("id",ids);INBOX=INBOX.filter(n=>!n.lido);draw()};
     g.querySelectorAll("[data-del]").forEach(b=>b.onclick=async e=>{e.stopPropagation();const id=b.dataset.del;const r=await sb.from("notificacoes").delete().eq("id",id);if(r.error){toast("Não consegui excluir.");return}INBOX=INBOX.filter(n=>n.id!==id);draw()});
@@ -1339,6 +1339,6 @@ window.addEventListener("popstate",e=>{const s=e.state;if(s&&s.card){if(!documen
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".gv")&&!document.querySelector(".modal"))fechar()});
 })();
 </script>
-<script src="js/lembra.js?v=1"></script>
+<script src="js/lembra.js?v=2"></script>
 </body>
 </html>
