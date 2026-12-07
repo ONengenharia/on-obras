@@ -2748,15 +2748,15 @@ function zeroPagina(r){
 (function(){
   const tabs=document.querySelector(".tabs"); if(!tabs) return;
   const bar=document.createElement("div"); bar.id="cur-bar";
-  bar.style.cssText="position:sticky;top:0;z-index:50;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 8px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);border-left:4px solid #3b82c4;background:var(--surface);font:600 13px var(--font-body);box-shadow:0 2px 8px rgba(0,0,0,.25)";
-  const hd=tabs.closest("header"); if(hd) hd.insertAdjacentElement("afterend",bar); else tabs.parentNode.insertBefore(bar,tabs);
+  bar.style.cssText="position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;margin:0 0 8px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);border-left:4px solid #3b82c4;background:var(--surface);font:600 13px var(--font-body);box-shadow:0 2px 8px rgba(0,0,0,.25)";
+  const st=document.createElement("style"); st.textContent="@media(max-width:700px){#cur-bar{font-size:12px!important}#cur-bar .cb-ed,#cur-bar .cb-cli{display:none}}"; document.head.appendChild(st); const hd=tabs.closest("header"); if(hd) hd.insertAdjacentElement("afterend",bar); else tabs.parentNode.insertBefore(bar,tabs);
   const pill=(t,c)=>`<span style="padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:${c};color:#fff">${t}</span>`;
   let last="";
   function atualiza(){
     try{
       const num=window.GC_NUM?String(window.GC_NUM):"", v=propVer()||1, est=estudoRot()||"On-grid", cli=($("cliente").value||"").trim();
       const trav=propVer()>0&&$("pr-lock").value==="1";
-      const h=`<span style="color:var(--muted);font-weight:600">Editando</span><b style="font-size:15px">Proposta ${num?esc(num):"(sem nº)"} · v${v}</b>${pill(esc(est),"#3b82c4")}${trav?pill("🔒 Salva · alterar cria nova versão","#7a5a1a"):pill("✏️ Em edição","#2e8b57")}${cli?`<span style="color:var(--muted);font-weight:600">${esc(cli)}</span>`:""}`;
+      const h=`<span class="cb-ed" style="color:var(--muted);font-weight:600">Editando</span><b style="font-size:15px">Proposta ${num?esc(num):"(sem nº)"} · v${v}</b>${pill(esc(est),"#3b82c4")}${trav?pill("🔒 Salva","#7a5a1a"):pill("✏️ Em edição","#2e8b57")}${cli?`<span class="cb-cli" style="color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis">${esc(cli)}</span>`:""}`;
       if(h!==last){ bar.innerHTML=h; last=h; }
     }catch(e){}
   }
