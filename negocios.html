@@ -704,7 +704,8 @@ async function pvFill(g,c){ // versão e data da última proposta emitida (abaix
 }
 async function abrir(id,manter){
   aberto=id;const c=CARDS.find(x=>x.id===id);if(!c){fechar();return}
-  if(!manter&&!(history.state&&history.state.card===id)){try{history.pushState({card:id},"")}catch(e){}}
+  const _u=()=>{const u=new URL(location.href);u.searchParams.set("n",id);u.searchParams.set("a",abaCard);if(abaCard==="orc")u.searchParams.set("oa",orcAba);else u.searchParams.delete("oa");return u.pathname+u.search+u.hash};
+  if(!manter&&!(history.state&&history.state.card===id)){try{history.pushState({card:id},"",_u())}catch(e){}}else{try{history.replaceState(history.state,"",_u())}catch(e){}}
   if(!manter)await carregarExtras(id);
   if(c.quadro==="solar"&&String(c.cliente||"").trim()&&/^novo neg[oó]cio/i.test(String(c.titulo||"").trim())&&podeEditar(c)){c.titulo=c.cliente.trim();sb.from("negocios").update({titulo:c.titulo}).eq("id",c.id).then(()=>{})}
   const cols=colsDe(c.quadro);const i=cols.findIndex(x=>x.id===c.coluna);const ed=podeEditar(c);
@@ -985,7 +986,7 @@ function bindLembretes(c,root){
 }
 function fechar(){if(history.state&&history.state.card){try{history.back();return}catch(e){}}
   fechaCard()}
-function fechaCard(){document.querySelectorAll(".gv").forEach(x=>x.remove());aberto=null;clearInterval(pollChat);if(gravando)gravando.stop()}
+function fechaCard(){document.querySelectorAll(".gv").forEach(x=>x.remove());aberto=null;try{const u=new URL(location.href);["n","a","oa"].forEach(k=>u.searchParams.delete(k));history.replaceState(history.state&&history.state.card?null:history.state,"",u.pathname+u.search+u.hash)}catch(e){}clearInterval(pollChat);if(gravando)gravando.stop()}
 const botoesAnexo=()=>`<div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn" style="position:relative;overflow:hidden">📎 Anexar arquivo<input type="file" multiple id="fa" style="position:absolute;inset:0;opacity:0"></label><button class="btn" id="rec">${gravando?"⏹ Parar gravação":"🎙 Gravar áudio"}</button>${gravando?'<span class="rec">● gravando…</span>':""}</div>`;
 function anexosLista(){
   return extras.anx.length?`<div class="anx">${extras.anx.map(a=>`<div>${a.audio?`<i>🎙</i><span style="flex:1;display:grid;gap:4px;min-width:0"><span>${esc(a.nome)} <span class="note">· ${esc(a.autor_nome)}</span></span><audio controls preload="none" src="${esc(a.url)}" style="width:100%;height:32px"></audio></span>`:`<i>${esc((a.nome.split(".").pop()||"ARQ").toUpperCase().slice(0,4))}</i><span style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(a.nome)}<span class="note"> · ${esc(a.autor_nome)}</span></span><a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">👁 Visualizar</a><a class="btn" href="${esc(a.url)}${a.url.includes("?")?"&":"?"}download=${encodeURIComponent(a.nome)}" target="_blank" rel="noopener">⬇ Baixar</a>`}${(ADM||a.autor===eu)?`<button class="lnk del" data-ad="${a.id}" title="Excluir">×</button>`:""}</div>`).join("")}</div>`:'<p class="note" style="margin:0">Nenhum anexo ainda.</p>';
@@ -1331,12 +1332,13 @@ function caixa(){
 
 /* ---------- início ---------- */
 try{await recarregar()}catch(e){$("#app").innerHTML=`<div class="erro"><h1>Não foi possível carregar</h1><p>${esc(e.message||e)}</p><a href="index.html">Voltar</a></div>`;return}
-const abrirId=new URLSearchParams(location.search).get("n");if(abrirId&&CARDS.find(c=>c.id===abrirId)){const c=CARDS.find(x=>x.id===abrirId);quadro=c.quadro;render();abrir(abrirId)}
+const abrirId=new URLSearchParams(location.search).get("n");{const _p=new URLSearchParams(location.search);if(_p.get("a"))abaCard=_p.get("a");if(_p.get("oa"))orcAba=_p.get("oa")}if(abrirId&&CARDS.find(c=>c.id===abrirId)){const c=CARDS.find(x=>x.id===abrirId);quadro=c.quadro;render();abrir(abrirId)}
 setInterval(async()=>{if(document.hidden||document.querySelector(".modal"))return;const ab=aberto,aba=abaCard;try{await carregarTudo();await carregarAvisos()}catch(e){return}if(!document.querySelector(".gv"))render();else{const b=$("#bIn");if(b){const nl=INBOX.filter(n=>!n.lido).length;b.innerHTML="🔔 Caixa de entrada"+(nl?`<b class="badge ${INBOX.some(n=>!n.lido&&n.tipo==="mencao")?"pisca":""}">${nl}</b>`:"")}}},25000);
 window.addEventListener("on:notif",async()=>{try{await carregarAvisos()}catch(e){return}if(!document.querySelector(".gv")&&!document.querySelector(".modal"))render();else{const b=$("#bIn");if(b){const nl=INBOX.filter(n=>!n.lido).length;b.innerHTML="🔔 Caixa de entrada"+(nl?`<b class="badge ${INBOX.some(n=>!n.lido&&n.tipo==="mencao")?"pisca":""}">${nl}</b>`:"")}}});
 window.addEventListener("popstate",e=>{const s=e.state;if(s&&s.card){if(!document.querySelector(".gv"))abrir(s.card)}else if(document.querySelector(".gv"))fechaCard()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".gv")&&!document.querySelector(".modal"))fechar()});
 })();
 </script>
+<script src="js/lembra.js?v=1"></script>
 </body>
 </html>

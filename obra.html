@@ -281,7 +281,7 @@ S.redes.forEach(g=>{if(g.tipo==="BT"&&!g.bt)g.bt=/70/.test(g.cabo||"")?"70":"50"
 if(!S.pxm)S.pxm=150/25.4;
 if(!S.linkMig){S.linkMig=1;const L={m4:"q4",m5:"q1",m6:"BT",m7:"q5",m8:"q6"};S.marcos.forEach(m=>{if(L[m.id]&&!m.link&&(!m.pct||+m.pct===0))m.link=L[m.id]})}
 
-let VOC=new Set(),massa=null,edit=false,canEdit=false,dirty=false,placing=false,selId=null,selSeg=null,tracing=null,anchor=null,tab="quant";
+let VOC=new Set(),massa=null,edit=false,canEdit=false,dirty=false,placing=false,selId=null,selSeg=null,tracing=null,anchor=null,tab=(()=>{try{return sessionStorage.getItem("obra.tab."+location.search)||"quant"}catch(e){return"quant"}})();
 let artifactNs=null,assetsNs=null;
 const admEd=()=>edit&&role==="admin";
 const SENHA_DOC="ONdoc";
@@ -522,7 +522,7 @@ async function aprPdf(a){
   const ps=[["resp",a.responsavel||"Responsável"],...(a.equipe||[]).map((p,i)=>["e"+i,p.nome])];let x=mg;
   ps.forEach(([k,n])=>{if(x+60>W-mg){x=mg;y+=30}if(y>265){d.addPage();y=14;x=mg}const s=(a.assinaturas||{})[k];if(s)try{d.addImage(s,"PNG",x,y,58,20)}catch(e){}d.line(x,y+21,x+58,y+21);d.setFontSize(8);d.text(n,x,y+25);d.setFontSize(9);x+=63});
   d.save(`APR ${S.obra.titulo} ${a.data}.pdf`)}
-function renderSide(){
+function renderSide(){try{sessionStorage.setItem("obra.tab."+location.search,tab)}catch(e){}
   const n=allPhotos().length;
   $("#tabs").innerHTML=[["quant","Quantitativos"],["mat","Materiais"],["proj","Projeto"+((S.anexos||[]).length?` (${S.anexos.length})`:"")],["diario","Diário"],...((role!=="cliente"||(S.docs||[]).some(d=>d.visivel))?[["docs","Documentos"+(role!=="cliente"?` (senha: ${SENHA_DOC})`:"")]]:[]),["fotos","Fotos"+(n?` (${n})`:"")],["obra","Obra"],...(role!=="cliente"?[["apr","APR"]]:[])].map(([k,l])=>`<button class="${tab===k?"on":""}" data-tab="${k}">${l}</button>`).join("");
   $("#tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderSide()});
@@ -1038,5 +1038,6 @@ renderAll();
 ofertarRascunho();
 })();
 </script>
+<script src="js/lembra.js?v=1"></script>
 </body>
 </html>

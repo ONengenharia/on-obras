@@ -1344,8 +1344,8 @@ async function editor(id){
       <div class="mapwrap" id="map"><div class="stage" id="stage"><img id="img" alt="" hidden><div class="blank" id="blank"></div><svg class="net" id="lbls"></svg><svg class="net" id="net"></svg><div id="pins"></div></div><svg class="net kscr" id="kml"></svg>
        <div class="platabs" id="platabs"></div><div class="mapbar" id="mapbar"></div><div class="mapui"><button id="zmax" aria-label="Expandir mapa" title="Expandir o mapa (Esc volta)" style="font-size:15px">⛶</button><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button><button id="zfit" aria-label="Enquadrar" style="font-size:13px">⤢</button></div>
        <div class="hint" id="hint" hidden></div><div class="leg" id="leg" hidden></div><div class="esc" id="esc"></div></div><div class="split" id="split2" hidden title="Arraste para ajustar a largura · duplo clique volta ao padrão"><button class="spbtn" id="sp2b" title="Recolher/expandir o painel">»</button></div><aside id="ptpanel" hidden></aside></div>`:`<div class="full-pane" id="full"></div>`}</div>`;
-    $$("[data-e]").forEach(b=>b.onclick=()=>{if(b.dataset.e===etapa)return;if(typeof sujoP!=="undefined"&&sujoP&&!confirm("Há alterações não salvas na precificação. Sair mesmo assim?"))return;if(etapa==="proposta"&&propSujo&&!confirm("Há alterações não salvas na proposta. Sair mesmo assim?"))return;propSujo=false;etapa=b.dataset.e;history.pushState(null,"","?id="+ORC.id+(etapa==="projeto"?"":"&etapa="+etapa));shell()});
-    $("#hVer")&&($("#hVer").onchange=e=>location.href="orcarede.html?id="+e.target.value+(etapa==="projeto"?"":"&etapa="+etapa));
+    $$("[data-e]").forEach(b=>b.onclick=()=>{if(b.dataset.e===etapa)return;if(typeof sujoP!=="undefined"&&sujoP&&!confirm("Há alterações não salvas na precificação. Sair mesmo assim?"))return;if(etapa==="proposta"&&propSujo&&!confirm("Há alterações não salvas na proposta. Sair mesmo assim?"))return;propSujo=false;etapa=b.dataset.e;history.pushState(null,"","?id="+ORC.id+("&etapa="+etapa));shell()});
+    $("#hVer")&&($("#hVer").onchange=e=>location.href="orcarede.html?id="+e.target.value+("&etapa="+etapa));
     $("#bVer").onclick=()=>modal(`<h2>Nova versão</h2><p class="note">Cria a v${Math.max(0,...IRMAS.map(v=>v.versao),ORC.versao||1)+1} como cópia completa desta: pontos, estruturas, vãos, segmentos, preços e precificação. A versão atual fica guardada como está.</p><label class="fld" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" name="vig" checked style="width:18px;height:18px"> Tornar a nova versão vigente</label>`,async f=>{
       const nid=await chk(O.rpc("duplicar_orcamento",{p_orc:ORC.id,p_vigente:!!f.vig}));location.href="orcarede.html?id="+nid},"Criar versão");
     $("#bVig")&&($("#bVig").onclick=async()=>{await chk(O.from("orcamentos").update({vigente:false}).eq("pasta_id",ORC.pasta_id));await chk(O.from("orcamentos").update({vigente:true}).eq("id",ORC.id));location.reload()});
@@ -3325,5 +3325,6 @@ async function editor(id){
 }
 })().catch(e=>{console.error(e);document.getElementById("root").innerHTML=`<div class="erro"><h1>OrçaRede</h1><p>Erro inesperado: ${String(e.message||e).replace(/</g,"&lt;")}</p><a href="index.html">Ir para o início</a></div>`});
 </script>
+<script src="js/lembra.js?v=1"></script>
 </body>
 </html>
