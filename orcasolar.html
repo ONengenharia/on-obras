@@ -346,6 +346,7 @@ table.ed td:first-child input{min-width:96px}
         <label hidden style="display:none">Ajuste manual de módulos<span class="tg"><button class="btn alt small" type="button" data-madd="-1">−</button><input id="madd" type="number" step="1" value="0"><button class="btn alt small" type="button" data-madd="1">+</button></span></label>
         <label>Inversor<select id="invsel"><option value="auto">Automático (menor compatível)</option></select></label>
         <label>Quantidade de inversores<input id="invqtd" type="number" min="1" step="1" placeholder="Automático"></label>
+        <label>Módulos por inversor<input id="modinv" type="number" min="1" step="1" placeholder="Automático"></label>
       </div>
       <p class="note" id="sis-info"></p>
       <div class="row2"><button class="btn alt small" type="button" id="btn-ds">Importar datasheet (PDF) de módulo ou inversor</button><input type="file" id="ds-file" accept="application/pdf" multiple hidden><span class="mini" id="ds-msg"></span></div>
@@ -758,6 +759,6 @@ table.ed td:first-child input{min-width:96px}
 <script src="vendor/supabase.js"></script>
 <script src="js/config.js"></script>
 <script src="js/cidades.js?v=1"></script>
-<script src="js/orcasolar.js?v=43"></script>
+<script src="js/orcasolar.js?v=44"></script>
 </body>
 </html>
