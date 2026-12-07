@@ -375,7 +375,7 @@ function compute(){
   if (!(hsp>0 && cons>0 && wp>0 && PR>0)) return null;
   const compensavel = Math.max(cons - fee, 0)*(zgOn()?Math.min(1,Math.max(0,v("zg-sim")/100))*Math.min(1,Math.max(0,v("zg-cob")/100)):1);
   const UCS=(zgOn()?[]:ucsAtivas(aum)), consEx=UCS.reduce((s,u)=>s+u.cons,0), consAll=cons+consEx;
-  const alvo = Math.max(0,(meta>1 ? cons*meta : Math.min(cons*meta, compensavel)) + UCS.reduce((s,u)=>s+(meta>1?u.cons*meta:Math.min(u.cons*meta,u.comp)),0) - rateio);
+  const alvo = Math.max(0,(zgOn() ? Math.max(cons-fee,0)*Math.min(1,Math.max(0,v("zg-sim")/100))*Math.max(0,v("zg-cob")/100) : meta>1 ? cons*meta : Math.min(cons*meta, compensavel)) + UCS.reduce((s,u)=>s+(meta>1?u.cons*meta:Math.min(u.cons*meta,u.comp)),0) - rateio);
   const kwhKwp = hsp*T.dias*PR;
   const areaMod = mod.comp*mod.larg/1e6;
   const AA = areaMod*tel.fatorArea;
@@ -2527,7 +2527,7 @@ function propBase(){
   }
   if(EST.cur==="zero"){ return _ph0()
     .replace("Sistema conectado à rede, sem baterias, com manutenção simples.","Sistema conectado à rede com limitação de injeção (zero grid): a energia gerada é consumida diretamente pelas cargas, sem injeção na rede e sem cobrança de Fio B.")
-    .replace("A energia gerada acima do consumo vira crédito na rede, válido por 60 meses.","Zero grid: a geração é limitada à carga do momento, sem injeção na rede e sem créditos de energia. Foi considerado que "+num(Math.min(100,Math.max(0,+$("zg-sim").value||0)),0)+"% do consumo ocorre durante o dia e que o sistema atende "+num(Math.min(100,Math.max(0,+$("zg-cob").value||0)),0)+"% dele; o restante continua sendo fornecido pela rede e cobrado normalmente.")
+    .replace("A energia gerada acima do consumo vira crédito na rede, válido por 60 meses.","Zero grid: a geração é limitada à carga do momento, sem injeção na rede e sem créditos de energia. Foi considerado que "+num(Math.min(100,Math.max(0,+$("zg-sim").value||0)),0)+"% do consumo ocorre durante o dia e que o sistema atende "+num(Math.min(300,Math.max(0,+$("zg-cob").value||0)),0)+"% dele; o restante continua sendo fornecido pela rede e cobrado normalmente.")
     .replace("com o Fio B escalonado pela Lei 14.300.","sem injeção na rede e, portanto, sem cobrança de Fio B.")
     .replace(/\*\*\*\* Após[^<]*?do Fio B\./,"**** Sem injeção na rede: não há cobrança de Fio B.")
     .replace("do consumo compensado","do consumo atendido pela geração"); }
@@ -2638,7 +2638,7 @@ function concAviso(){
   const v=$("view-sis"); if(!v||$("zg-card")) return;
   v.insertAdjacentHTML("afterbegin",`<section class="card" id="zg-card"><h2>Zero grid: geração direto na carga</h2>
    <p class="note" style="margin:0 0 8px">Não há injeção na rede nem Fio B. A geração só vale até a carga do momento; o que passar disso é cortado pelo inversor (controle de injeção zero).</p>
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>Simultaneidade: consumo de dia, com sol (%)<input id="zg-sim" type="number" min="0" max="100" step="1" value="70"></label><label>Parte do consumo diurno atendida pelo sistema (%)<input id="zg-cob" type="number" min="0" max="100" step="1" value="100"></label></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>Simultaneidade: consumo de dia, com sol (%)<input id="zg-sim" type="number" min="0" max="100" step="1" value="70"></label><label>Parte do consumo diurno atendida pelo sistema (%)<input id="zg-cob" type="number" min="0" max="300" step="1" value="100"></label></div>
    <p class="note" style="margin:4px 0 0" id="zg-ref">Referência: residencial 30% · comercial 50% · rural 70%. Edite conforme o local (ou a medição do cliente).</p>
    <label class="tg" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="zg-ja"> Cliente já possui o medidor/TC de controle de injeção</label>
    <div id="zg-chart" style="margin:10px 0 0"></div>
@@ -2687,7 +2687,7 @@ function zeroPagina(r){
    <table class="data tight"><tbody>
     <tr><td>Consumo médio mensal</td><td>${num(r.cons,0)} kWh</td></tr>
     <tr><td>Consumo durante o dia (simultaneidade)</td><td>${z}%</td></tr>
-    <tr><td>Parte do consumo diurno atendida pelo sistema</td><td>${Math.round(Math.min(100,Math.max(0,+$("zg-cob").value||0)))}%</td></tr>
+    <tr><td>Parte do consumo diurno atendida pelo sistema</td><td>${Math.round(Math.min(300,Math.max(0,+$("zg-cob").value||0)))}%</td></tr>
     <tr><td>Geração média mensal</td><td>${num(r.gerMes,0)} kWh</td></tr>
     <tr><td>Fatura média mensal antes</td><td>${brl2(r.contaAntes)}</td></tr>
     <tr><td>Fatura média mensal depois</td><td><b>${brl2(r.contaDepois)}</b></td></tr>
