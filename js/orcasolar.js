@@ -175,13 +175,7 @@ const $ = id => document.getElementById(id);
 const brl = n => n.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
 const brl2 = n => n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const num = (n,d=0) => n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
-const pBR = t => { let s=String(t==null?"":t).replace(/[^\d,.\-]/g,""); if(s.includes(",")) s=s.replace(/\./g,"").replace(",","."); const x=parseFloat(s); return isFinite(x)?x:NaN; };
-const fBR = n => (+n||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
-const v = id => { const e=$(id); const x = e&&e.dataset&&("moeda" in e.dataset) ? pBR(e.value) : parseFloat(e.value); return isFinite(x) ? x : 0; };
-/* campos em moeda: mostram "112.500,00" fora do foco */
-function moedaFmt(){ document.querySelectorAll("input[data-moeda]").forEach(e=>{ if(document.activeElement===e) return; const x=pBR(e.value); if(e.value!==""&&isFinite(x)){ const f=fBR(x); if(e.value!==f) e.value=f; } }); }
-document.addEventListener("focusout",e=>{ if(e.target&&e.target.matches&&e.target.matches("input[data-moeda]")) setTimeout(moedaFmt,0); });
-setInterval(moedaFmt,800);
+const v = id => { const x = parseFloat($(id).value); return isFinite(x) ? x : 0; };
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
 const uid = p => p+Math.random().toString(36).slice(2,7);
@@ -988,7 +982,7 @@ function ambIcon(t){
   if(t==="fator") return W(`<path d="M7 33 A17 17 0 0 1 41 33" ${s}/><path d="M24 33 L33 20" ${s}/><circle cx="24" cy="33" r="3" ${a} ${s}/><path d="M12 33 H9 M39 33 H36 M24 14 V17" ${s} stroke-width="2"/>`);
   return W(`<path d="M9 39 C9 21 21 9 39 9 C39 27 27 39 9 39 Z" ${a} ${s}/><path d="M9 39 L27 21" ${s}/>`);
 }
-function capaModelo(M,pill,nome,local,data){
+function capaModelo(M,pill,nome,local,data,estudo){
   const k=210/M.W, mm=v=>(v*k).toFixed(2)+"mm", bx=M.bar[0], by=M.bar[1], bl=M.bar[2], left=bx+35*M.W/1055;
   const src=(typeof CAPA_B64!=="undefined"&&CAPA_B64[M.id])||capaUrl(M.id);
   const nm=String(nome||""), ad=String(local||"");
@@ -996,7 +990,7 @@ function capaModelo(M,pill,nome,local,data){
   const ph=M.pill[3]-M.pill[1], pw=M.pill[2]-M.pill[0], fP=Math.min(ph*.42, pw*.86/(.6*Math.max(pill.length,1)));
   const T=(y,fs,col,wt,txt)=>`<div class="cvt" style="left:${mm(left)};top:${mm(y)};font-size:${mm(fs)};color:${col};font-weight:${wt}">${pesc(txt)}</div>`;
   return `<section class="pg cover cvimg"><img class="cvbg" src="${src}" alt="">
-    <div class="cvp" style="left:${mm(M.pill[0])};top:${mm(M.pill[1])};width:${mm(pw)};height:${mm(ph)};font-size:${mm(fP)}">${pesc(pill)}</div>
+    <div class="cvp" style="left:${mm(M.pill[0])};top:${mm(M.pill[1])};width:${mm(pw)};height:${mm(ph)};font-size:${mm(fP)}">${pesc(pill)}</div>${estudo?`<div class="cvt" style="left:${mm(M.pill[0])};top:${mm(M.pill[3]+ph*.22)};width:${mm(pw)};text-align:center;white-space:nowrap;font-size:${mm(Math.min(ph*.42,pw*.95/(.58*Math.max(String(estudo).length,1))))};color:${M.cn};font-weight:800">${pesc(estudo)}</div>`:""}
     ${T(by+.16*bl,fL,M.cl,500,"Preparada para")}${T(by+.54*bl,fN,M.cn,700,nm)}${ad?T(by+.86*bl,fA,M.cl,500,ad):""}${data?T(by+bl+.22*bl,fA*1.25,M.cn,700,"Emitida em "+data):""}
   </section>`;
 }
@@ -1079,13 +1073,13 @@ function propostaHTML(){
     <div class="cv-main">
       <p class="eyebrow">${pesc(cap.titulo||"Energia solar fotovoltaica")}</p>
       <h1>Proposta<br>comercial</h1>
-      <div class="cv-client"><span>Preparada para</span><strong>${pesc(nome)}</strong><em>${pesc(local)}</em><em style="display:block;margin-top:6px;font-weight:700;font-style:normal">Emitida em ${dataVer}</em></div>
+      <div class="cv-client"><span>Preparada para</span><strong>${pesc(nome)}</strong><em>${pesc(local)}</em><em style="display:block;margin-top:6px;font-weight:700;font-style:normal">Emitida em ${dataVer}</em>${(typeof estudoRot==="function"&&estudoRot())?`<em style="display:block;margin-top:6px;font-weight:700;font-style:normal">Estudo: ${pesc(estudoRot())}</em>`:""}</div>
     </div>
     ${capaArte(cap.estilo||"aneis",cap.imagem)}
     ${cap.campanha?`<div class="camp"><b>${pesc(cap.campanha)}</b>${cap.detalhe?`<span>${pesc(cap.detalhe)}</span>`:""}</div>`:""}
     <div class="cv-foot"><span>Emitida em ${dataVer} · válida até ${validade}</span><span>${pesc(CONFIG.empresa||"ON Engenharia")}</span><span>${pesc(CONFIG.contato||"")}</span></div>
   </section>`;
-  const capaHtml=_CM?capaModelo(_CM,pillTxt,nome,local,dataVer):capaSvg;
+  const capaHtml=_CM?capaModelo(_CM,pillTxt,nome,local,dataVer,(typeof estudoRot==="function"?estudoRot():"")):capaSvg;
   const kp4=`<div class="kpis4"><div><b>${num(r.kwp,2)} kWp</b><span>potência</span></div><div><b>${r.modulos} módulos</b><span>de ${mod.wp} Wp</span></div><div><b>${num(r.gerMes+r.rateio)} kWh</b><span>geração por mês (média anual)${r.rateio>0?" · inclui rateio":""}</span></div><div><b>${num(r.areaTotal,0)} m²</b><span>área necessária</span></div></div>`;
   const faces=r.al.faces.filter(f=>f.n>0).map(f=>`${ORI[f.ori][0]} (${f.n})`).join(" · ")||"Norte";
   const detalhes=`<table class="kv"><tbody>
@@ -1456,7 +1450,7 @@ async function integrar(){
   if(rc.data&&rc.data.dados) aplicarConfig(rc.data.dados);
   const neg=rn.data; window.ORC_EM=ro.data?ro.data.atualizado_em:null;
   try{ window.GC_NUM=String((((neg||{}).cadastro||{}).gc_orc||{}).codigo||""); }catch(e){}
-  if(ro.data&&ro.data.dados&&ro.data.dados.f){ restore(ro.data.dados); try{ if(!(propVer()>0)) pmPadrao(); else { const at=pmList().find(x=>x.nome===$("pm-atual").value); pmFill(at?at.id:undefined); } }catch(e){ console.error(e); } setSv("Orçamento carregado · "+new Date(ro.data.atualizado_em).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})); }
+  if(ro.data&&ro.data.dados&&ro.data.dados.f){ restore(ro.data.dados); setSv("Orçamento carregado · "+new Date(ro.data.atualizado_em).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})); }
   else if(neg){
     $("cliente").value=neg.cliente||neg.titulo||""; $("pcid").value=neg.cidade||""; if(neg.cidade){ const mc=aplicarCidade(neg.cidade); if(mc&&!mc.exato) setSv("Cidade fora da lista: usei "+mc.k+" como irradiação. Ajuste se quiser."); }
     try{ zerarNovo(); }catch(e){ console.error(e); }
@@ -1889,7 +1883,7 @@ txmFill();
 function kitMargemSync(r){
   const P=r.P, mr=P.lista-P.K, pc=P.lista>0?mr/P.lista*100:0, a=document.activeElement;
   if(a!==$("km-pct")) $("km-pct").value=(Math.round(pc*10)/10);
-  if(a!==$("km-rs")) $("km-rs").value=fBR(Math.round(mr*100)/100);
+  if(a!==$("km-rs")) $("km-rs").value=Math.round(mr*100)/100;
   $("kit-soma").innerHTML=`<span>Kit <b>${brl2(P.K)}</b></span><span>+</span><span>Margem <b style="color:var(--accent)">${brl2(mr)}</b> (${num(pc,1)}%)</span><span>=</span><span>Preço de lista <b>${brl2(P.lista)}</b></span>${P.desc>0?`<span class="mini">· com desconto: ${brl2(P.receita)}</span>`:""}`;
 }
 function kmAplicar(modo,val){
@@ -1897,7 +1891,7 @@ function kmAplicar(modo,val){
   $("margem").value=val; $("margem").dispatchEvent(new Event("input",{bubbles:true}));
 }
 $("km-pct").addEventListener("input",()=>{ const x=parseFloat($("km-pct").value); if(isFinite(x)) kmAplicar("venda",Math.min(x,95)); });
-$("km-rs").addEventListener("input",()=>{ const x=pBR($("km-rs").value); if(isFinite(x)) kmAplicar("rs",x); });
+$("km-rs").addEventListener("input",()=>{ const x=parseFloat($("km-rs").value); if(isFinite(x)) kmAplicar("rs",x); });
 
 /* ---- proposta: linhas de financiamento ---- */
 function finUI(){
@@ -2201,6 +2195,8 @@ function hibBatSel(){ return HIB_BAT.find(b=>b.id===($("hib-bat-sel")||{}).value
 const HIB_TIPOS={on:"On-grid (somente rede)",hib:"Híbrido com backup"};
 function hibAtivo(){ return EST.cur==="hib"; }
 function offAtivo(){ return EST.cur==="off"; }
+const EST_NOME={on:"On-grid",hib:"Híbrido",off:"Off-grid",zero:"Zero grid"};
+function estudoRot(){ try{ return window.ESTUDO_ROT||EST_NOME[EST.cur]||""; }catch(e){ return ""; } }
 function zeroAtivo(){ return EST.cur==="zero"; }
 function zgOn(){ try{ return EST.cur==="zero"; }catch(e){ return false; } }
 const OFF_INV=[
@@ -2514,7 +2510,7 @@ function runAs(key,fn){
 }
 function estConfigurados(){
   const ks=["on"];
-  ["hib","off","zero"].forEach(k=>{ const sl=k===EST.cur?slotGet():EST.data[k]; if(sl&&pBR(sl.f.kitcot)>0) ks.push(k); });
+  ["hib","off","zero"].forEach(k=>{ const sl=k===EST.cur?slotGet():EST.data[k]; if(sl&&+sl.f.kitcot>0) ks.push(k); });
   return ks;
 }
 function pseudoInv(dy,r0){
@@ -2545,7 +2541,7 @@ propostaHTML=function(){
 function pbTxt(x){ if(!x||x.payback===null) return "acima de 25 anos"; const m=Math.round(x.payback*12),a=Math.floor(m/12),mm=m%12; return a===0?mm+" meses":a+(a===1?" ano":" anos")+(mm?" e "+mm+(mm===1?" mês":" meses"):""); }
 function propostaComb(){
   const keys=estConfigurados(); if(keys.length<2) return keys[0]===EST.cur?propBase():runAs(keys[0],propBase);
-  const rs=keys.map(k=>runAs(k,()=>({k,html:propBase(),r:R,hib:k==="hib"?hibCalc():null,off:k==="off"?offCalc():null})));
+  window.ESTUDO_ROT="Comparativo: "+keys.map(k=>EST_NOME[k]).join(" + "); let rs; try{ rs=keys.map(k=>runAs(k,()=>({k,html:propBase(),r:R,hib:k==="hib"?hibCalc():null,off:k==="off"?offCalc():null}))); } finally{ window.ESTUDO_ROT=null; }
   const docs=rs.map(x=>new DOMParser().parseFromString(x.html,"text/html"));
   const NM={}, NB={on:"ON-GRID",hib:"HÍBRIDO COM BACKUP",off:"OFF-GRID",zero:"ZERO GRID"}; keys.forEach((k,i)=>{ NM[k]="OPÇÃO "+"ABCD"[i]+" · "+NB[k]; });
   const COR={on:"#1D3140",hib:"#2f6f9f",off:"#1f8a4c",zero:"#b9741a"}, SUB={on:"Conectado à rede, com créditos de energia",hib:"Gera e mantém as cargas essenciais nas quedas de energia",off:"Sistema autônomo, sem rede da concessionária",zero:"Gera direto na carga, sem injeção e sem Fio B"};
@@ -2602,13 +2598,7 @@ const _ap0=atualizarPrev; atualizarPrev=function(){ if(VERBLK) return; return _a
 /* ---- DRE: todo orçamento novo entra com o modelo de precificação padrão (V1) ---- */
 const _pmApl0=$("pm-apl").onclick;
 $("pm-apl").onclick=function(){ _pmApl0.apply(this,arguments); const m=pmList().find(x=>x.id===$("pm-sel").value); if(m){ $("pm-atual").value=m.nome; try{ renderPreco(); }catch(e){} } };
-function pmDef(){ const a=pmList(); return a.find(x=>x.padrao)||a.find(x=>/v1/i.test(x.nome))||a[0]; }
-function pmPadrao(){ const m=pmDef(); if(!m) return; pmFill(m.id); $("pm-sel").value=m.id; $("pm-apl").onclick(); }
-/* botão para marcar o modelo padrão (aplicado sempre ao abrir um orçamento sem proposta gerada) */
-(function(){ const b=document.createElement("button"); b.className="btn alt small"; b.type="button"; b.id="pm-pad"; b.title="Este modelo será aplicado sempre que abrir um orçamento que ainda não gerou proposta";
-  const lbl=()=>{ const m=pmList().find(x=>x.id===$("pm-sel").value); b.textContent=m&&m.padrao?"★ Padrão":"☆ Definir como padrão"; };
-  b.onclick=()=>{ if(!ISADM&&NEG){ pmMsg("Só o administrador define o padrão."); return; } const id=$("pm-sel").value; if(!id) return; pmList().forEach(m=>{ if(m.id===id) m.padrao=true; else delete m.padrao; }); saveCfg(); if(NEG&&ISADM) $("cfg-save").click(); lbl(); pmMsg("Modelo padrão definido."); };
-  $("pm-del").after(b); $("pm-sel").addEventListener("change",lbl); const f0=pmFill; pmFill=function(sel){ f0(sel||((pmDef()||{}).id)); lbl(); }; lbl(); })();
+function pmPadrao(){ const a=pmList(), m=a.find(x=>/v1/i.test(x.nome))||a[0]; if(!m) return; pmFill(m.id); $("pm-sel").value=m.id; $("pm-apl").onclick(); }
 
 const _ip0=iconProd;
 iconProd=function(t){
@@ -2703,5 +2693,54 @@ function zeroPagina(r){
    </tbody></table>
    <p class="small">A parte do consumo fora do horário solar (${100-z}%) continua sendo fornecida pela rede e cobrada normalmente, incluindo o custo de disponibilidade. Estimativa com curva de carga típica; o resultado real depende do perfil de uso do cliente.</p>`];
 }
+
+/* ================= versões travadas: cada proposta salva fica travada; alterar gera nova versão ================= */
+(function(){
+  const lk=document.createElement("input"); lk.type="hidden"; lk.id="pr-lock"; $("pr-ver").insertAdjacentElement("afterend",lk);
+  const LK={res:null,hash:null,busy:false};
+  const locked=()=>propVer()>0&&$("pr-lock").value==="1";
+  function hash(){ const s=snapshot(), f={}; Object.keys(s.f).forEach(k=>{ if(!/^(pr-|gc-)/.test(k)) f[k]=s.f[k]; });
+    const t=JSON.stringify({f,hib:s.hib,d:s.est&&s.est.data}); let h=5381; for(let i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0; return h; }
+  function base(){ if(!R||VERBLK) return; LK.res=resumoVer(); LK.hash=hash(); }
+  function trava(){ if(!R||!propVer()) return; $("pr-lock").value="1"; base(); verTxt(); if(typeof agendar==="function") agendar(); }
+  function destrava(){ $("pr-lock").value=""; LK.res=null; LK.hash=null; }
+  function nova(){
+    if(!LK.res) return; LK.busy=true;
+    try{ const a=histGet(), prev=LK.res, i=a.findIndex(h=>h.v===prev.v); if(i>=0) a[i]=prev; else a.push(prev);
+      const nv=Math.max(propVer(),...a.map(h=>h.v))+1;
+      $("pr-hist").value=JSON.stringify(a); novaVersao(nv); destrava(); $("pr-verkey").value="";
+      calc(); $("pr-verkey").value=chaveVer(); histSel(); verTxt(); if(typeof agendar==="function") agendar();
+      flash($("toast"),"Alteração feita: a v"+prev.v+" ficou travada e foi criada a v"+nv+".");
+    } finally{ LK.busy=false; }
+  }
+  function check(){ if(VERBLK||LK.busy||!R||!locked()||!LK.res) return; if(hash()!==LK.hash) nova(); }
+  // trava ao abrir/baixar/imprimir/registrar (emissão)
+  const em0=emitirVersao; emitirVersao=function(){ const r=em0.apply(this,arguments); try{ if(propVer()&&!locked()) trava(); }catch(e){} return r; };
+  // novas versões nascem em edição (destravadas)
+  const co0=criarOutraProposta; criarOutraProposta=function(){ const r=co0.apply(this,arguments); destrava(); verTxt(); return r; };
+  const dv0=duplicarVersao; duplicarVersao=function(){ const r=dv0.apply(this,arguments); destrava(); verTxt(); return r; };
+  $("pr-nova").onclick=criarOutraProposta; $("pr-hrest").onclick=duplicarVersao;
+  // ao abrir um orçamento salvo (restore), refaz a base da versão travada depois que a tela assenta
+  const rs0=restore; restore=function(){ const r=rs0.apply(this,arguments); if(!VERBLK){ LK.res=null; setTimeout(()=>{ try{ if(!VERBLK&&locked()&&R&&!LK.res) base(); }catch(e){} },900); } return r; };
+  setTimeout(()=>{ try{ if(locked()&&R&&!LK.res) base(); }catch(e){} },1500);
+  // trocar de estudo não é alteração: refaz a base
+  const eg0=estGo; estGo=function(){ const r=eg0.apply(this,arguments); try{ if(locked()){ base(); } }catch(e){} return r; };
+  // só edições do usuário (eventos confiáveis) disparam a verificação
+  const ev=e=>{ if(!e.isTrusted||VERBLK) return; const t=e.target; if(!t||!t.closest) return; if(t.closest("#view-conf")) return; if(/^(pr-|gc-)/.test(t.id||"")) return;
+    if(e.type==="click"&&!t.closest("#card-hib button,#pm-apl,#ucs-list button,#conc-aviso-btn")) return;
+    setTimeout(check,60); setTimeout(check,700); };
+  ["input","change","click"].forEach(t=>document.addEventListener(t,ev,true));
+  // texto da versão com o cadeado
+  const vt0=verTxt; verTxt=function(){ vt0.apply(this,arguments); try{ if(propVer()) $("pr-vertxt").textContent+=locked()?" · 🔒 travada: qualquer alteração cria a v"+(Math.max(propVer(),...histGet().map(h=>h.v))+1):" · em edição (trava ao abrir ou baixar a proposta)"; }catch(e){} };
+  // visualizar a versão escolhida no preview
+  let cap=$("prev-cap"); if(!cap){ cap=document.createElement("div"); cap.id="prev-cap"; cap.style.cssText="font-size:12px;margin:6px 0;opacity:.85"; $("prev").insertAdjacentElement("beforebegin",cap); }
+  const ap0=atualizarPrev; atualizarPrev=function(){
+    if(VERBLK) return; const sv=$("pr-psel")&&$("pr-psel").value;
+    if(sv&&sv!=="cur"&&!isNaN(+sv)){ const x=histGet()[+sv]; cap.textContent=x?("Visualizando a v"+x.v+" · "+(x.data||"")+" · versão anterior travada (somente leitura)"):""; if(!x) return ap0.apply(this,arguments);
+      htmlDaVersao(sv).then(h=>{ if(h&&$("pr-psel").value===sv) $("prev").srcdoc=h; }); return; }
+    cap.textContent=propVer()?("Visualizando a v"+propVer()+" · "+($("pr-verdata").value||"")+(locked()?" · travada":" · em edição")):"";
+    return ap0.apply(this,arguments); };
+  $("pr-psel").addEventListener("change",()=>{ try{ atualizarPrev(); }catch(e){} });
+})();
 
 integrar();
