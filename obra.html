@@ -891,6 +891,26 @@ function editPonto(p,isNew){
   modal(isNew?"Novo ponto":"Editar ponto",[{k:"tipo",label:"Tipo",type:"select",v:p.tipo,opts:TIPOS.map(t=>[t,t])},{k:"titulo",label:"Identificação (ex.: P-12)",v:p.titulo},{k:"status",label:"Situação",type:"select",v:p.status,opts:Object.entries(PST)},{k:"data",label:"Data",type:"date",v:p.data},{k:"h",type:"head",label:"Equipamentos no poste"},{k:"lum",label:"Luminária",type:"check",v:p.lum},{k:"trafo",label:"Transformador",type:"check",v:p.trafo},{k:"trafoId",label:"Identificação do trafo (ex.: TR-01 · 75 kVA)",v:p.trafoId||""},{k:"chave",label:"Chave fusível",type:"check",v:p.chave},{k:"pr",label:"Para-raios",type:"check",v:p.pr},{k:"aterr",label:"Aterramento",type:"check",v:p.aterr},{k:"nota",label:"Observação",type:"area",v:p.nota}],v=>{Object.assign(p,v);if(isNew){p.fotos=[];S.pontos.push(p)}selId=p.id;selSeg=null;touch();renderPins();showCard();renderStats()});
 }
 
+/* planta do orçamento do negócio → obra (auto=true: vigente, 1ª planta, sem perguntar) */
+async function puxarPlantaOrc(auto,limpar){
+  if(!assetsNs||!(S.obra&&S.obra.negocio))return false;
+  const O=DB.sb.schema("orcarede"),nid=S.obra.negocio,COLS="id,titulo,versao,vigente,pasta_id,planta_url,planta_w,planta_h,escala_m_por_unid";
+  const [r1,rp]=await Promise.all([O.from("orcamentos").select(COLS).eq("negocio_id",nid),O.from("pastas").select("id").eq("negocio_id",nid)]);
+  let L=r1.data||[];const pids=(rp.data||[]).map(x=>x.id);if(pids.length){const r2=await O.from("orcamentos").select(COLS).in("pasta_id",pids);(r2.data||[]).forEach(o=>{if(!L.some(x=>x.id===o.id))L.push(o)})}
+  const ids=L.map(o=>o.id);const pl=ids.length?((await O.from("orc_plantas").select("orcamento_id,nome,ordem,planta_url,planta_w,planta_h,escala_m_por_unid").in("orcamento_id",ids)).data||[]):[];
+  const OP=[];L.sort((a,b)=>(b.vigente-a.vigente)||(b.versao-a.versao)).forEach(o=>{const ps=pl.filter(p=>p.orcamento_id===o.id&&p.planta_url).sort((a,b)=>a.ordem-b.ordem);
+    if(ps.length)ps.forEach(p=>OP.push({t:`${o.titulo} · v${o.versao}${o.vigente?" (vigente)":""} · ${p.nome||"planta"}`,u:p.planta_url,w:p.planta_w,h:p.planta_h,e:p.escala_m_por_unid}));
+    else if(o.planta_url)OP.push({t:`${o.titulo} · v${o.versao}${o.vigente?" (vigente)":""}`,u:o.planta_url,w:o.planta_w,h:o.planta_h,e:o.escala_m_por_unid})});
+  if(!OP.length){if(!auto)toast("Nenhum orçamento deste negócio tem planta.");return false}
+  let k=0;if(!auto&&OP.length>1){const t=prompt("Qual planta usar?\n\n"+OP.map((o,i)=>(i+1)+") "+o.t).join("\n"),"1");if(t==null)return false;k=(+t||1)-1;if(!OP[k])return false}
+  const o=OP[k];const mm=String(o.u).match(/^storage:(.+)$/)||String(o.u).match(/\/object\/(?:public|sign)\/negocios\/([^?]+)/);let url=o.u;
+  if(mm){const {data,error}=await DB.sb.storage.from("negocios").createSignedUrl(decodeURIComponent(mm[1]),600);if(error)throw error;url=data.signedUrl}
+  const blob=await (await fetch(url)).blob();const r=await assetsNs.upload(blob);
+  let W=o.w,H=o.h;if(!W||!H){const im=new Image();im.src=URL.createObjectURL(blob);await im.decode();W=im.naturalWidth;H=im.naturalHeight}
+  S.mapUrl=r.url;S.mapW=W;S.mapH=H;if(+o.e>0)S.pxm=1/(+o.e);S.plantaOrc=o.t;
+  if(limpar){S.pontos=[];S.redes=[];selId=null;selSeg=null}
+  setMapImg(S.mapUrl);fit();touch();renderAll();return true;
+}
 /* ---------- trocar planta (PDF ou imagem) ---------- */
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("script"));document.head.appendChild(s)})}
 let pdfReady=null;
@@ -911,24 +931,8 @@ function plantaDialog(){
   const cv=$("#pCv",m),sel=$("#pSel",m),msg=$("#pMsg",m);let k=1,isPdf=false,pdf=null,R=null;
   $("#pCancel",m).onclick=()=>m.remove();
   ($("#pOrc",m)||{}).onclick=async()=>{const b=$("#pOrc",m);b.disabled=true;b.textContent="Buscando…";
-    try{const O=DB.sb.schema("orcarede"),nid=S.obra.negocio;
-      const [r1,rp]=await Promise.all([O.from("orcamentos").select("id,titulo,versao,vigente,pasta_id,planta_url,planta_w,planta_h,escala_m_por_unid,criado_em").eq("negocio_id",nid),O.from("pastas").select("id").eq("negocio_id",nid)]);
-      let L=r1.data||[];const pids=(rp.data||[]).map(x=>x.id);if(pids.length){const r2=await O.from("orcamentos").select("id,titulo,versao,vigente,pasta_id,planta_url,planta_w,planta_h,escala_m_por_unid,criado_em").in("pasta_id",pids);(r2.data||[]).forEach(o=>{if(!L.some(x=>x.id===o.id))L.push(o)})}
-      const ids=L.map(o=>o.id);const pl=ids.length?((await O.from("orc_plantas").select("orcamento_id,nome,ordem,planta_url,planta_w,planta_h,escala_m_por_unid").in("orcamento_id",ids)).data||[]):[];
-      const OP=[];L.sort((a,b)=>(b.vigente-a.vigente)||(b.versao-a.versao)).forEach(o=>{const ps=pl.filter(p=>p.orcamento_id===o.id&&p.planta_url).sort((a,b)=>a.ordem-b.ordem);
-        if(ps.length)ps.forEach(p=>OP.push({t:`${o.titulo} · v${o.versao}${o.vigente?" (vigente)":""} · ${p.nome||"planta"}`,u:p.planta_url,w:p.planta_w,h:p.planta_h,e:p.escala_m_por_unid}));
-        else if(o.planta_url)OP.push({t:`${o.titulo} · v${o.versao}${o.vigente?" (vigente)":""}`,u:o.planta_url,w:o.planta_w,h:o.planta_h,e:o.escala_m_por_unid})});
-      if(!OP.length){msg.textContent="Nenhum orçamento deste negócio tem planta.";b.disabled=false;b.textContent="⤓ Puxar do orçamento";return}
-      let esc0=0;if(OP.length>1){const t=prompt("Qual planta usar?\n\n"+OP.map((o,i)=>(i+1)+") "+o.t).join("\n"),"1");esc0=(+t||0)-1;if(t==null||!OP[esc0]){b.disabled=false;b.textContent="⤓ Puxar do orçamento";return}}
-      const o=OP[esc0];msg.textContent="Copiando a planta do orçamento…";
-      const mm=String(o.u).match(/^storage:(.+)$/)||String(o.u).match(/\/object\/(?:public|sign)\/negocios\/([^?]+)/);let url=o.u;
-      if(mm){const {data,error}=await DB.sb.storage.from("negocios").createSignedUrl(decodeURIComponent(mm[1]),600);if(error)throw error;url=data.signedUrl}
-      const blob=await (await fetch(url)).blob();const r=await assetsNs.upload(blob);
-      let W=o.w,H=o.h;if(!W||!H){const im=new Image();im.src=URL.createObjectURL(blob);await im.decode();W=im.naturalWidth;H=im.naturalHeight}
-      S.mapUrl=r.url;S.mapW=W;S.mapH=H;if(+o.e>0)S.pxm=1/(+o.e);
-      const clr=$("#pClear",m);if(clr&&clr.checked){S.pontos=[];S.redes=[];selId=null;selSeg=null}
-      setMapImg(S.mapUrl);fit();touch();renderAll();m.remove();toast("Planta do orçamento aplicada. Clique em Salvar para publicar.");
-    }catch(err){msg.textContent="Não consegui puxar a planta: "+(err&&err.message||err);b.disabled=false;b.textContent="⤓ Puxar do orçamento"}};
+    try{const clr=$("#pClear",m);const ok=await puxarPlantaOrc(false,clr&&clr.checked);if(ok){m.remove();toast("Planta do orçamento aplicada. Clique em Salvar para publicar.")}else{b.disabled=false;b.textContent="⤓ Puxar do orçamento"}}
+    catch(err){msg.textContent="Não consegui puxar a planta: "+(err&&err.message||err);b.disabled=false;b.textContent="⤓ Puxar do orçamento"}};
   async function renderPage(n){
     msg.textContent="Gerando a imagem da página…";
     const page=await pdf.getPage(n);const vp1=page.getViewport({scale:1});
@@ -1032,6 +1036,7 @@ function resizer(el,mode){
 }
 resizer($("#rzL"),"l");resizer($("#rzB"),"b");resizer($("#rzC"),"c");
 if(S.mapUrl)setMapImg(S.mapUrl);img.width=S.mapW;img.height=S.mapH;
+if(!S.mapUrl&&role==="admin"&&S.obra&&S.obra.negocio)setTimeout(async()=>{try{if(await puxarPlantaOrc(true)){await save();toast("Planta puxada do orçamento ("+S.plantaOrc+"). Para trocar, use “Trocar planta”.")}}catch(e){console.warn("planta do orçamento",e)}},600);
 
 /* ---------- salvar ---------- */
 function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}
