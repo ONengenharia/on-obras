@@ -2974,7 +2974,7 @@ async function editor(id){
       H.push({versao:PROP.versao||1,codigo:PROP.codigo,status:PROP.status,pdf_path:PROP.pdf_path||null,enviada_em:PROP.enviada_em||null,aceite:PROP.aceite||null,guardada_em:new Date().toISOString(),total:((snap.valores||{}).total)||((snap.curta||{}).total)||null,dados:snap});PROP.dados._hist=H;
       await propSalvar({versao:(PROP.versao||1)+1,status:"rascunho",codigo:rndHex(),pdf_path:null,aceite:null,enviada_em:null});PROP.dados.orc.versao=pad2(PROP.versao);await propSalvar();await propCarregar();PROP.dados=propMerge(PROP_PADRAO,PROP.dados||{});desenhaProp()}catch(e){console.error(e)}
   }
-  async function propModelosL(){try{const r=await O.from("proposta_modelos").select("id,nome,tipo,dados,criado_em").order("nome");return (r.data||[]).filter(m=>m.tipo!=="__custos")}catch(e){return[]}}
+  async function propModelosL(){try{const r=await O.from("proposta_modelos").select("id,nome,tipo,dados,criado_em").order("nome");return (r.data||[]).filter(m=>m.tipo!=="__custos"&&m.tipo!=="__grupos")}catch(e){return[]}}
   async function propModelos(){
     let L=await propModelosL();const cur=(d()._modelo||{}).id;
     const md=modal(`<h2>Modelos de proposta</h2><p class="note">O modelo traz os textos, a estrutura e as fotos. Os números continuam vindo deste orçamento. O modelo marcado com ★ é aplicado sozinho em toda proposta nova.</p>${L.length?`<div class="trl">${L.map(m=>`<label><input type="radio" name="mod" value="${m.id}" ${m.id===cur?"checked":""}><span>${(m.dados||{})._padrao?"★":""}</span><span>${esc(m.nome)}<small>${esc(m.tipo||"")}${m.id===cur?" · usado nesta proposta":""}</small></span><span style="display:flex;gap:4px"><button type="button" class="btn sm" data-mpad="${m.id}" title="${(m.dados||{})._padrao?"Deixar de ser o padrão":"Aplicar sozinho em toda proposta nova"}">${(m.dados||{})._padrao?"★ padrão":"☆ padrão"}</button><button type="button" class="btn sm" data-mren="${m.id}">Renomear</button><button type="button" class="btn sm" data-mdel="${m.id}">✕</button></span></label>`).join("")}</div>`:`<p>Ainda não há modelos salvos. Use "Salvar como modelo" nesta proposta para criar o primeiro.</p>`}
@@ -3302,7 +3302,7 @@ async function editor(id){
     if(P.materiais_ref==null&&M){P.materiais_ref=M}
     const desat=P.materiais_ref!=null&&Math.abs(P.materiais_ref-M)>0.01;
     const linha=(c,i)=>`<tr data-i="${i}"><td><input data-k="desc" value="${esc(c.desc||"")}" placeholder="descrição" aria-label="Descrição"></td>
-      <td><select data-k="grupo" aria-label="Grupo">${GRUPOS.map(g=>`<option ${g===c.grupo?"selected":""}>${g}</option>`).join("")}</select></td>
+      <td><select data-k="grupo" aria-label="Grupo">${[...new Set([...GRUPOS,...(window.__GDRE||[]),...(P.custos||[]).map(x=>x.grupo).filter(Boolean)])].map(g=>`<option ${g===c.grupo?"selected":""}>${esc(g)}</option>`).join("")}<option value="__novo">＋ Novo grupo…</option></select></td>
       <td><select data-k="tipo" aria-label="Tipo"><option value="pct" ${c.tipo==="pct"?"selected":""}>Percentual</option><option value="qv" ${c.tipo==="qv"?"selected":""}>Qtd. × valor</option><option value="mo" ${c.tipo==="mo"?"selected":""}>Pessoas × dias × diária</option></select></td>
       <td><div class="calc">${c.tipo==="pct"?`<input class="nn" data-k="pct" value="${num(c.pct,3)}" inputmode="decimal" aria-label="Percentual">% de <select data-k="base" style="width:auto" aria-label="Base">${Object.entries(BASES).map(([k,l])=>`<option value="${k}" ${k===(c.base||"servico")?"selected":""}>${l}</option>`).join("")}</select>`
         :c.tipo==="mo"?`<input class="nn" data-k="pessoas" value="${num(c.pessoas,2)}" inputmode="decimal" title="pessoas" aria-label="Pessoas"> pes. ×<input class="nn" data-k="dias" value="${num(c.dias,2)}" inputmode="decimal" title="dias" aria-label="Dias"> dias × R$<input class="nn" data-k="diaria" value="${num(c.diaria,2)}" inputmode="decimal" title="diária" aria-label="Diária" style="width:80px">`
@@ -3361,6 +3361,7 @@ async function editor(id){
       const R=calcula(M,S);if(!(R.T>0))return;P.lucro_pct=+(R.lucro/R.T*100).toFixed(8);P.materiais_ref=M;re()});
     $("#pOkRef")&&($("#pOkRef").onclick=()=>{P.materiais_ref=M;re()});
     $("#pAdd").onclick=()=>{(P.custos=P.custos||[]).push({desc:"",grupo:"Mão de obra",tipo:"mo",pessoas:1,dias:1,diaria:0});re()};
+    if(!window.__GDREok){window.__GDREok=1;O.from("proposta_modelos").select("dados").eq("tipo","__grupos").limit(1).then(r=>{const l=r.data&&r.data[0]&&r.data[0].dados&&r.data[0].dados.lista;if(l&&l.length){window.__GDRE=l;re()}})}
     if(!window.__CMODok){window.__CMODok=1;O.from("proposta_modelos").select("id,nome,dados").eq("tipo","__custos").order("nome").then(r=>{window.__CMOD=r.data||[];if((window.__CMOD||[]).length)re()})}
     $("#pSalvaMod").onclick=()=>{if(!(P.custos||[]).length){toast("Adicione custos antes de salvar o modelo.");return}const L=window.__CMOD||[];
       modal(`<h2>Salvar modelo de custos</h2><p class="note">Guarda a lista de custos (descrição, grupo, tipo e valores) para aplicar em outros orçamentos.</p><label class="fld">O que fazer<select name="alvo"><option value="">Criar modelo novo</option>${L.map(m=>`<option value="${m.id}">Atualizar “${esc(m.nome)}”</option>`).join("")}</select></label><label class="fld">Nome (modelo novo)<input name="nome" placeholder="Ex.: Rede MT rural"></label>`,async f=>{
@@ -3379,7 +3380,10 @@ async function editor(id){
       {desc:"Imposto",grupo:"Imposto",tipo:"pct",pct:10,base:"servico"},{desc:"Comissão",grupo:"Comissão",tipo:"pct",pct:5,base:"total"},{desc:"Comissão ON",grupo:"Comissão",tipo:"pct",pct:1.9,base:"servico"},
       {desc:"Mão de obra",grupo:"Mão de obra",tipo:"mo",pessoas:4,dias:5,diaria:250},{desc:"Deslocamento",grupo:"Deslocamento",tipo:"qv",qtd:1,valor:600},{desc:"Frete material",grupo:"Frete",tipo:"pct",pct:.2,base:"total"});re()};
     $$("tr[data-i]",el).forEach(tr=>{const i=+tr.dataset.i;
-      $$("[data-k]",tr).forEach(inp=>inp.onchange=()=>{const k=inp.dataset.k,c=P.custos[i];c[k]=["desc","grupo","tipo","base"].includes(k)?inp.value:pnum(inp.value);
+      $$("[data-k]",tr).forEach(inp=>inp.onchange=async()=>{const k=inp.dataset.k,c=P.custos[i];
+        if(k==="grupo"&&inp.value==="__novo"){const n=(prompt("Nome do novo grupo do DRE (ex.: Locação de máquinas):")||"").trim();if(!n){re();return}
+          const G=window.__GDRE||[];if(!G.includes(n)&&!GRUPOS.includes(n)){G.push(n);window.__GDRE=G;try{const ex=(await O.from("proposta_modelos").select("id").eq("tipo","__grupos").limit(1)).data;if(ex&&ex[0])await O.from("proposta_modelos").update({dados:{lista:G}}).eq("id",ex[0].id);else await O.from("proposta_modelos").insert({nome:"Grupos do DRE",tipo:"__grupos",dados:{lista:G}})}catch(e){}}
+          c.grupo=n;re();return}c[k]=["desc","grupo","tipo","base"].includes(k)?inp.value:pnum(inp.value);
         if(k==="tipo")Object.assign(c,inp.value==="pct"?{pct:c.pct||0,base:c.base||"servico"}:inp.value==="mo"?{pessoas:c.pessoas||1,dias:c.dias||1,diaria:c.diaria||0}:{qtd:c.qtd||1,valor:c.valor||0});re()})});
     $$("[data-del]",el).forEach(b=>b.onclick=()=>{P.custos.splice(+b.dataset.del,1);re()});
   }
