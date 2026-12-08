@@ -900,7 +900,7 @@ function plantaDialog(){
   const m=document.createElement("div");m.className="modal";
   m.innerHTML=`<div class="box wide"><h2>Trocar planta</h2>
    <p class="note">Escolha o PDF do projeto (ou uma imagem). Depois arraste sobre o desenho para selecionar só a área do mapa.</p>
-   <div class="row" style="justify-content:flex-start"><label class="btn pri" style="position:relative;overflow:hidden">Escolher arquivo<input type="file" accept="application/pdf,image/*" id="pFile" style="position:absolute;inset:0;opacity:0"></label>
+   <div class="row" style="justify-content:flex-start">${S.obra&&S.obra.negocio?`<button class="btn pri" type="button" id="pOrc" title="Usa a planta já preparada no orçamento deste negócio (com a escala)">⤓ Puxar do orçamento</button>`:""}<label class="btn" style="position:relative;overflow:hidden">Escolher arquivo<input type="file" accept="application/pdf,image/*" id="pFile" style="position:absolute;inset:0;opacity:0"></label>
    <label class="fld" id="pPageW" hidden>Página <select id="pPage"></select></label>
    <label class="fld">Escala do desenho 1:<input type="number" id="pEsc" value="1000" min="1" style="width:100px"></label></div>
    <div class="crop" id="pCrop" hidden><canvas id="pCv"></canvas><div class="sel" id="pSel" hidden></div></div>
@@ -910,6 +910,25 @@ function plantaDialog(){
   document.body.appendChild(m);
   const cv=$("#pCv",m),sel=$("#pSel",m),msg=$("#pMsg",m);let k=1,isPdf=false,pdf=null,R=null;
   $("#pCancel",m).onclick=()=>m.remove();
+  ($("#pOrc",m)||{}).onclick=async()=>{const b=$("#pOrc",m);b.disabled=true;b.textContent="Buscando…";
+    try{const O=DB.sb.schema("orcarede"),nid=S.obra.negocio;
+      const [r1,rp]=await Promise.all([O.from("orcamentos").select("id,titulo,versao,vigente,pasta_id,planta_url,planta_w,planta_h,escala_m_por_unid,criado_em").eq("negocio_id",nid),O.from("pastas").select("id").eq("negocio_id",nid)]);
+      let L=r1.data||[];const pids=(rp.data||[]).map(x=>x.id);if(pids.length){const r2=await O.from("orcamentos").select("id,titulo,versao,vigente,pasta_id,planta_url,planta_w,planta_h,escala_m_por_unid,criado_em").in("pasta_id",pids);(r2.data||[]).forEach(o=>{if(!L.some(x=>x.id===o.id))L.push(o)})}
+      const ids=L.map(o=>o.id);const pl=ids.length?((await O.from("orc_plantas").select("orcamento_id,nome,ordem,planta_url,planta_w,planta_h,escala_m_por_unid").in("orcamento_id",ids)).data||[]):[];
+      const OP=[];L.sort((a,b)=>(b.vigente-a.vigente)||(b.versao-a.versao)).forEach(o=>{const ps=pl.filter(p=>p.orcamento_id===o.id&&p.planta_url).sort((a,b)=>a.ordem-b.ordem);
+        if(ps.length)ps.forEach(p=>OP.push({t:`${o.titulo} · v${o.versao}${o.vigente?" (vigente)":""} · ${p.nome||"planta"}`,u:p.planta_url,w:p.planta_w,h:p.planta_h,e:p.escala_m_por_unid}));
+        else if(o.planta_url)OP.push({t:`${o.titulo} · v${o.versao}${o.vigente?" (vigente)":""}`,u:o.planta_url,w:o.planta_w,h:o.planta_h,e:o.escala_m_por_unid})});
+      if(!OP.length){msg.textContent="Nenhum orçamento deste negócio tem planta.";b.disabled=false;b.textContent="⤓ Puxar do orçamento";return}
+      let esc0=0;if(OP.length>1){const t=prompt("Qual planta usar?\n\n"+OP.map((o,i)=>(i+1)+") "+o.t).join("\n"),"1");esc0=(+t||0)-1;if(t==null||!OP[esc0]){b.disabled=false;b.textContent="⤓ Puxar do orçamento";return}}
+      const o=OP[esc0];msg.textContent="Copiando a planta do orçamento…";
+      const mm=String(o.u).match(/^storage:(.+)$/)||String(o.u).match(/\/object\/(?:public|sign)\/negocios\/([^?]+)/);let url=o.u;
+      if(mm){const {data,error}=await DB.sb.storage.from("negocios").createSignedUrl(decodeURIComponent(mm[1]),600);if(error)throw error;url=data.signedUrl}
+      const blob=await (await fetch(url)).blob();const r=await assetsNs.upload(blob);
+      let W=o.w,H=o.h;if(!W||!H){const im=new Image();im.src=URL.createObjectURL(blob);await im.decode();W=im.naturalWidth;H=im.naturalHeight}
+      S.mapUrl=r.url;S.mapW=W;S.mapH=H;if(+o.e>0)S.pxm=1/(+o.e);
+      const clr=$("#pClear",m);if(clr&&clr.checked){S.pontos=[];S.redes=[];selId=null;selSeg=null}
+      setMapImg(S.mapUrl);fit();touch();renderAll();m.remove();toast("Planta do orçamento aplicada. Clique em Salvar para publicar.");
+    }catch(err){msg.textContent="Não consegui puxar a planta: "+(err&&err.message||err);b.disabled=false;b.textContent="⤓ Puxar do orçamento"}};
   async function renderPage(n){
     msg.textContent="Gerando a imagem da página…";
     const page=await pdf.getPage(n);const vp1=page.getViewport({scale:1});
