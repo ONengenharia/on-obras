@@ -3309,7 +3309,7 @@ async function editor(id){
         :c.tipo==="cx"?`<input class="nn" data-k="qtd" value="${num(c.qtd,3)}" inputmode="decimal" title="${esc(c.f1||"")}"> ${esc(c.f1||"")} ×${c.f2?`<input class="nn" data-k="qtd2" value="${num(c.qtd2,3)}" inputmode="decimal" title="${esc(c.f2)}"> ${esc(c.f2)} ×`:""} R$<input class="nn" data-k="valor" value="${num(c.valor,2)}" inputmode="decimal" style="width:90px" title="${esc(c.fv||"")}">${c.fv?` <small class="note">${esc(c.fv)}</small>`:""}`:`<input class="nn" data-k="qtd" value="${num(c.qtd,3)}" inputmode="decimal" aria-label="Quantidade"> × R$<input class="nn" data-k="valor" value="${num(c.valor,2)}" inputmode="decimal" aria-label="Valor" style="width:90px">`}</div></td>
       <td class="n">${brl(R.L[i].v)}</td><td class="n">${R.S?pct(R.L[i].v/R.S*100):"—"}</td><td><button class="xb" data-del="${i}" title="Remover">×</button></td></tr>`;
     if(T0P==null)T0P=R.T;
-    el.innerHTML=`<div class="wrap2">
+    el.innerHTML=`<div class="wrap2 wide3">
      ${P.travado?`<div class="lockbar">🔒 Precificação travada por <b>${esc(P.travado_nome||"—")}</b> em ${P.travado_em?new Date(P.travado_em).toLocaleString("pt-BR"):"—"}. Os valores não podem ser alterados até destravar.</div>`:""}
      ${painelPreco(R)}
      ${desat?`<div class="warnbar"><span>Os materiais mudaram desde a última precificação: eram ${brl(P.materiais_ref)}, agora são ${brl(M)}. Os valores abaixo já usam o total atual.</span><button class="btn sm" id="pOkRef">Ciente</button></div>`:""}
