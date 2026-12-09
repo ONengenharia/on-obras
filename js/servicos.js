@@ -255,11 +255,13 @@ function soft(){const a=document.activeElement;if(a&&$("#main").contains(a)&&/IN
 
 /* ───────── telas ───────── */
 const VIEW={};
+const CELULAR=matchMedia("(max-width:700px)");
+CELULAR.addEventListener("change",()=>soft());
 function barras(meses,lista){
- const W=720,H=220,L=46,B=24,T=18,bw=(W-L)/meses.length;
+ const W=CELULAR.matches?360:720,H=220,L=46,B=24,T=18,bw=(W-L)/meses.length;
  const us=S.un?[S.un]:Object.keys(UN);
  const val=(m,u)=>sum(lista.filter(o=>o.un===u&&o.concluidoEm.slice(0,7)===m),total);
- const mx=Math.max(1,...meses.map(m=>sum(us,u=>val(m,u))))*1.12, y=v=>(H-B-T)*v/mx;
+ const mx=(Math.max(0,...meses.map(m=>sum(us,u=>val(m,u))))||1000)*1.12, y=v=>(H-B-T)*v/mx;
  let g=[0,.5,1].map(f=>`<line x1="${L}" x2="${W}" y1="${H-B-y(mx*f)}" y2="${H-B-y(mx*f)}" stroke="var(--line)"/><text x="${L-6}" y="${H-B-y(mx*f)+4}" text-anchor="end">${curto(mx*f)}</text>`).join("");
  meses.forEach((m,i)=>{let base=H-B;const x=L+i*bw+bw*.2,w=bw*.6,seg=us.map(u=>[u,val(m,u)]).filter(s=>s[1]>0),tt=sum(seg,s=>s[1]);
   seg.forEach(([u,v],j)=>{const h=Math.max(1,y(v)),top=base-h,rr=j===seg.length-1?Math.min(4,h):0;
@@ -310,7 +312,7 @@ VIEW.orcamentos=()=>{
  const O=orcs().filter(o=>(!S.st||(S.st==="areceber"?o.status==="concluido"&&!o.pagoEm:o.status===S.st))&&(!q||(o.num+" "+cli(o.cli).nome+" "+cli(o.cli).cidade+" "+o.titulo).toLowerCase().includes(q))).sort((a,b)=>b.num.localeCompare(a.num));
  return `<div class="head"><h1>Orçamentos</h1><span class="mu">${O.length} · ${brl(sum(O.filter(o=>o.status!=="recusado"),total))}</span><span class="sp"></span><button class="btn p" data-a="novoorc">+ Novo orçamento</button></div>
  <div class="row"><input data-f="busca" placeholder="Cliente, cidade ou número" value="${esc(S.busca)}" style="flex:1;min-width:200px"><div class="seg">${[["","Todos"],...Object.entries(ST).map(([k,v])=>[k,v[0]]),["areceber","A receber"]].map(([k,n])=>`<button data-a="st" data-v="${k}" class="${S.st===k?"on":""}">${n}</button>`).join("")}</div></div>
- <div class="box scroll" id="lista"><table><tr><th>Orçamento</th><th>Tipo</th><th class="n">Valor</th><th>Situação</th><th>Vendedor</th><th>Criado</th></tr>${O.map(o=>linhaOrc(o,`<td>${tagSt(o.status)}${o.status==="concluido"&&!o.pagoEm?' <span class="tag warn">não pago</span>':""}</td><td>${esc(pessoa(o.vendedor))}</td><td>${fdata(o.criado)}</td>`)).join("")}</table></div>`;
+ <div class="box scroll" id="lista"><table class="lc lc-orc"><tr><th>Orçamento</th><th>Tipo</th><th class="n">Valor</th><th>Situação</th><th>Vendedor</th><th>Criado</th></tr>${O.map(o=>linhaOrc(o,`<td>${tagSt(o.status)}${o.status==="concluido"&&!o.pagoEm?' <span class="tag warn">não pago</span>':""}</td><td>${esc(pessoa(o.vendedor))}</td><td>${fdata(o.criado)}</td>`)).join("")}</table></div>`;
 };
 
 const mini=(o,d)=>{const ds=diasDe(o);return `<button class="card" draggable="true" data-drag="${esc(o.id)}" data-a="${adm()||eu().papel==="vendedor"?"agendar":"os"}" data-id="${esc(o.id)}" style="--c:${UN[o.un][1]}"><b>${o.status==="concluido"?"✓ ":""}${esc(cli(o.cli).nome)}</b><span class="mu">${esc(cli(o.cli).cidade)}${ds.length>1&&d?` · dia ${ds.indexOf(d)+1}/${ds.length}`:""}</span></button>`};
@@ -320,6 +322,7 @@ VIEW.agenda=()=>{
  <section class="box"><h2>A agendar (${fila.length}) <small class="mu">toque para marcar data, ou arraste para o dia</small></h2><div class="row">${fila.map(o=>`<div style="width:190px">${mini(o)}</div>`).join("")||'<span class="mu">Nenhum serviço esperando data.</span>'}</div></section>`;
  if(S.agenda==="semana"){
   const seg=add(S.ref,-((ref.getDay()+6)%7)), ds=Array.from({length:6},(_,i)=>add(seg,i));
+  if(CELULAR.matches)return head+ds.map(d=>{const l=O.filter(o=>diasDe(o).includes(d));return `<section class="box dia ${d===HOJE?"hoje":""}"><h2>${dt(d).toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"2-digit"})}</h2>${l.map(o=>`<div>${mini(o,d)}<small class="mu">${esc(equipe(o.equipe))}</small></div>`).join("")||'<small class="mu">livre</small>'}</section>`}).join("");
   return head+`<div class="cal"><div class="h">Equipe</div>${ds.map(d=>`<div class="h">${dt(d).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"})}</div>`).join("")}${all("eq").map(e=>`<div><b>${esc(e.nome)}</b><small class="mu">${e.membros.map(pessoa).map(esc).join(", ")}</small></div>`+ds.map(d=>{const c=O.filter(o=>o.equipe===e.id&&diasDe(o).includes(d));return `<div class="${d===HOJE?"today":""}" data-drop="agenda" data-eq="${esc(e.id)}" data-v="${d}">${c.map(o=>mini(o,d)).join("")}${c.length>3?'<span class="tag bad">dia lotado</span>':""}</div>`}).join("")).join("")}</div>`;
  }
  const m=S.ref.slice(0,7), ini=add(m+"-01",-((dt(m+"-01").getDay()+6)%7));
@@ -344,14 +347,14 @@ VIEW.clientes=()=>{
  const q=S.busca.toLowerCase(), C=all("cli").filter(c=>!q||(c.nome+" "+c.cidade+" "+c.tel).toLowerCase().includes(q)).sort((a,b)=>a.nome.localeCompare(b.nome));
  return `<div class="head"><h1>Clientes</h1><span class="mu">${C.length}</span><span class="sp"></span><label class="btn" style="display:inline-block;color:var(--ink);cursor:pointer">Importar CSV<input type="file" accept=".csv,text/csv" data-imp hidden></label><button class="btn p" data-a="cli">+ Novo cliente</button></div>
  <input data-f="busca" placeholder="Nome, cidade ou telefone" value="${esc(S.busca)}">
- <div class="box scroll" id="lista"><table><tr><th>Cliente</th><th>Cidade</th><th>Telefone</th><th>Usina</th><th class="n">Serviços</th><th class="n">Total vendido</th><th>GPS</th></tr>${C.slice(0,200).map(c=>{const o=all("orc").filter(o=>o.cli===c.id&&ativo(o));return `<tr data-a="cli" data-id="${esc(c.id)}"><td><b>${esc(c.nome)}</b><br><small class="mu">${esc(c.tipo)}</small></td><td>${esc(c.cidade)}</td><td>${esc(c.tel)}</td><td>${c.kwp?esc(c.kwp)+" kWp":"—"}</td><td class="n">${o.length}</td><td class="n">${brl(sum(o,total))}</td><td>${c.lat?'<span class="tag ok">✓</span>':'<span class="tag warn">falta</span>'}</td></tr>`}).join("")}</table></div>
+ <div class="box scroll" id="lista"><table class="lc lc-cli"><tr><th>Cliente</th><th>Cidade</th><th>Telefone</th><th>Usina</th><th class="n">Serviços</th><th class="n">Total vendido</th><th>GPS</th></tr>${C.slice(0,200).map(c=>{const o=all("orc").filter(o=>o.cli===c.id&&ativo(o));return `<tr data-a="cli" data-id="${esc(c.id)}"><td><b>${esc(c.nome)}</b><br><small class="mu">${esc(c.tipo)}</small></td><td>${esc(c.cidade)}</td><td>${esc(c.tel)}</td><td>${c.kwp?esc(c.kwp)+" kWp":"—"}</td><td class="n">${o.length}</td><td class="n">${brl(sum(o,total))}</td><td>${c.lat?'<span class="tag ok">✓</span>':'<span class="tag warn">falta</span>'}</td></tr>`}).join("")}</table></div>
  <small class="mu">CSV com cabeçalho: nome;telefone;cidade;endereco;latitude;longitude</small>`;
 };
 
 let MAPA=null, VISTA=null;
 function desenhaMapa(){
  const el=$("#lmapa");if(!el||!window.L)return;
- const P=pontosMapa().filter(o=>!S.mapaOff[stMapa(o)]).map(o=>({o,c:cli(o.cli)})).filter(x=>comLocal(x.c));
+ const P=pontosMapa().filter(o=>!S.mapaOff[stMapa(o)]).map(o=>({o,c:localDe(o)})).filter(x=>comLocal(x.c));
  MAPA=L.map(el);
  const ruas=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(MAPA);
  const sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri"});
@@ -376,7 +379,7 @@ VIEW.mapa=()=>{
  <div class="row">${MST.map(([k,n,c])=>`<button class="chipm ${S.mapaOff[k]?"off":""}" data-a="mst" data-v="${k}" aria-pressed="${!S.mapaOff[k]}">${icone("servicos",c,k==="concluido")}${n} · ${todos.filter(o=>stMapa(o)===k).length}</button>`).join("")}<span class="mu">borda vermelha = atrasada</span></div>
  <div class="box"><div id="lmapa"></div><small class="mu">● serviço · ◆ instalação solar. Só aparece quem tem localização marcada. Sem sinal, o fundo do mapa não carrega.</small></div>
  <div class="box"><div class="head"><h2 style="margin:0">Logística por cidade</h2><span class="sp"></span>${R?`<a class="btn p s" target="_blank" rel="noopener" href="${R.url}">Abrir roteiro no Google Maps (${R.n} paradas)</a>`:""}</div>${R&&R.sobra?`<small class="mu">O roteiro leva até 10 paradas; ficaram ${R.sobra} de fora. Filtre por equipe.</small>`:""}
- <div class="scroll"><table>${Object.entries(porCidade).sort((a,b)=>b[1].length-a[1].length).map(([cidade,a])=>`<tr><th colspan="3">${esc(cidade)} · ${a.length}</th></tr>`+a.map(o=>{const c=cli(o.cli),st=MST.find(m=>m[0]===stMapa(o));return `<tr data-a="os" data-id="${esc(o.id)}"><td><b>${esc(c.nome)}</b><br><small class="mu">${esc(o.titulo)}${o.data?" · "+fdata(o.data):""}</small></td><td><span class="row">${icone(o.un,st[2],st[0]==="concluido")}${st[1]}${atrasada(o)?' <span class="tag bad">atrasada</span>':""}</span></td><td class="n">${comLocal(c)?`<a class="btn s" target="_blank" rel="noopener" href="${rotaURL(c)}">Rota</a>`:`<button class="btn s" data-a="cli" data-id="${esc(c.id)}">Marcar local</button>`}</td></tr>`}).join("")).join("")||'<tr><td class="mu">Nada com esses filtros.</td></tr>'}</table></div></div>`;
+ <div class="scroll"><table>${Object.entries(porCidade).sort((a,b)=>b[1].length-a[1].length).map(([cidade,a])=>`<tr><th colspan="3">${esc(cidade)} · ${a.length}</th></tr>`+a.map(o=>{const c=localDe(o),st=MST.find(m=>m[0]===stMapa(o));return `<tr data-a="os" data-id="${esc(o.id)}"><td><b>${esc(c.nome)}</b><br><small class="mu">${esc(o.titulo)}${o.data?" · "+fdata(o.data):""}</small></td><td><span class="row">${icone(o.un,st[2],st[0]==="concluido")}${st[1]}${atrasada(o)?' <span class="tag bad">atrasada</span>':""}</span></td><td class="n">${comLocal(c)?`<a class="btn s" target="_blank" rel="noopener" href="${rotaURL(c)}">Rota</a>`:`<button class="btn s" data-a="cli" data-id="${esc(c.id)}">Marcar local</button>`}</td></tr>`}).join("")).join("")||'<tr><td class="mu">Nada com esses filtros.</td></tr>'}</table></div></div>`;
 };
 const rotaURL=c=>`https://www.google.com/maps/dir/?api=1&destination=${(+c.lat).toFixed(6)},${(+c.lng).toFixed(6)}`;
 
@@ -429,13 +432,14 @@ VIEW.fila=()=>{
 /* ───────── gavetas (formulários) ───────── */
 let D=null; // {tipo, obj}
 function abrir(tipo,obj,extra={}){D={tipo,obj,base:clone(obj),...extra};desenha();if(tipo==="orc"&&D.novo){D.fotos=[];desenha()}else if(tipo==="os"||tipo==="orc"){const alvo=D;fotos(obj.id).then(f=>{if(D===alvo){D.fotos=f;desenha()}})}}
-function fechar(){if(D&&D.pend?.length&&S.arma!=="sair"){S.arma="sair";toast("Os anexos só são guardados ao Salvar. Toque de novo para descartar.");setTimeout(()=>S.arma="",4000);return}if(GRAV)GRAV.stop();D=null;$("#drawer").hidden=true;$("#drawer").innerHTML="";render()}
+function fechar(){if(D&&D.pend?.length&&S.arma!=="sair"){S.arma="sair";toast("Os anexos só são guardados ao Salvar. Toque de novo para descartar.");setTimeout(()=>S.arma="",4000);return}if(GRAV)GRAV.stop();if(PICK){PICK.remove();PICK=null}D=null;$("#drawer").hidden=true;$("#drawer").innerHTML="";render()}
 function desenha(){
  const el=$("#drawer"),y=el.querySelector(".db")?.scrollTop||0;
  const[t,b,f]=FORM[D.tipo](D.obj);
  el.innerHTML=`<div class="back" data-a="fechar"></div><div class="draw" role="dialog" aria-modal="true"><div class="dh"><h1>${t}</h1><button class="btn s" data-a="fechar">Fechar</button></div><div class="db">${b}</div>${f?`<div class="df">${f}</div>`:""}</div>`;
  el.hidden=false;el.querySelector(".db").scrollTop=y;
  const cv=el.querySelector("canvas.sig");if(cv)assinatura(cv);
+ mapaPicker();
 }
 const FORM={};
 const fld=(lab,k,v,attr="")=>`<label>${lab}<input data-d="${k}" value="${esc(v)}" ${attr}></label>`;
@@ -444,7 +448,7 @@ const selUn=v=>`<label>Tipo de serviço<select data-d="un">${opts(Object.entries
 FORM.orc=o=>{
  const trava=!["rascunho","aprovacao"].includes(o.status)&&!pode("aprovar");
  const b=`<div class="row">${tagSt(o.status)}<span class="mono">${esc(o.num||"novo")}</span>${o.pagoEm?`<span class="tag ok">pago em ${fdata(o.pagoEm)}</span>`:""}</div>
- ${comboCli(o.cli)}
+ <div class="cols"><div>${comboCli(o.cli)}
  <div class="g2">${selUn(o.un)}<label>Vendedor<select data-d="vendedor">${opts(all("pes").map(p=>[p.id,p.nome]),o.vendedor)}</select></label></div>
  ${fld("Título do serviço","titulo",o.titulo,'placeholder="Ex.: Limpeza e revisão de 24 módulos"')}
  <div class="sec"><h2>Itens</h2>${o.itens.length?'<div class="item mu"><small>Descrição</small><small>Qtd</small><small>Un.</small><small>Unitário</small><small class="n">Total</small><span></span></div>':""}${o.itens.map((i,n)=>`<div class="item"><input data-it="${n}" data-k="n" value="${esc(i.n)}" aria-label="Descrição"><input data-it="${n}" data-k="q" type="number" min="0" step="any" value="${i.q}" aria-label="Quantidade"><input data-it="${n}" data-k="u" value="${esc(i.u||"UN")}" aria-label="Unidade"><input data-it="${n}" data-k="p" type="number" min="0" step="any" value="${i.p}" aria-label="Valor unitário"><span class="n" data-tot="${n}">${brl(i.q*i.p)}</span><button class="btn s d" data-a="itdel" data-v="${n}" aria-label="Remover">✕</button></div>`).join("")}
@@ -452,8 +456,9 @@ FORM.orc=o=>{
  <div class="g2">${fld("Desconto (R$)","desc",o.desc,'type="number" min="0" step="any"')}<div class="kpi"><span>Total</span><b id="tot">${brl(total(o))}</b></div></div></div>
  <div class="g2">${fld("Pagamento","pag",o.pag)}${fld("Validade (dias)","validade",o.validade,'type="number"')}<label>Prioridade<select data-d="prio">${opts([["","Sem prioridade"],["media","Média"],["alta","Alta"]],o.prio)}</select></label></div>
  ${(o.matExec||[]).length?`<div class="sec"><h2>Materiais usados na execução</h2>${o.matExec.map(m=>`<div class="row" style="justify-content:space-between"><span>${esc(m.n)} × ${m.q}</span><span>${brl(m.q*m.p)}</span></div>`).join("")}<small class="mu">já somados no total</small></div>`:""}
+ </div><div>${blocoLocal(o,!trava)}
  <label>Observações / pedido do cliente<textarea data-d="obs">${esc(o.obs)}</textarea></label>
- ${secaoAnexos(o,!trava)}`;
+ ${secaoAnexos(o,!trava)}</div></div>`;
  let f="";
  if(!trava)f+=`<button class="btn p" data-a="osalvar">Salvar</button>`;
  if(o.status==="rascunho")f+=`<button class="btn" data-a="ostatus" data-v="aprovacao">Enviar para aprovação</button>`;
@@ -469,12 +474,12 @@ FORM.orc=o=>{
 FORM.agendar=o=>[`Agendar · ${esc(cli(o.cli).nome)}`,`<p>${esc(o.titulo)} ${tagUn(o.un)}</p><div class="g2"><label>Equipe<select data-d="equipe">${opts([["","— escolha —"],...all("eq").map(e=>[e.id,e.nome])],o.equipe)}</select></label>${fld("Data de início","data",o.data,'type="date"')}${fld("Duração (dias úteis)","dias",o.dias,'type="number" min="1" max="60"')}</div>`,`<button class="btn p" data-a="agsalvar">Salvar na agenda</button>${o.data?'<button class="btn d" data-a="agtirar">Tirar da agenda</button>':""}<button class="btn" data-a="os" data-id="${esc(o.id)}">Ver OS</button>`];
 
 FORM.os=o=>{
- const c=cli(o.cli), ro=o.status==="concluido"||eu().papel==="vendedor", ab=aberta(o), F=D.fotos;
+ const c=localDe(o), ro=o.status==="concluido"||eu().papel==="vendedor", ab=aberta(o), F=D.fotos;
  const lista=CHECK[o.un].map((t,i)=>`<label class="chk"><input type="checkbox" data-chk="${i}" ${o.check[i]?"checked":""} ${ro?"disabled":""}>${t}</label>`).join("");
  const grupo=(k,n)=>`<div><div class="row" style="justify-content:space-between"><b>${n}</b>${ro?"":`<label class="btn s" style="display:inline-block;color:var(--ink);cursor:pointer">📷 Adicionar<input type="file" accept="image/*" data-foto="${k}" multiple hidden></label>`}</div><div class="ths">${F?F.filter(f=>f.fase===k&&/^data:image\//.test(f.data)).map(f=>`<div class="th"><img src="${esc(f.data)}" alt="Foto ${n}">${ro?"":`<button data-a="fdel" data-id="${esc(f.id)}" aria-label="Apagar foto">✕</button>`}</div>`).join("")||'<small class="mu">sem fotos</small>':'<small class="mu">carregando…</small>'}</div></div>`;
  const falta=[!(o.sessoes||[]).length&&"registrar o horário",ab&&"encerrar o horário aberto",!o.assin&&"assinatura do cliente"].filter(Boolean);
  const b=`<div class="row">${tagSt(o.status)}${tagUn(o.un)}<span class="mono">${esc(o.num)}</span></div>
- <div class="sec"><b>${esc(c.nome)}</b><span class="mu">${esc([c.end,c.cidade].filter(Boolean).join(" · "))} · ${esc(c.tel)}</span><div class="row">${c.lat?`<a class="btn s" target="_blank" rel="noopener" href="${rotaURL(c)}">Abrir rota</a>`:`<button class="btn s" data-a="cli" data-id="${esc(c.id)}">Marcar localização</button>`}<span>${o.data?"Agendada "+fdata(o.data)+" · "+esc(equipe(o.equipe)):"Sem data"}</span></div><div>${o.itens.map(i=>`<div>• ${esc(i.n)} <span class="mu">× ${i.q}</span></div>`).join("")}</div>${o.obs?`<small>${esc(o.obs)}</small>`:""}</div>
+ <div class="sec"><b>${esc(c.nome)}</b><span class="mu">${esc([c.end,c.cidade].filter(Boolean).join(" · "))} · ${esc(c.tel)}</span><div class="row">${comLocal(c)?`<a class="btn s" target="_blank" rel="noopener" href="${rotaURL(c)}">Abrir rota</a>`:`<button class="btn s" data-a="cli" data-id="${esc(c.id)}">Marcar localização</button>`}<span>${o.data?"Agendada "+fdata(o.data)+" · "+esc(equipe(o.equipe)):"Sem data"}</span></div><div>${o.itens.map(i=>`<div>• ${esc(i.n)} <span class="mu">× ${i.q}</span></div>`).join("")}</div>${o.obs?`<small>${esc(o.obs)}</small>`:""}</div>
  <div class="sec"><h2>Horário em campo</h2><div class="clock" id="clock"></div>${ro?"":ab?'<button class="btn big d" data-a="fim">■ Encerrar horário</button>':'<button class="btn big p" data-a="ini">▶ Abrir horário no local</button>'}<table>${(o.sessoes||[]).map(s=>`<tr><td>${new Date(s.ini).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})} → ${s.fim?new Date(s.fim).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"em aberto"}</td><td>${esc(pessoa(s.quem))}</td><td>${s.lat?`<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${(+s.lat).toFixed(6)},${(+s.lng).toFixed(6)}">📍 GPS</a>`:'<span class="mu">sem GPS</span>'}</td></tr>`).join("")}</table></div>
  ${D.fotos&&junta(D.fotos).length?secaoAnexos(o,false):""}
  <div class="sec"><h2>Checklist</h2>${lista}</div>
@@ -489,8 +494,8 @@ FORM.os=o=>{
 
 FORM.cli=c=>{
  const h=all("orc").filter(o=>o.cli===c.id);
- return[D.novo?"Novo cliente":"Cliente",`<div class="g2">${fld("Nome *","nome",c.nome)}${fld("Telefone / WhatsApp","tel",c.tel,'inputmode="tel"')}${fld("Cidade","cidade",c.cidade)}${fld("Endereço","end",c.end)}<label>Tipo<select data-d="tipo">${opts(["Residencial","Comercial","Rural","Industrial"].map(x=>[x,x]),c.tipo)}</select></label>${fld("Usina solar (kWp)","kwp",c.kwp||"",'type="number" step="any"')}${fld("Usina instalada em","instalado",c.instalado,'type="date"')}</div>
- <div class="sec"><h2>Localização do serviço</h2><span>${c.lat?`📍 ${(+c.lat).toFixed(5)}, ${(+c.lng).toFixed(5)} · <a target="_blank" rel="noopener" href="${rotaURL(c)}">abrir no Maps</a>`:'<span class="mu">ainda sem coordenada</span>'}</span><button class="btn" data-a="gps">📡 Usar minha localização</button><label>Ou cole a coordenada ou o link longo do Google Maps<input data-coord placeholder="-28.62700, -53.09000"></label></div>
+ return[D.novo?"Novo cliente":"Cliente",`<div class="g2">${fld("Nome *","nome",c.nome)}${fld("Telefone / WhatsApp","tel",c.tel,'inputmode="tel"')}${fld("Cidade","cidade",c.cidade)}<label>Tipo<select data-d="tipo">${opts(["Residencial","Comercial","Rural","Industrial"].map(x=>[x,x]),c.tipo)}</select></label>${fld("Usina solar (kWp)","kwp",c.kwp||"",'type="number" step="any"')}${fld("Usina instalada em","instalado",c.instalado,'type="date"')}</div>
+ ${blocoLocal(c,true)}
  ${h.length?`<div class="sec"><h2>Histórico</h2><table>${h.map(o=>`<tr data-a="orc" data-id="${esc(o.id)}"><td class="mono">${esc(o.num)}</td><td>${esc(o.titulo)}</td><td>${tagSt(o.status)}</td><td class="n">${brl(total(o))}</td></tr>`).join("")}</table></div>`:""}`,
  `<button class="btn p" data-a="csalvar">Salvar cliente</button>${D.novo?"":`<button class="btn" data-a="novoorc" data-v="${esc(c.id)}">Novo orçamento</button>${pode("excluir")?'<button class="btn d" data-a="cdel">Excluir cliente</button>':""}`}`];
 };
@@ -500,13 +505,14 @@ FORM.lead=l=>[D.novo?"Nova oportunidade":"Oportunidade",`${comboCli(l.cli)}<div 
 /* ───────── criação ───────── */
 function novoOrc(x={}){
  const a=HOJE.slice(0,4),n=Math.max(0,...all("orc").map(o=>+o.num.split("-")[2]||0))+1;
- abrir("orc",{id:uid(),num:`SRV-${a}-${String(n).padStart(4,"0")}`,cli:"",un:S.un||"servicos",titulo:"",itens:[],desc:0,pag:"À vista",validade:30,status:"rascunho",vendedor:eu().id,criado:HOJE,prio:"",obs:"",etapa:"contato",equipe:"",data:"",dias:1,sessoes:[],check:[],relato:"",assin:"",assinNome:"",aprovadoEm:"",concluidoEm:"",pagoEm:"",...x},{novo:true});
+ abrir("orc",{id:uid(),num:`SRV-${a}-${String(n).padStart(4,"0")}`,cli:"",un:S.un||"servicos",titulo:"",itens:[],desc:0,pag:"À vista",validade:30,status:"rascunho",end:"",lat:null,lng:null,vendedor:eu().id,criado:HOJE,prio:"",obs:"",etapa:"contato",equipe:"",data:"",dias:1,sessoes:[],check:[],relato:"",assin:"",assinNome:"",aprovadoEm:"",concluidoEm:"",pagoEm:"",...x},{novo:true});
 }
 const novoCli=(volta)=>abrir("cli",{id:uid(),nome:"",tel:"",cidade:"",end:"",tipo:"Residencial",kwp:0,instalado:"",lat:null,lng:null},{novo:true,volta});
 const novoLead=(x={})=>({id:uid(),cli:"",un:S.un||"servicos",valor:0,etapa:"novo",vendedor:eu().id,prox:add(HOJE,2),nota:"",...x});
 function salvaOrc(){
  const o=D.obj;if(!o.cli){toast("Escolha o cliente");return false}if(!o.itens.length){toast("Adicione ao menos um item");return false}
- if(!o.titulo)o.titulo=o.itens[0].n;save("orc",o);D.novo=false;(D.pend||[]).forEach(saveFoto);D.pend=[];return true;
+ if(!o.titulo)o.titulo=o.itens[0].n;save("orc",o);
+ const c=get("cli",o.cli);if(c&&comLocal(o)&&!comLocal(c))save("cli",{...clone(c),lat:o.lat,lng:o.lng,end:c.end||o.end||""});D.novo=false;(D.pend||[]).forEach(saveFoto);D.pend=[];return true;
 }
 const salvaOS=()=>save("orc",D.obj);
 
@@ -528,7 +534,12 @@ const A={
  csv:()=>{const{O}=producao();copiar("numero;cliente;tipo;equipe;concluido;horas;valor;pago\n"+O.map(o=>[o.num,cli(o.cli).nome,UN[o.un][0],equipe(o.equipe),fdata(o.concluidoEm),horas(o).toFixed(2).replace(".",","),total(o).toFixed(2).replace(".",","),o.pagoEm?"sim":"não"].map(x=>String(x).replace(/;/g,",").replace(/^[=+\-@]/,"'$&")).join(";")).join("\n"),"Copiado. Cole numa planilha.")},
  cli:(v,id)=>id?abrir("cli",clone(get("cli",id))):novoCli(),
  csalvar:()=>{const c=D.obj;if(!c.nome.trim()){toast("Informe o nome");return}c.kwp=+c.kwp||0;save("cli",c);const volta=D.volta;toast("Cliente salvo");if(volta){volta.obj.cli=c.id;D=volta;desenha()}else fechar()},
- gps:()=>{const falha=()=>toast("Não consegui pegar a localização. Libere o GPS ou cole a coordenada.");if(!navigator.geolocation)return falha();const alvo=D;navigator.geolocation.getCurrentPosition(p=>{alvo.obj.lat=p.coords.latitude;alvo.obj.lng=p.coords.longitude;if(D===alvo)desenha()},falha,{enableHighAccuracy:true,timeout:8000})},
+ gps:()=>{const falha=()=>toast("Não consegui pegar a localização. Libere o GPS do aparelho ou marque no mapa.");if(!navigator.geolocation)return falha();const alvo=D;toast("Lendo o GPS…");navigator.geolocation.getCurrentPosition(p=>{if(D!==alvo)return;fixaLocal(p.coords.latitude,p.coords.longitude);toast(`Local marcado (precisão de ${Math.round(p.coords.accuracy)} m). Confira e salve.`)},falha,{enableHighAccuracy:true,timeout:15000})},
+ lbusca:()=>buscaEndereco(),
+ lmapa:()=>{D.pick=!D.pick;D.achados=null;desenha()},
+ lachado:v=>{const a=D.achados[+v];fixaLocal(a.lat,a.lon)},
+ lcolar:async()=>{const i=$("[data-coord]");let t=i.value.trim();if(!t)try{t=await navigator.clipboard.readText()}catch(e){}if(!t){toast("Cole o texto no campo ao lado");i.focus();return}lerCoord(t)},
+ llimpa:()=>{D.obj.lat=null;D.obj.lng=null;D.vista=null;desenha()},
  agsalvar:()=>{const o=D.obj;if(!o.equipe||!o.data){toast("Escolha equipe e data");return}o.dias=Math.max(1,+o.dias||1);if(o.status==="aprovado")o.etapa="agendado";save("orc",o);toast("Agendado");fechar()},
  agtirar:()=>{const o=D.obj;o.data="";o.equipe="";if(o.status==="aprovado")o.etapa="agendar";save("orc",o);fechar()},
  ini:()=>{const o=D.obj;o.sessoes=o.sessoes||[];const s={ini:new Date().toISOString(),fim:"",quem:eu().id};o.sessoes.push(s);o.status="execucao";o.etapa="execucao";salvaOS();desenha();render();
@@ -609,7 +620,7 @@ function montarPDF(o,tipo,F){
 
  moldura();y=TOPO+8;
  titulo(os?"ORDEM DE SERVIÇO":"ORÇAMENTO DE SERVIÇOS",o.num);
- campos([["CLIENTE",c.nome],["TELEFONE",c.tel],["ENDEREÇO",[c.end,c.cidade].filter(Boolean).join(" · ")]],
+ campos([["CLIENTE",c.nome],["TELEFONE",c.tel],["ENDEREÇO",[o.end||c.end,c.cidade].filter(Boolean).join(" · ")]],
         [["DATA",fdata(o.criado)],["VALIDADE",`${o.validade} dias — até ${fdata(add(o.criado,+o.validade||0))}`]]);
  const serv=o.itens.filter(i=>i.t!=="mat"), mat=[...o.itens.filter(i=>i.t==="mat"),...(os?o.matExec||[]:[])];
  if(serv.length){secao("SERVIÇOS",21);tabela("DESCRIÇÃO",serv,"TOTAL SERVIÇOS")}
@@ -768,6 +779,76 @@ async function baixarAnexo(a){
  }catch(e){if(e?.code!=="declined")toast("Não consegui baixar esse tipo de arquivo aqui")}
 }
 
+/* ───────── local do serviço: endereço, GPS, toque no mapa ou Google Maps ───────── */
+/* o local do orçamento vale; sem ele, vale o do cadastro do cliente */
+const localDe=o=>{const c=cli(o.cli);return comLocal(o)?{...c,lat:+o.lat,lng:+o.lng,end:o.end||c.end}:{...c,end:o.end||c.end}};
+const cidadeDe=obj=>String((D.tipo==="cli"?obj.cidade:cli(obj.cli).cidade)||"").replace(/\s*\(.*?\)\s*/g,"").trim();
+const consulta=obj=>[obj.end,cidadeDe(obj)].filter(Boolean).join(", ");
+const textoLocal=obj=>{
+ if(comLocal(obj))return `📍 <b>${(+obj.lat).toFixed(6)}, ${(+obj.lng).toFixed(6)}</b> · <a target="_blank" rel="noopener" href="${rotaURL(obj)}">traçar rota</a>`;
+ const c=D.tipo!=="cli"&&obj.cli?cli(obj.cli):null;
+ return c&&comLocal(c)?`📍 usando o local do cadastro do cliente · <a target="_blank" rel="noopener" href="${rotaURL(c)}">traçar rota</a>`:'<span class="mu">Local ainda não marcado.</span>';
+};
+function urlGoogle(obj){
+ const c=D.tipo!=="cli"&&obj.cli?cli(obj.cli):null;
+ const q=comLocal(obj)?`${obj.lat},${obj.lng}`:consulta(obj)||(c&&comLocal(c)?`${c.lat},${c.lng}`:"Ibirubá RS");
+ return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+}
+function blocoLocal(obj,editar){
+ return `<div class="sec"><h2>Local do serviço</h2>
+ <label>Endereço ou referência<input data-d="end" value="${esc(obj.end||"")}" placeholder="Rua e número, ou linha / localidade" ${editar?"":"disabled"}></label>
+ <div id="localtxt">${textoLocal(obj)}</div>
+ ${editar?`<div class="acoes2"><button type="button" class="btn" data-a="lbusca">🔎 Buscar endereço</button><button type="button" class="btn" data-a="gps">📡 Estou no local</button><button type="button" class="btn" data-a="lmapa">🗺️ ${D.pick?"Fechar mapa":"Escolher no mapa"}</button><a class="btn" id="lgoogle" target="_blank" rel="noopener" href="${esc(urlGoogle(obj))}">↗ Abrir Google Maps</a></div>
+ ${D.achados?`<div class="ops">${D.achados.map((a,i)=>`<button type="button" data-a="lachado" data-v="${i}"><span>${esc(a.display_name)}</span></button>`).join("")}</div>`:""}
+ ${D.pick?'<div id="lpick"></div><small class="mu">Toque no ponto exato do serviço. Dá para arrastar o marcador.</small>':""}
+ <div class="row" style="flex-wrap:nowrap"><input data-coord style="flex:1" placeholder="Cole a coordenada copiada do Google Maps" aria-label="Coordenada ou link do Google Maps"><button type="button" class="btn" data-a="lcolar">📋 Colar</button></div>
+ <small class="mu">No Google Maps: segure o dedo no local (no computador, clique com o botão direito) e copie os números.</small>
+ ${comLocal(obj)?'<button type="button" class="btn s d" data-a="llimpa" style="justify-self:start">Remover local marcado</button>':""}`:""}</div>`;
+}
+let PICK=null;
+const pino=()=>L.divIcon({className:"pino",iconSize:[30,40],iconAnchor:[15,38],html:'<svg viewBox="0 0 30 40" width="30" height="40"><path d="M15 39C15 39 2 23 2 14a13 13 0 0 1 26 0c0 9-13 25-13 25Z" fill="#e5484d" stroke="#fff" stroke-width="2"/><circle cx="15" cy="14" r="5" fill="#fff"/></svg>'});
+function mapaPicker(){
+ if(PICK){PICK.remove();PICK=null}
+ const el=$("#lpick");if(!el||!window.L)return;
+ const alvo=D,o=D.obj,c=D.tipo!=="cli"&&o.cli?cli(o.cli):null;
+ PICK=L.map(el);
+ const sat=L.layerGroup([L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri"}),L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:19})]);
+ const ruas=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"});
+ (alvo.camada==="sat"?sat:ruas).addTo(PICK);
+ L.control.layers({"Ruas":ruas,"Satélite":sat}).addTo(PICK);
+ PICK.on("baselayerchange",e=>alvo.camada=e.name==="Satélite"?"sat":"ruas");
+ let m=null;
+ const marcar=(ll,centra)=>{o.lat=+ll.lat.toFixed(7);o.lng=+ll.lng.toFixed(7);if(m)m.setLatLng(ll);else{m=L.marker(ll,{icon:pino(),draggable:true}).addTo(PICK);m.on("dragend",()=>marcar(m.getLatLng()))}
+  $("#localtxt").innerHTML=textoLocal(o);$("#lgoogle").href=urlGoogle(o)};
+ if(comLocal(o)){m=L.marker([+o.lat,+o.lng],{icon:pino(),draggable:true}).addTo(PICK);m.on("dragend",()=>marcar(m.getLatLng()))}
+ const vista=alvo.vista||(comLocal(o)?[[+o.lat,+o.lng],17]:c&&comLocal(c)?[[+c.lat,+c.lng],15]:[[-28.627,-53.09],12]);
+ PICK.setView(vista[0],vista[1]);
+ PICK.on("click",e=>marcar(e.latlng));
+ PICK.on("moveend",()=>alvo.vista=[PICK.getCenter(),PICK.getZoom()]);
+ setTimeout(()=>PICK&&PICK.invalidateSize(),60);
+}
+function fixaLocal(lat,lng){D.obj.lat=+(+lat).toFixed(7);D.obj.lng=+(+lng).toFixed(7);D.vista=null;D.achados=null;D.pick=true;desenha()}
+function lerCoord(txt){
+ const m=String(txt).match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||String(txt).match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
+ if(m&&Math.abs(m[1])<=90&&Math.abs(m[2])<=180){fixaLocal(m[1],m[2]);toast("Local marcado. Confira no mapa e salve.");return}
+ toast(/goo\.gl|maps\.app/.test(txt)?"Link curto não traz a posição. No Google Maps, segure no local e copie os números.":"Não achei a coordenada no texto colado.");
+}
+async function geocode(q){
+ const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=br&q="+encodeURIComponent(q),{signal:AbortSignal.timeout(9000)});
+ if(!r.ok)throw new Error(r.status);return r.json();
+}
+async function buscaEndereco(){
+ const alvo=D,q=consulta(D.obj);if(!q){toast("Digite o endereço, ou escolha o cliente");return}
+ toast("Procurando o endereço…");
+ try{
+  const a=await geocode(q);if(D!==alvo)return;
+  if(a.length){D.achados=a;desenha();$("#toast").hidden=true;return}
+  const cid=cidadeDe(D.obj),b=cid?await geocode(cid):[];if(D!==alvo)return;
+  if(b.length)D.vista=[[+b[0].lat,+b[0].lon],13];
+  D.pick=true;desenha();toast("Endereço não encontrado. Aproxime no mapa e toque no local.");
+ }catch(e){toast("A busca de endereço precisa de internet")}
+}
+
 /* ───────── mapa ───────── */
 const MST=[["aguardando","Aguardando agenda","var(--m1)"],["agendado","Agendado","var(--m2)"],["execucao","Em execução","var(--m3)"],["concluido","Realizado","var(--m4)"]];
 const stMapa=o=>o.status==="concluido"?"concluido":o.status==="execucao"?"execucao":o.data?"agendado":"aguardando";
@@ -780,7 +861,7 @@ function pontosMapa(){
 const comLocal=c=>c.lat!=null&&c.lng!=null&&isFinite(+c.lat)&&isFinite(+c.lng);
 /* roteiro: começa no ponto mais a oeste e segue sempre para o vizinho mais próximo */
 function roteiro(){
- const v=new Map();pontosMapa().filter(o=>!S.mapaOff[stMapa(o)]&&o.status!=="concluido").forEach(o=>{const c=cli(o.cli);if(comLocal(c))v.set(c.id,c)});
+ const v=new Map();pontosMapa().filter(o=>!S.mapaOff[stMapa(o)]&&o.status!=="concluido").forEach(o=>{const c=localDe(o);if(comLocal(c))v.set(c.lat+","+c.lng,c)});
  const resto=[...v.values()].sort((a,b)=>a.lng-b.lng);if(!resto.length)return null;
  const rota=[resto.shift()];
  while(resto.length&&rota.length<10){const u=rota.at(-1);resto.sort((a,b)=>Math.hypot(a.lat-u.lat,a.lng-u.lng)-Math.hypot(b.lat-u.lat,b.lng-u.lng));rota.push(resto.shift())}
@@ -800,6 +881,7 @@ document.addEventListener("input",e=>{
  if(t.dataset.f==="busca"||t.dataset.f==="buscaPreco"){S[t.dataset.f]=t.value;const tmp=document.createElement("div");tmp.innerHTML=VIEW[rota()]();const n=tmp.querySelector("#lista"),o=$("#lista");if(n&&o)o.innerHTML=n.innerHTML;return}
  if(!D)return;
  if(t.dataset.d)D.obj[t.dataset.d]=t.value;
+ if(t.dataset.d==="end"&&$("#lgoogle"))$("#lgoogle").href=urlGoogle(D.obj);
  if(t.dataset.it!==undefined){const i=D.obj.itens[+t.dataset.it];i[t.dataset.k]=["n","u"].includes(t.dataset.k)?t.value:+t.value||0;$(`[data-tot="${t.dataset.it}"]`).textContent=brl(i.q*i.p)}
  if((t.dataset.it!==undefined||t.dataset.d==="desc")&&$("#tot"))$("#tot").textContent=brl(total(D.obj));
 });
@@ -826,7 +908,7 @@ document.addEventListener("change",async e=>{
   if(d.d==="relato"||d.d==="assinNome")salvaOS();
   if(d.foto){const alvo=D,fase=d.foto;for(const file of t.files){try{const f={id:uid(),os:alvo.obj.id,fase,data:await reduz(file),ts:new Date().toISOString()};saveFoto(f);(alvo.fotos=alvo.fotos||[]).push(f)}catch(err){toast("Não consegui ler essa imagem")}}if(D===alvo)desenha()}
  }
- if(d.coord!==undefined){const m=t.value.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||t.value.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);if(m&&Math.abs(m[1])<=90&&Math.abs(m[2])<=180){D.obj.lat=+m[1];D.obj.lng=+m[2];desenha()}else toast("Não achei a coordenada. Link curto não funciona: cole os números.")}
+ if(d.coord!==undefined&&t.value.trim())lerCoord(t.value);
 });
 function reduz(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{let max=1100,q=.65,out;do{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);out=c.toDataURL("image/jpeg",q);max*=.8;q-=.05}while(out.length>190000&&max>300);URL.revokeObjectURL(u);ok(out)};i.onerror=no;i.src=u})}
 async function importar(file){

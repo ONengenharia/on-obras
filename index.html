@@ -427,6 +427,18 @@ async function renderPainel(){
         return `<a class="fl" href="negocios.html?q=${q}" data-fcol="${c.id}" title="Ver a lista de ${esc(c.nome)}"><span class="fn">${esc(c.nome)}</span><span class="fb"><b style="width:${L.length/mx*100}%;background:${c.cor}"></b></span><span class="fq">${L.length}</span><span class="fv">${v?brl(v):""}</span></a>`}).join("")}).join("")};
   const card=(href,ic,t,sub,big,extra,cor,fq,att)=>`<a class="mod" href="${href}" ${fq?`data-fun="${fq}"`:""} ${att||""} style="--m:${cor}"><span class="mi">${ic}</span><span class="mt">${t}</span><span class="mb">${big}</span><span class="ms">${sub}</span>${extra||""}</a>`;
   const miniF=q=>{const cs=C.filter(c=>c.quadro===q);if(!cs.length)return"";const cn=cs.map(c=>({c,n:N.filter(n=>n.coluna===c.id).length}));const mx=Math.max(1,...cn.map(x=>x.n));return `<span class="mf">${cn.slice(0,6).map((x,ix)=>`<i title="${esc(x.c.nome)}: ${x.n}" style="width:${Math.max(6,x.n/mx*100)}%;background:${["#1e4a73","#2f6f9f","#3f86bd","#62a8dc","#8fc1e8","#b6d6f0"][ix%6]}"></i>`).join("")}<small>Abrir funil →</small></span>`};
+  // números do módulo Serviços (o banco só devolve linhas para quem tem acesso)
+  const SV=(await q(sb.from("srv_docs").select("data").eq("col","orc"))).map(x=>x.data).filter(o=>o&&!o._del);
+  const cardServicos=()=>{
+    const val=o=>Math.max(0,[...(o.itens||[]),...(o.matExec||[])].reduce((a,i)=>a+(+i.q||0)*(+i.p||0),0)-(+o.desc||0));
+    const mes=new Date().toLocaleDateString("sv-SE").slice(0,7);
+    const abertos=SV.filter(o=>["rascunho","aprovacao","aprovado","execucao"].includes(o.status));
+    const feitos=SV.filter(o=>o.status==="concluido"&&String(o.concluidoEm||"").slice(0,7)===mes);
+    const L=[["Em orçamento",SV.filter(o=>o.status==="rascunho"),"#1e4a73"],["Aguardando aprovação",SV.filter(o=>o.status==="aprovacao"),"#2f6f9f"],["A agendar",SV.filter(o=>o.status==="aprovado"&&!o.data),"#3f86bd"],["Agendados",SV.filter(o=>o.status==="aprovado"&&o.data),"#62a8dc"],["Em execução",SV.filter(o=>o.status==="execucao"),"#8fc1e8"],["Concluídos no mês",feitos,"#1f8a4c"]];
+    const mx=Math.max(1,...L.map(x=>x[1].length));
+    const linhas=L.map(([n,a,c])=>`<span style="display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:11.5px" title="${n}: ${brl(a.reduce((t,o)=>t+val(o),0))}"><span>${n}</span><b>${a.length}</b><i style="grid-column:1/-1;height:4px;border-radius:3px;width:${a.length?Math.max(6,a.length/mx*100):0}%;background:${c}"></i></span>`).join("");
+    return card("servicos.html","🛠️","Serviços","em andamento · "+brl(abertos.reduce((t,o)=>t+val(o),0)),abertos.length,`<span style="display:grid;gap:5px;margin-top:6px">${linhas}</span><span class="ms">executado no mês · <b>${brl(feitos.reduce((t,o)=>t+val(o),0))}</b></span>`,"#2f6f9f");
+  };
   const el=ativos("eletrica"),so=ativos("solar");const temQ=q=>C.some(c=>c.quadro===q);
   const andamento=obras.filter(o=>(+o.avanco||0)<100).sort((a,b)=>(b.atualizado_em||"").localeCompare(a.atualizado_em||"")).slice(0,6);
   corpo.innerHTML=`<div class="pn">
@@ -436,7 +448,7 @@ async function renderPainel(){
    <div class="mods">
     ${temQ("eletrica")?card("negocios.html?q=eletrica","⚡","Negócios · Elétrica","em andamento · "+brl(el.reduce((a,n)=>a+(+n.valor||0),0)),el.length,miniF("eletrica"),"#2f6f9f","eletrica"):""}
     ${temQ("solar")?card("negocios.html?q=solar","☀️","Negócios · Solar","em andamento · "+brl(so.reduce((a,n)=>a+(+n.valor||0),0)),so.length,miniF("solar"),"#d18b16","solar"):""}
-    ${ADM()?card("servicos.html","🛠️","Serviços","orçamentos, agenda e OS em campo","→","","#2f6f9f"):""}
+    ${ADM()||SV.length?cardServicos():""}
     ${ADM()?card("licitacoes.html","📑","Licitações","editais abertos no RS · radar PNCP","→","","#8a5a2b"):""}
     ${card("#kanban","🏗️","Obras","avanço médio "+media+"%",obras.length,`<span class="mbar"><b style="width:${media}%"></b></span>`,"#1f8a4c")}
     ${card("#inicio","📍","Mapa · Elétricas","obras elétricas no mapa",obras.filter(o=>posObra(o)).length,"","#6a4fb3","",'data-mqg="eletrica"')}${card("#inicio","☀️","Mapa · Solar","usinas solares no mapa",solares.length,"","#e0a100","",'data-mqg="solar"')}${card("#inicio","🗺️","Mapa · Todos","visão geral (elétricas + solar)",obras.filter(o=>posObra(o)).length+solares.length,"","#4a6fa5","",'data-mqg="todos"')}
