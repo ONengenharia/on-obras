@@ -83,9 +83,9 @@
   addEventListener("resize", () => aplicaPos());
   draw([]);
   const hn = document.createElement("div"); hn.className = "hnav";
-  hn.innerHTML = '<button type="button" title="Voltar (Alt+←)" aria-label="Voltar">◀</button><button type="button" title="Avançar (Alt+→)" aria-label="Avançar">▶</button>';
-  hn.children[0].onclick = () => history.back(); hn.children[1].onclick = () => history.forward();
-  const hs = document.createElement("style"); hs.textContent = ".hnav{position:fixed;top:4px;left:4px;z-index:1000;display:flex;gap:2px;background:rgba(30,47,64,.92);border:1px solid #3b5670;border-radius:999px;padding:2px}.hnav button{border:0;background:none;color:#e8f1f9;cursor:pointer;border-radius:999px;width:28px;height:24px;font-size:12px;padding:0}.hnav button:hover{background:#2b4157}@media print{.hnav{display:none}}"; document.head.appendChild(hs);
+  hn.innerHTML = '<button type="button" title="Voltar (Alt+←)" aria-label="Voltar">◀</button><button type="button" title="Avançar (Alt+→)" aria-label="Avançar">▶</button>' + (/inicio\.html$/.test(location.pathname) ? '' : '<button type="button" title="Início" aria-label="Início" style="width:auto;padding:0 9px;font-weight:600">⌂ Início</button>');
+  hn.children[0].onclick = () => history.back(); hn.children[1].onclick = () => history.forward(); if (hn.children[2]) hn.children[2].onclick = () => { location.href = "inicio.html" };
+  const hs = document.createElement("style"); hs.textContent = ".hnav{position:fixed;top:4px;left:4px;z-index:1000;display:flex;gap:2px;background:rgba(8,26,54,.92);border:1px solid #1d3a66;border-radius:999px;padding:2px}.hnav button{border:0;background:none;color:#e8f1f9;cursor:pointer;border-radius:999px;width:28px;height:24px;font-size:12px;padding:0}.hnav button:hover{background:#2b4157}@media print{.hnav{display:none}}"; document.head.appendChild(hs);
   const pronto = () => { document.body.appendChild(nav); document.body.appendChild(hn) };
   if (document.body) pronto(); else document.addEventListener("DOMContentLoaded", pronto);
   (async () => {

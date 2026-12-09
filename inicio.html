@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Início · ON Engenharia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#050d1a;--card:rgba(9,22,44,.92);--line:#1d3a66;--ink:#e8eef8;--mut:#a9bbd6;--mut2:#8ea3c2;--blue:#2f7cf6;--green:#22c08a;--amber:#f5a524;--violet:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 500px at 70% -10%,#0f2a55 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+a{color:#7fb2ff}a:hover{color:#b8d4ff}
+.app{display:flex;flex-wrap:wrap;min-height:100vh}
+nav.lat{flex:1 1 230px;max-width:248px;background:linear-gradient(180deg,#081a36,#061226);border-right:1px solid #13284a;padding:28px 18px 24px;display:flex;flex-direction:column;gap:4px}
+nav.lat a{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;text-decoration:none;font-size:14px;color:#b4c4dc;font-weight:500}
+nav.lat a:hover{background:#0f2445;color:#fff}nav.lat a.on{background:linear-gradient(90deg,#2f7cf6,#2058c4);color:#fff;font-weight:600;box-shadow:0 8px 22px rgba(47,124,246,.35)}
+nav.lat svg{width:19px;height:19px;flex:none}
+main{flex:999 1 560px;min-width:0}
+header.hero{position:relative;padding:24px 34px 30px;overflow:hidden;border-bottom:1px solid #0f2343}
+.hero svg.bg{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;position:relative}
+.busca{flex:1 1 320px;max-width:620px;display:flex;align-items:center;gap:10px;background:rgba(10,26,52,.8);border:1px solid var(--line);border-radius:14px;padding:0 16px;height:48px}
+.busca input{flex:1;background:none;border:0;color:var(--ink);font:inherit;font-size:14px;outline:none}
+.chip{background:rgba(10,26,52,.8);border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:12px 18px;display:inline-flex;gap:8px;align-items:center}
+.pri{background:linear-gradient(180deg,#3b8bff,#2468e0);border:0;color:#fff;box-shadow:0 8px 24px rgba(47,124,246,.35)}
+h1{margin:0;font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:700;letter-spacing:-.8px}
+.wrap{padding:24px 34px 40px;display:flex;flex-direction:column;gap:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.kpi{background:linear-gradient(180deg,rgba(20,44,84,.9),rgba(9,22,44,.9));border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.25);text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:4px;transition:transform .15s}
+.kpi:hover{transform:translateY(-2px);border-color:#2f5fa8}
+.kpi .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.kpi .v{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;letter-spacing:-.5px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
+.card h2{margin:0;font-size:17px;display:flex;gap:10px;align-items:center}.card h2 i{width:8px;height:20px;border-radius:3px;display:inline-block}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px}
+.fn{display:flex;flex-direction:column;gap:6px}.fn .t{display:flex;justify-content:space-between;font-size:13px}.bar{height:10px;background:#0f2445;border-radius:6px;overflow:hidden}.bar span{display:block;height:100%;border-radius:6px}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 12px;border-radius:12px;background:#0b1d3a;text-decoration:none;color:inherit}
+.it:hover{background:#10264a}
+.mut{color:var(--mut2);font-size:12px}.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:11px;font-weight:600;border-radius:20px;padding:3px 9px;white-space:nowrap}
+.seg{display:flex;background:#0b1d3a;border-radius:10px;padding:3px}.seg button{background:none;color:var(--mut);border:0;border-radius:8px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}.seg button.on{background:var(--blue);color:#fff;font-weight:600}
+.vazio{color:var(--mut2);font-size:13px;padding:8px 0}
+@media (max-width:760px){nav.lat{max-width:none;flex-basis:100%;flex-direction:row;flex-wrap:wrap;padding:14px}nav.lat .lg,nav.lat .rod{display:none}.grid2{grid-template-columns:1fr}header.hero,.wrap{padding-left:16px;padding-right:16px}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="lat" aria-label="Menu">
+<a href="inicio.html" class="lg" style="padding:0;margin:0 0 26px 8px;background:none;box-shadow:none"><img src="img/logo-on.png" alt="ON Engenharia" style="width:118px"></a>
+<a href="inicio.html" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Início</a>
+<a href="negocios.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4h16l-6 8v6l-4 2v-8z"/></svg>Negócios</a>
+<a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2"/></svg>Obras</a>
+<a href="orcarede.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20l6-14 4 9 2-4 4 9"/></svg>OrçaRede</a>
+<a href="compras.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h2l2 11h11l2-8H6M9 20h.01M17 20h.01"/></svg>Compras</a>
+<a href="relatorios.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Relatórios</a>
+<a href="padroes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>Configurações</a>
+<div class="rod" style="margin-top:auto;padding:16px 8px 0;border-top:1px solid #13284a"><div style="font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;line-height:1.25">Soluções elétricas<br>e solares</div><div style="width:44px;height:3px;background:var(--blue);border-radius:2px;margin-top:10px"></div></div>
+</nav>
+<main>
+<header class="hero">
+<svg class="bg" viewBox="0 0 1200 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g stroke="#3d7fd6" stroke-width="2" fill="none" opacity=".8"><path d="M880 250 L905 40 L930 250 M887 190 H923 M893 140 H917 M898 95 H912 M870 70 H940 M878 110 H932 M887 190 L917 140 M923 190 L893 140 M893 140 L912 95 M917 140 L898 95"/><path d="M1080 250 L1100 70 L1120 250 M1066 95 H1134 M1072 130 H1128 M1085 190 H1115 M1085 190 L1110 130 M1115 190 L1090 130"/><path d="M600 250 L612 140 L624 250 M592 160 H632 M600 210 H624"/></g><g stroke="#5b9cf0" stroke-width="1.2" fill="none" opacity=".55"><path d="M0 120 Q300 175 612 160 T905 70 T1100 95 T1200 100"/><path d="M0 140 Q300 195 612 180 T905 110 T1100 130 T1200 135"/></g></svg>
+<div class="row">
+<form class="busca" id="fBusca" role="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9fb4d1" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" aria-label="Buscar negócios" placeholder="Buscar negócio, cliente ou cidade…"></form>
+<span style="flex:1"></span>
+<a class="chip" href="negocios.html" id="ibx" aria-label="Caixa de entrada"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg><span id="nNot">0</span></a>
+<span class="chip" style="padding:5px 14px 5px 5px"><span id="av" style="width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#2f7cf6,#1b4fb0);display:grid;place-items:center;font-weight:700;font-size:13px">—</span><span id="nome">…</span></span>
+</div>
+<div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:30px">
+<div><h1 id="ola">Bem-vindo!</h1><p style="margin:8px 0 0;color:var(--mut);font-size:15px" id="hoje">Comercial, orçamentos e obras da ON Engenharia</p></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="chip" href="negocios.html">Ver funil</a><a class="chip pri" href="negocios.html">＋ Novo negócio</a></div>
+</div>
+</header>
+<div class="wrap">
+<div class="kpis" id="kpis"></div>
+<div class="grid2">
+<section class="card"><div class="hd"><h2><i style="background:var(--blue)"></i>Novos negócios por mês</h2><span class="mut">últimos 6 meses</span></div>
+<div style="display:flex;gap:16px;font-size:12px;color:var(--mut);margin-bottom:6px"><span>■ <span style="color:#2f7cf6">Elétrica</span></span><span>■ <span style="color:#f5a524">Solar</span></span></div><div id="graf"></div></section>
+<section class="card"><div class="hd"><h2><i style="background:var(--violet)"></i>Funil comercial</h2><div class="seg" role="group" aria-label="Quadro"><button class="on" data-q="eletrica">Elétrica</button><button data-q="solar">Solar</button></div></div><div id="funil" style="display:flex;flex-direction:column;gap:14px"></div></section>
+</div>
+<div class="grid2">
+<section class="card"><div class="hd"><h2><i style="background:var(--green)"></i>Obras em execução</h2><a href="index.html" style="font-size:13px">abrir obras</a></div><div id="obras" style="display:flex;flex-direction:column;gap:6px"></div></section>
+<section class="card"><div class="hd"><h2><i style="background:var(--amber)"></i>Seus lembretes</h2><span class="mut" id="nLem"></span></div><div id="lem" style="display:flex;flex-direction:column;gap:8px"></div></section>
+</div>
+</div>
+</main>
+</div>
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/atalhos.js?v=10"></script>
+<script>
+(async()=>{
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sess=await DB.sessao();if(!sess){location.href="index.html?volta="+encodeURIComponent(location.pathname);return}
+const sb=DB.sb,perfil=await DB.meuPerfil().catch(()=>null)||{};
+const nm=(perfil.nome||sess.user.email||"").split(" ")[0];$("#nome").textContent=perfil.nome||sess.user.email;$("#av").textContent=(perfil.nome||"?").split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();
+const h=new Date().getHours();$("#ola").textContent=(h<12?"Bom dia":h<18?"Boa tarde":"Boa noite")+", "+nm+"!";
+$("#hoje").textContent="Comercial, orçamentos e obras da ON Engenharia · "+new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+$("#fBusca").onsubmit=e=>{e.preventDefault();location.href="negocios.html?busca="+encodeURIComponent($("#q").value)};
+const mi=v=>v>=1e6?"R$ "+(v/1e6).toLocaleString("pt-BR",{maximumFractionDigits:2})+" mi":v>=1e3?"R$ "+Math.round(v/1e3).toLocaleString("pt-BR")+" mil":"R$ "+Math.round(v).toLocaleString("pt-BR");
+const todos=async q=>{let out=[],i=0;for(;;){const {data,error}=await q().range(i,i+999);if(error||!data)break;out=out.concat(data);if(data.length<1000)break;i+=1000}return out};
+const [N,COL,AR,OB,LEM,NOT,PR]=await Promise.all([
+ todos(()=>sb.from("negocios").select("id,quadro,coluna,valor,titulo,cidade,criado_em")),
+ sb.from("neg_colunas").select("id,quadro,nome,ordem,area").then(r=>r.data||[]),
+ sb.from("neg_areas").select("id,nome").then(r=>r.data||[]),
+ sb.from("obras").select("id,titulo,coluna,avanco,tipo").then(r=>r.data||[]),
+ sb.from("neg_lembretes").select("id,negocio_id,quando,texto,feito,para").eq("feito",false).order("quando").limit(30).then(r=>r.data||[]),
+ sb.from("notificacoes").select("id",{count:"exact",head:true}).eq("lido",false).eq("user_id",sess.user.id).then(r=>r.count||0),
+ sb.schema("orcarede").from("propostas").select("id,enviada_em").not("enviada_em","is",null).then(r=>r.data||[]).catch(()=>[])
+]);
+$("#nNot").textContent=NOT;
+const CM=Object.fromEntries(COL.map(c=>[c.id,c])),AM=Object.fromEntries(AR.map(a=>[a.id,a.nome]));
+const fim=c=>/perdido|conclu|finaliz/i.test(c?c.nome:"");
+const abertos=N.filter(n=>!fim(CM[n.coluna]));
+const em=(n,re)=>re.test((CM[n.coluna]||{}).nome||"");
+const pEnv=N.filter(n=>n.quadro==="eletrica"&&em(n,/^proposta enviada/i));
+const d30=Date.now()-30*864e5,pr30=PR.filter(p=>new Date(p.enviada_em)>d30).length;
+const exec=OB.filter(o=>o.coluna==="andamento"&&o.tipo!=="demo"),avm=exec.length?Math.round(exec.reduce((a,o)=>a+(+o.avanco||0),0)/exec.length):0;
+const solF=N.filter(n=>n.quadro==="solar"&&/finaliz/i.test((CM[n.coluna]||{}).nome||"")).length;
+const meses=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);return d});
+const porMes=meses.map(d=>{const k=d.getFullYear()+"-"+d.getMonth(),f=q=>N.filter(n=>n.quadro===q&&(()=>{const c=new Date(n.criado_em);return c.getFullYear()+"-"+c.getMonth()===k})()).length;return {m:d.toLocaleDateString("pt-BR",{month:"short"}).replace(".",""),e:f("eletrica"),s:f("solar")}});
+const novosMes=porMes[5].e+porMes[5].s;
+const sp=a=>{const mx=Math.max(1,...a);return a.map((v,i)=>Math.round(i*120/(a.length-1))+","+(32-Math.round(v/mx*26))).join(" ")};
+const K=(href,rot,val,sub,tag,cor,ic,serie)=>`<a class="kpi" href="${href}"><div style="display:flex;justify-content:space-between;align-items:center"><span class="ic" style="background:${cor}22"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ic}"/></svg></span><span class="tag" style="color:${cor};background:${cor}22">${tag}</span></div><span style="font-size:13px;color:var(--mut);margin-top:10px">${rot}</span><span class="v">${val}</span><span class="mut">${sub}</span>${serie?`<svg viewBox="0 0 120 34" width="100%" height="34" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,34 ${sp(serie)} 120,34" fill="${cor}22"/><polyline points="${sp(serie)}" fill="none" stroke="${cor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`:""}</a>`;
+const tot=porMes.map(x=>x.e+x.s);
+$("#kpis").innerHTML=[
+K("negocios.html","Negócios abertos",abertos.length,"elétrica e solar","+"+novosMes+" no mês","#4b9bff","M13 2L4 14h7l-1 8 9-12h-7l1-8z",tot),
+K("negocios.html","Proposta enviada",mi(pEnv.reduce((a,n)=>a+(+n.valor||0),0)),pEnv.length+" negócios elétricos","funil","#a78bfa","M7 3h7l5 5v13H7zM14 3v5h5M9 13h7M9 17h7",null),
+K("negocios.html","Propostas no mês",pr30,"enviadas nos últimos 30 dias","30 dias","#c084fc","M7 3h7l5 5v13H7zM14 3v5h5M9 13h7M9 17h7",null),
+K("index.html","Obras em execução",exec.length,"avanço médio "+avm+"%","elétrica","#22c08a","M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z",null),
+K("negocios.html","Obras solares entregues",solF,"total finalizado","solar","#f5a524","M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2",null)].join("");
+// gráfico
+{const mx=Math.max(5,...tot),k=180/mx,W=560;let g=`<svg viewBox="0 0 ${W} 230" width="100%" height="230" role="img" aria-label="Novos negócios por mês">`;
+[0,.25,.5,.75,1].forEach(f=>{const y=210-180*f;g+=`<path d="M40 ${y}H${W-10}" stroke="${f?"#15305a":"#1d3a66"}"/><text x="30" y="${y+4}" text-anchor="end" fill="#7f95b6" font-size="11">${Math.round(mx*f)}</text>`});
+porMes.forEach((b,i)=>{const x=70+i*((W-90)/6),hs=b.s*k,he=b.e*k;g+=`<rect x="${x}" y="${210-hs}" width="44" height="${hs}" rx="4" fill="#f5a524"/><rect x="${x}" y="${210-hs-he}" width="44" height="${he}" rx="4" fill="#2f7cf6"/><text x="${x+22}" y="${210-hs-he-7}" fill="#e8eef8" font-size="12" font-weight="700" text-anchor="middle">${b.e+b.s}</text><text x="${x+22}" y="226" fill="#a9bbd6" font-size="12" text-anchor="middle">${b.m}</text>`});
+$("#graf").innerHTML=g+"</svg>"}
+// funil
+const CORES=["#2f7cf6","#4b7bf5","#6d5df0","#a78bfa","#f5a524","#22c08a","#14b8a6","#ff6b9a"];
+const funil=q=>{const cols=COL.filter(c=>c.quadro===q&&!fim(c)&&/comercial/i.test(AM[c.area]||"")).sort((a,b)=>a.ordem-b.ordem);
+ const L=cols.map(c=>{const ns=N.filter(n=>n.coluna===c.id);return {n:c.nome,q:ns.length,v:ns.reduce((a,n)=>a+(+n.valor||0),0)}}).filter(x=>x.q);
+ const mx=Math.max(1,...L.map(x=>x.v));
+ $("#funil").innerHTML=L.map((x,i)=>`<div class="fn"><div class="t"><span><b>${esc(x.n)}</b> <span class="mut">· ${x.q} ${x.q===1?"negócio":"negócios"}</span></span><b style="font-family:'Space Grotesk',sans-serif">${mi(x.v)}</b></div><div class="bar"><span style="width:${Math.max(2,x.v/mx*100)}%;background:linear-gradient(90deg,${CORES[i%8]},${CORES[(i+1)%8]})"></span></div></div>`).join("")||'<div class="vazio">Nenhum negócio nesta etapa.</div>'};
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));funil(b.dataset.q)});funil("eletrica");
+// obras
+$("#obras").innerHTML=exec.sort((a,b)=>(b.avanco||0)-(a.avanco||0)).slice(0,6).map(o=>{const p=Math.round(+o.avanco||0),c=p>=75?"#22c08a":p>=40?"#4b9bff":"#f5a524";return `<a class="it" href="obra.html?id=${o.id}"><svg viewBox="0 0 36 36" width="40" height="40" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#15305a" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="${c}" stroke-width="4" stroke-dasharray="${(p*0.942).toFixed(1)} 100" stroke-linecap="round" transform="rotate(-90 18 18)"/></svg><div style="min-width:0"><div class="ell" style="font-size:13.5px;font-weight:600">${esc(o.titulo)}</div><div class="mut">em execução</div></div><b style="font-family:'Space Grotesk',sans-serif;font-size:16px">${p}%</b></a>`}).join("")||'<div class="vazio">Nenhuma obra em execução.</div>';
+// lembretes
+const NM=Object.fromEntries(N.map(n=>[n.id,n]));const meus=LEM.filter(l=>!l.para||l.para===sess.user.id).slice(0,6);
+$("#nLem").textContent=meus.length?meus.length+" pendente(s)":"";
+$("#lem").innerHTML=meus.map(l=>{const d=new Date(l.quando),atr=d<new Date(),c=atr?"#ff7a6b":"#f5a524";const n=NM[l.negocio_id];return `<a class="it" style="grid-template-columns:76px minmax(0,1fr) auto" href="negocios.html?n=${l.negocio_id}"><b style="font-family:'Space Grotesk',sans-serif;font-size:13px;color:${c}">${d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})} ${d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</b><div style="min-width:0"><div class="ell" style="font-size:13.5px;font-weight:600">${esc(l.texto||"Lembrete")}</div><div class="mut ell">${esc(n?n.titulo:"")}</div></div><span class="tag" style="color:${c};background:${c}22">${atr?"atrasado":"agendado"}</span></a>`}).join("")||'<div class="vazio">Nenhum lembrete pendente.</div>';
+})();
+</script>
+<script src="js/lembra.js?v=2"></script>
+</body>
+</html>
