@@ -1199,10 +1199,10 @@ async function editor(id){
     todos(()=>O.from("orc_ponto_itens").select("id,ponto_id,ponto_estrutura_id,material_codigo,quantidade,editado,auto,orc_pontos!inner(orcamento_id)").eq("orc_pontos.orcamento_id",id)),
     todos(()=>O.from("orc_vaos").select("*").eq("orcamento_id",id)),
     TODAS?(async()=>{const a=await todos(()=>O.from("estruturas").select("id,codigo,descricao,categoria,ativo,rede,un,concessionaria_id"));const L=a.filter(e=>e.ativo!==false),n={};L.forEach(e=>n[e.codigo]=(n[e.codigo]||0)+1);
-      L.forEach(e=>{if(n[e.codigo]>1)e.codigo=e.codigo+" ·"+concSig(e.concessionaria_id)});return L.sort((x,y)=>x.codigo.localeCompare(y.codigo))})():
+      L.forEach(e=>{if(n[e.codigo]>1)e.codigo=e.codigo+" ·"+concSig(e.concessionaria_id)});return L.sort((x,y)=>String(x.codigo||"").localeCompare(String(y.codigo||"")))})():
     (async()=>{const [a,ec]=await Promise.all([todos(()=>O.from("estruturas").select("id,codigo,descricao,categoria,ativo,rede,un").eq("concessionaria_id",conc)),todos(()=>O.from("estrutura_conc").select("estrutura_id").eq("concessionaria_id",conc))]);
       const ids=ec.map(x=>x.estrutura_id).filter(i=>!a.some(e=>e.id===i));let b=[];for(let i=0;i<ids.length;i+=200)b=b.concat(await todos(()=>O.from("estruturas").select("id,codigo,descricao,categoria,ativo,rede,un").in("id",ids.slice(i,i+200))));
-      return a.concat(b).filter(e=>e.ativo!==false).sort((x,y)=>x.codigo.localeCompare(y.codigo))})(),
+      return a.concat(b).filter(e=>e.ativo!==false).sort((x,y)=>String(x.codigo||"").localeCompare(String(y.codigo||"")))})(),
     todos(()=>O.from("postes").select("id,codigo,material_codigo,altura_m,esforco_kn,tipo").order("altura_m")),
     todos(()=>O.from("tipos_rede").select("*").order("ordem")),
     todos(()=>O.from("tipos_rede_itens").select("*")),
@@ -1233,7 +1233,7 @@ async function editor(id){
   const VIGR=Object.fromEntries(PV.map(p=>[p.material_codigo,p]));const VIG=Object.fromEntries(PV.map(p=>[p.material_codigo,+p.valor]));
   let OP=Object.fromEntries(OPL.map(p=>[p.material_codigo,{v:+p.preco_unit,manual:p.manual,fonte:p.fonte,enviado:p.enviado_base}]));
   const ESTM=Object.fromEntries(EST.map(e=>[e.id,e])), POM=Object.fromEntries(POSTES.map(p=>[p.id,p]));
-  let PADS=[];{const r=await O.from("padroes_ponto").select("*").eq("concessionaria_id",conc);PADS=(r.data||[]).sort((a,b)=>(b.usos-a.usos)||a.nome.localeCompare(b.nome))}
+  let PADS=[];{const r=await O.from("padroes_ponto").select("*").eq("concessionaria_id",conc);PADS=(r.data||[]).sort((a,b)=>(b.usos-a.usos)||String(a.nome||"").localeCompare(String(b.nome||"")))}
   const seqDoPonto=pt=>{const ps=POM[pt.poste_id];return [ps?ps.codigo:null,...PE.filter(e=>e.ponto_id===pt.id).sort((a,b)=>(a.ordem||0)-(b.ordem||0)).map(e=>(ESTM[e.estrutura_id]||{}).codigo).filter(Boolean)].filter(Boolean).join(";")};
 
   /* ---- cintas automáticas (seletor RGE) ---- */
@@ -1623,7 +1623,7 @@ async function editor(id){
      ${pes.length?`<div class="note">${pes.map(e=>esc(ESTM[e.estrutura_id].codigo)).join(" + ")}</div><div class="row"><span></span><button class="lnk" id="ipDel">Remover luminária</button></div>`
       :ipOpcoes().length?`<div class="seq"><select class="inp" id="ipMod" aria-label="Luminária">${MIP.length?`<optgroup label="Modelos">${MIP.map(m=>`<option value="m:${m.id}">${esc(m.nome)}</option>`).join("")}</optgroup>`:""}<optgroup label="Grupos de itens de IP">${ipOpcoes().map(e=>`<option value="e:${e.id}">${esc(e.codigo)}</option>`).join("")}</optgroup></select><button class="btn pri" id="ipAdd">Incluir</button></div><p class="note" style="margin:0">${fixIP(pt)?`A fixação ${esc(fixIP(pt).codigo)} entra junto, pelo poste.`:pt.poste_id?"Sem fixação cadastrada para este poste.":"Escolha o poste para a fixação entrar junto."}</p>`
       :'<p class="note">Nenhum grupo de IP cadastrado para esta concessionária.</p>'}</div>`}
-  function ipOpcoes(){return EST.filter(e=>ehIP(e.id)&&!/^FIX_/i.test(e.codigo)).sort((a,b)=>a.codigo.localeCompare(b.codigo,"pt",{numeric:true}))}
+  function ipOpcoes(){return EST.filter(e=>ehIP(e.id)&&!/^FIX_/i.test(e.codigo)).sort((a,b)=>String(a.codigo||"").localeCompare(String(b.codigo||""),"pt",{numeric:true}))}
   function bindIP(a,pt){
     $("#ipAdd",a)&&($("#ipAdd",a).onclick=async()=>{const val=$("#ipMod",a).value;const segIP=(SEGS.find(s=>/^IP$|ilumina/i.test(s.nome))||{}).id||null;let m,alvo;
       if(val.startsWith("m:")){m=MIP.find(x=>"m:"+x.id===val);alvo=(m.estruturas||[]).map(c=>EST.find(e=>e.codigo.toUpperCase()===String(c).toUpperCase())).filter(Boolean)}else{m={};alvo=[EST.find(e=>"e:"+e.id===val)].filter(Boolean)}
@@ -3005,7 +3005,7 @@ async function editor(id){
     const A=Object.values(_AG).map(l=>({...l,m:MAT[l.c]||{nome:l.c,subgrupo:""}}));
     const f=fMat.toLowerCase();
     const CATC=new Set(fCat?todas().filter(l=>l.k===fCat).map(l=>l.c):[]);if(!SUBL){O.from("subgrupos").select("nome").order("ordem").then(r=>{SUBL=(r.data||[]).map(x=>x.nome);telaMateriais()});SUBL=[]}
-    const ORDS={alfa:(a,b)=>a.m.nome.localeCompare(b.m.nome),sub:(a,b)=>(a.m.subgrupo||"").localeCompare(b.m.subgrupo||"")||a.m.nome.localeCompare(b.m.nome),subtot:(a,b)=>b.q*(preco(b.c)||0)-a.q*(preco(a.c)||0),preco:(a,b)=>(preco(b.c)||0)-(preco(a.c)||0),qtd:(a,b)=>b.q-a.q};
+    const ORDS={alfa:(a,b)=>String(a.m.nome||a.c||"").localeCompare(String(b.m.nome||b.c||"")),sub:(a,b)=>String(a.m.subgrupo||"").localeCompare(String(b.m.subgrupo||""))||String(a.m.nome||"").localeCompare(String(b.m.nome||"")),subtot:(a,b)=>b.q*(preco(b.c)||0)-a.q*(preco(a.c)||0),preco:(a,b)=>(preco(b.c)||0)-(preco(a.c)||0),qtd:(a,b)=>b.q-a.q};
     const orgDe=c=>{if(preco(c)==null)return"sem";const o=OP[c];if(o&&o.manual&&o.fonte)return o.enviado?"validado":"cotacao";if(o&&o.manual)return"manual";return"base"};
     const fornDe=c=>{const o=OP[c];if(o&&o.manual&&o.fonte)return String(o.fonte).split(" · ")[0];const o2=orgDe(c);return o2==="base"?"Preço da base":o2==="manual"?"Manual":o2==="sem"?"Sem preço":""};
     const ORGS=[["base","Da base","#4a90d9"],["cotacao","Importado neste orçamento","#d6a21e"],["manual","Editado à mão","#b06ad9"],["validado","Validado / enviado à base","#2fa36b"],["sem","Sem preço","#8a96a3"]];
@@ -3175,7 +3175,7 @@ async function editor(id){
   async function exportarCompleto(ks){
     const E=await xl(),wb=new E.Workbook();wb.creator=EMPRESA.nome;const SG=SEGM(),T0=totalMat();
     const sub=`${ORC.titulo} · v${ORC.versao||1} · ${[ORC.cliente,ORC.cidade,concSig(conc),ORC.tensao_kv?ORC.tensao_kv+" kV":""].filter(Boolean).join(" · ")} · ${new Date().toLocaleDateString("pt-BR")}`;
-    const A=agregado().sort((a,b)=>sg(a.c).localeCompare(sg(b.c))||nm(a.c).localeCompare(nm(b.c)));
+    const A=agregado().sort((a,b)=>String(sg(a.c)||"").localeCompare(String(sg(b.c)||""))||String(nm(a.c)||"").localeCompare(String(nm(b.c)||"")));
     const orig=c=>{const vg=VIGR[c],o=OP[c];return o&&o.manual?"Manual neste orçamento":vg?[vg.fornecedor||ORIG[vg.origem]||vg.origem,fdata(vg.data)].filter(Boolean).join(" · "):""};
     if(ks.includes("mat")){const ws=wb.addWorksheet("Materiais");const r0=await cabecalho(wb,ws,"Lista de materiais consolidada",sub,7);
       const r=tabela(ws,r0,["Código","Material","Subgrupo","Un.","Quantidade","Preço unit.","Subtotal","Origem do preço"],A.map(l=>[l.c,nm(l.c),sg(l.c),un(l.c),r2(l.q),preco(l.c)??null,r2(l.q*(preco(l.c)||0)),orig(l.c)]),{4:QTD,5:MOEDA,6:MOEDA},[16,52,16,7,12,14,16,30]);
@@ -3197,7 +3197,7 @@ async function editor(id){
       rows.push({__total:"TOTAL",v:r2(T0)});tabela(ws,r0,["Código","Material","Un.","Quantidade","Preço unit.","Subtotal"],rows,{3:QTD,4:MOEDA,5:MOEDA},[16,54,7,12,14,16])}
     if(ks.includes("seg")){const ws=wb.addWorksheet("Por segmento");const r0=await cabecalho(wb,ws,"Materiais por segmento da obra",sub,6);const g={};todas().forEach(l=>{const k=l.s||"";(g[k]=g[k]||{});(g[k][l.c]=g[k][l.c]||0);g[k][l.c]+=l.q});const rows=[];
       Object.entries(g).map(([k,o])=>[k,Object.entries(o).map(([c,q])=>({c,q}))]).sort((a,b)=>soma(b[1])-soma(a[1])).forEach(([k,L])=>{rows.push({__grupo:`${(SG[k]||{}).nome||"Sem segmento"}  ·  ${T0?num(soma(L)/T0*100,1):0}%`,total:r2(soma(L))});
-        L.sort((a,b)=>nm(a.c).localeCompare(nm(b.c))).forEach(l=>rows.push([l.c,nm(l.c),un(l.c),r2(l.q),preco(l.c)??null,r2(l.q*(preco(l.c)||0))]))});
+        L.sort((a,b)=>String(nm(a.c)||"").localeCompare(String(nm(b.c)||""))).forEach(l=>rows.push([l.c,nm(l.c),un(l.c),r2(l.q),preco(l.c)??null,r2(l.q*(preco(l.c)||0))]))});
       rows.push({__total:"TOTAL",v:r2(T0)});tabela(ws,r0,["Código","Material","Un.","Quantidade","Preço unit.","Subtotal"],rows,{3:QTD,4:MOEDA,5:MOEDA},[16,54,7,12,14,16])}
     await baixar(wb,`${ORC.titulo} v${ORC.versao||1} - materiais`);toast("Excel gerado.");
   }
@@ -3206,7 +3206,7 @@ async function editor(id){
     const d=new Date(),num_=`COT-${String(d.getFullYear()).slice(2)}${String(d.getMonth()+1).padStart(2,"0")}-${ORC.id.replace(/-/g,"").slice(-4).toUpperCase()}`;
     const r0=await cabecalho(wb,ws,"Solicitação de cotação",`${num_} · emitida em ${d.toLocaleDateString("pt-BR")} · ${EMPRESA.contato}`,10);
     ws.getCell(r0-1,1).value="Pedimos a gentileza de informar preço unitário, prazo de entrega e condições para os itens abaixo.";ws.getCell(r0-1,1).font={italic:true,size:10,color:{argb:"FF5A6F83"}};
-    const A=agregado().sort((a,b)=>sg(a.c).localeCompare(sg(b.c))||nm(a.c).localeCompare(nm(b.c)));
+    const A=agregado().sort((a,b)=>String(sg(a.c)||"").localeCompare(String(sg(b.c)||""))||String(nm(a.c)||"").localeCompare(String(nm(b.c)||"")));
     const r=tabela(ws,r0,["Item","Código","Descrição","Subgrupo","Un.","Quantidade","Preço unit. (R$)","Total (R$)","Prazo de entrega","Observação"],A.map((l,i)=>[i+1,l.c,nm(l.c),sg(l.c)||"",un(l.c),r2(l.q),null,null,"",""]),{5:QTD,6:MOEDA,7:MOEDA},[6,16,52,16,7,12,15,16,16,24]);
     ws.getColumn(1).alignment={horizontal:"center"};ws.getColumn(2).alignment={horizontal:"left",indent:1};
     for(let i=r0+1;i<r;i++){ws.getCell(i,8).value={formula:`IF(G${i}="","",F${i}*G${i})`};[7,9,10].forEach(c=>ws.getCell(i,c).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFFDE7"}})}
@@ -3247,7 +3247,7 @@ async function editor(id){
     ws.getCell(r+1,1).value="O valor de serviço é distribuído entre os segmentos na proporção dos materiais.";ws.getCell(r+1,1).font={italic:true,size:9,color:{argb:"FF5A6F83"}};
     // 2) materiais
     ws=wb.addWorksheet("Materiais");r0=await cabecalho(wb,ws,"Relação de materiais",sub,6);
-    const A=agregado().sort((a,b)=>sg(a.c).localeCompare(sg(b.c))||nm(a.c).localeCompare(nm(b.c)));
+    const A=agregado().sort((a,b)=>String(sg(a.c)||"").localeCompare(String(sg(b.c)||""))||String(nm(a.c)||"").localeCompare(String(nm(b.c)||"")));
     r=tabela(ws,r0,["Código","Material","Un.","Quantidade","Preço unit.","Subtotal"],A.map(l=>[l.c,nm(l.c),un(l.c),r2(l.q),preco(l.c)??null,r2(l.q*(preco(l.c)||0))]),{3:QTD,4:MOEDA,5:MOEDA},[16,54,7,12,14,16]);
     ws.getCell(r,5).value="TOTAL";ws.getCell(r,6).value=r2(R.M);ws.getCell(r,6).numFmt=MOEDA;ws.getRow(r).font={bold:true};
     // 3) interno
