@@ -95,6 +95,7 @@
       const [n, c] = await Promise.all([O.rpc("meu_nivel"), O.rpc("pode_compras")]);
       if (n.data) ex.push(["🧮", "OrçaRede", "orcarede.html", pg === "orcarede.html"]);
       if (n.data) ex.push(["📐", "Padrões", "padroes.html", pg === "padroes.html"]);
+      const sv = await DB.sb.rpc("srv_meu_papel"); if (sv.data) ex.push(["🛠️", "Serviços", "servicos.html", pg === "servicos.html"]);
       if (c.data) ex.push(["🛒", "Compras", "compras.html", pg === "compras.html"]);
       const p = await DB.meuPerfil(); if (p && p.papel === "admin") ex.push(["📈", "Relatórios", "relatorios.html", pg === "relatorios.html"]);
       if (p && p.papel === "admin") ex.push(["🗑", "Lixeira", "lixeira.html", pg === "lixeira.html"]);

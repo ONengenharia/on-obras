@@ -225,7 +225,7 @@ button.kp:hover{border-color:var(--c)}
 <script src="vendor/Sortable.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/db.js"></script>
-<script src="js/atalhos.js?v=8"></script>
+<script src="js/atalhos.js?v=9"></script>
 <script src="js/global.js?v=14" defer></script>
 <style>.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.fch{display:grid;gap:14px}@media(max-width:1100px){.fgrid{grid-template-columns:1fr}}.fch h3{margin:0 0 10px;font-size:15px}.fch .pn2{height:auto!important;max-height:none!important;overflow:visible!important}.fch .dn{display:flex;gap:20px;align-items:center;flex-wrap:nowrap}.fch .dn svg{flex:none}.fch .flg{display:grid;gap:8px;font-size:13px;flex:1;min-width:0}.fch .flg>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;line-height:1.3}.fch .flg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.fch .flg small{color:#9fc4e3;margin-left:0;white-space:nowrap}.fch .flg i{flex:none}.fch .cols{display:flex;gap:18px;align-items:flex-end;height:130px}.fch .cols>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}.fch .cb{width:100%;max-width:60px;border-radius:6px 6px 0 0;display:block}.fch .cols small{color:#9fc4e3;font-size:11px}</style>
 </head>
@@ -335,7 +335,7 @@ async function contarAvisos(){try{const {count}=await sb.from("notificacoes").se
 function render(){
   $("#app").innerHTML=`<div class="wrap">
    <header><img src="assets/on-logo.png" alt="ON Engenharia"><h1><small>${aba==="painel"?"ON Engenharia":"Gerenciador de obras"}</small>${aba==="painel"?"Painel geral":ADM()?"Todas as obras":"Minhas obras"}</h1>
-    <nav class="abas"><button data-aba="painel" class="${aba==="painel"?"on":""}">🏠 Início</button><button data-aba="inicio" class="${aba==="kanban"||aba==="inicio"?"on":""}">Obras</button>${ADM()?`<button data-aba="equipe" class="${aba==="equipe"?"on":""}">📅 Equipe</button>`:""}<a class="abalink" href="negocios.html">💼 Negócios<b class="nbadge" id="nBadge" hidden></b></a>${perfil&&perfil.papel==="admin"?'<a class="abalink" href="licitacoes.html">📑 Licitações</a>':""}${perfil&&perfil.papel==="admin"?'<a class="abalink" href="orcarede.html">🧮 OrçaRede</a>':""}${perfil&&perfil.papel==="admin"?'<a class="abalink" href="compras.html">🛒 Compras</a>':""}${perfil&&perfil.papel==="admin"?'<a class="abalink" href="relatorios.html">📈 Relatórios</a>':""}${perfil&&perfil.papel==="admin"?'<a class="abalink" href="lixeira.html">🗑 Lixeira</a>':""}</nav>
+    <nav class="abas"><button data-aba="painel" class="${aba==="painel"?"on":""}">🏠 Início</button><button data-aba="inicio" class="${aba==="kanban"||aba==="inicio"?"on":""}">Obras</button>${ADM()?`<button data-aba="equipe" class="${aba==="equipe"?"on":""}">📅 Equipe</button>`:""}<a class="abalink" href="negocios.html">💼 Negócios<b class="nbadge" id="nBadge" hidden></b></a>${perfil&&perfil.papel==="admin"?'<a class="abalink" href="licitacoes.html">📑 Licitações</a>':""}${perfil&&perfil.papel==="admin"?'<a class="abalink" href="orcarede.html">🧮 OrçaRede</a><a class="abalink" href="servicos.html">🛠️ Serviços</a>':""}${perfil&&perfil.papel==="admin"?'<a class="abalink" href="compras.html">🛒 Compras</a>':""}${perfil&&perfil.papel==="admin"?'<a class="abalink" href="relatorios.html">📈 Relatórios</a>':""}${perfil&&perfil.papel==="admin"?'<a class="abalink" href="lixeira.html">🗑 Lixeira</a>':""}</nav>
     <div class="tools"><span class="who">${esc(perfil.nome||perfil.email)} · ${ADM()?"Administrador":"Executor"}</span>${ADM()?'<button class="btn" id="bU">Usuários</button>':""}<a class="btn" href="portfolio.html" target="_blank" rel="noopener">Portfólio</a><button class="btn" id="bS">Sair</button></div></header>
    <div id="corpo"></div></div>`;
   $("#bS").onclick=async()=>{await sb.auth.signOut();telaLogin()};
@@ -436,6 +436,7 @@ async function renderPainel(){
    <div class="mods">
     ${temQ("eletrica")?card("negocios.html?q=eletrica","⚡","Negócios · Elétrica","em andamento · "+brl(el.reduce((a,n)=>a+(+n.valor||0),0)),el.length,miniF("eletrica"),"#2f6f9f","eletrica"):""}
     ${temQ("solar")?card("negocios.html?q=solar","☀️","Negócios · Solar","em andamento · "+brl(so.reduce((a,n)=>a+(+n.valor||0),0)),so.length,miniF("solar"),"#d18b16","solar"):""}
+    ${ADM()?card("servicos.html","🛠️","Serviços","orçamentos, agenda e OS em campo","→","","#2f6f9f"):""}
     ${ADM()?card("licitacoes.html","📑","Licitações","editais abertos no RS · radar PNCP","→","","#8a5a2b"):""}
     ${card("#kanban","🏗️","Obras","avanço médio "+media+"%",obras.length,`<span class="mbar"><b style="width:${media}%"></b></span>`,"#1f8a4c")}
     ${card("#inicio","📍","Mapa · Elétricas","obras elétricas no mapa",obras.filter(o=>posObra(o)).length,"","#6a4fb3","",'data-mqg="eletrica"')}${card("#inicio","☀️","Mapa · Solar","usinas solares no mapa",solares.length,"","#e0a100","",'data-mqg="solar"')}${card("#inicio","🗺️","Mapa · Todos","visão geral (elétricas + solar)",obras.filter(o=>posObra(o)).length+solares.length,"","#4a6fa5","",'data-mqg="todos"')}

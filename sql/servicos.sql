@@ -1,0 +1,5 @@
+-- Aplicado em produção (migração modulo_servicos): módulo Serviços (servicos.html).
+-- Tabelas novas: srv_docs (clientes, orçamentos/OS, funil, preços, equipes, configurações), srv_fotos, srv_acesso.
+-- Armazenamento privado: bucket "servicos". Admin entra sempre; os demais precisam de linha em srv_acesso.
+-- As regras de quem aprova, exclui, marca pago e executa são conferidas no banco (privado.srv_regras).
+-- O texto completo está no histórico de migrações do Supabase.
