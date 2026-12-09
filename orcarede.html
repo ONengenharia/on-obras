@@ -2831,7 +2831,7 @@ async function editor(id){
     const ln=(V.linhas||[]).filter(x=>x&&(+x.v||0)>0);
     if(V.global&&ln.length){V.total=+ln.reduce((s,x)=>s+(+x.v||0),0).toFixed(2);if(V.lotes)V.porLote=+(V.total/V.lotes).toFixed(2)}
     const bs=C.base==="mao"?+V.mao||0:C.base==="total"?+V.total||0:C.base==="custom"?+C.baseValor||0:null;
-    if(bs!=null){(C.parcelas||[]).forEach(p=>{const k=parseFloat(String(p.pct).replace(",","."))||0;p.valor=+(bs*k/100).toFixed(2)});
+    if(bs!=null){const PP=C.parcelas||[];let soma=0,pt=0;PP.forEach(p=>{const k=parseFloat(String(p.pct).replace(",","."))||0;pt+=k;p.valor=Math.round(bs*k/100);soma+=p.valor});if(PP.length&&Math.abs(pt-100)<0.05){const ult=PP[PP.length-1];ult.valor=+(ult.valor+(bs-soma)).toFixed(2)}
       const dp=+C.descAvista||0;if(dp>0){C.avistaValor=+((+V.total||0)-bs*dp/100).toFixed(2);if(!C.avista)C.avista=num(dp,dp%1?1:0)+"% de desconto para pagamento à vista"}}
     // sincroniza os campos na tela
     const F=$("#pForm");if(!F)return;const set=(p,v)=>{const n=F.querySelector(`[data-p="${p}"]`);if(n&&document.activeElement!==n)n.value=num(v,2)};
