@@ -12,7 +12,7 @@
   --bg:#eef2f6;--panel:#fff;--ink:#1e2f40;--muted:#5a6f83;--line:#d6e1ea;--accent:#2f6f9f;--accent-soft:#e8f1f9;
   --navy:#1e2f40;--navy2:#2b4157;--onblue:#62a8dc;--solar:#e0a800;--solar-soft:#fff5d6;--ok:#1f8a4c;--bad:#b3261e;--warn:#b7791f;
   --f:Montserrat,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#050d1a;--panel:#0b1830;--ink:#e8eef8;--muted:#a9bbd6;--line:#1d3a66;--accent:#4b9bff;--accent-soft:#12305a;--navy:#040b17;--navy2:#0f2445;--solar-soft:#3a2f0d;--ok:#52c47f;--bad:#f2867c;--warn:#e3a94b;color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root{--bg:#101b26;--panel:#172534;--ink:#e8f1f9;--muted:#9fb8cc;--line:#2b4157;--accent:#62a8dc;--accent-soft:#1d3a52;--navy:#0b141d;--navy2:#1e2f40;--solar-soft:#3a2f0d;--ok:#52c47f;--bad:#f2867c;--warn:#e3a94b;color-scheme:dark}}
 *{box-sizing:border-box}html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px var(--f)}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
@@ -300,7 +300,7 @@ img.logo{width:auto;height:38px;border-radius:0;object-fit:contain;background:no
 <script src="vendor/supabase.js"></script>
 <script src="js/config.js"></script>
 <script src="js/db.js"></script>
-<script src="js/atalhos.js?v=10"></script>
+<script src="js/atalhos.js?v=9"></script>
 <script src="js/cidades.js?v=1"></script>
 <script src="js/global.js?v=14" defer></script>
 </head>
@@ -331,7 +331,7 @@ const eu=perfil.id,ADM=perfil.papel==="admin";let ORCN=ADM?"admin":null;try{cons
 let VT=new Set(),ORCA={};let verFiltros=false,LEMB=[],verSaidos=(()=>{try{return localStorage.getItem("neg.saidos")!=="0"}catch(e){return true}})(),AREAS=[],ACESSO={},fArea="",U=[],QUADROS={},COLS=[],ETQ=[],LISTAS={tipo:[],origem:[],pagto:[],conc:[]},CARDS=[],PERM={},CRIA={},INBOX=[];
 let quadro=(()=>{try{return localStorage.getItem("neg.quadro")||"eletrica"}catch(e){return"eletrica"}})();
 {const qq=new URLSearchParams(location.search).get("q");if(qq==="eletrica"||qq==="solar")quadro=qq;}
-let busca=new URLSearchParams(location.search).get("busca")||"",fEtq="",fPes="",soMeus=false,aberto=null,abaCard="resumo",orcAba="ent",win=null,gravando=null;
+let busca="",fEtq="",fPes="",soMeus=false,aberto=null,abaCard="resumo",orcAba="ent",win=null,gravando=null;
 const uById=id=>U.find(u=>u.id===id)||{id,nome:"(removido)",sig:"?",cor:"#999",setor:""};
 const fmtDoc=v=>{const d=String(v||"").replace(/\D/g,"").slice(0,14);if(d.length<=11)return d.replace(/^(\d{3})(\d)/,"$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/,"$1.$2.$3").replace(/\.(\d{3})(\d)/,".$1-$2");return d.replace(/^(\d{2})(\d)/,"$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/,"$1.$2.$3").replace(/\.(\d{3})(\d)/,".$1/$2").replace(/(\d{4})(\d)/,"$1-$2")};
 const fmtCep=v=>{const d=String(v||"").replace(/\D/g,"").slice(0,8);return d.length>5?d.slice(0,5)+"-"+d.slice(5):d};
