@@ -2831,6 +2831,7 @@ async function editor(id){
     const ln=(V.linhas||[]).filter(x=>x&&(+x.v||0)>0);
     if(V.global&&ln.length){V.total=+ln.reduce((s,x)=>s+(+x.v||0),0).toFixed(2);if(V.lotes)V.porLote=+(V.total/V.lotes).toFixed(2)}
     const bs=C.base==="mao"?+V.mao||0:C.base==="total"?+V.total||0:C.base==="custom"?+C.baseValor||0:null;
+    if(bs==null)(C.parcelas||[]).forEach(p=>{p.valor=Math.round(+p.valor||0)});
     if(bs!=null){const PP=C.parcelas||[];let soma=0,pt=0;PP.forEach(p=>{const k=parseFloat(String(p.pct).replace(",","."))||0;pt+=k;p.valor=Math.round(bs*k/100);soma+=p.valor});if(PP.length&&Math.abs(pt-100)<0.05){const ult=PP[PP.length-1];ult.valor=+(ult.valor+(bs-soma)).toFixed(2)}
       const dp=+C.descAvista||0;if(dp>0){C.avistaValor=+((+V.total||0)-bs*dp/100).toFixed(2);if(!C.avista)C.avista=num(dp,dp%1?1:0)+"% de desconto para pagamento à vista"}}
     // sincroniza os campos na tela
@@ -2875,7 +2876,7 @@ async function editor(id){
       if(n.dataset.obs){D.obs=D.obs||{};D.obs[n.dataset.obs]=n.value;propSujo=true;return}
       const row=n.closest(".prow"),rep=n.closest("[data-rep]");
       if(rep&&n.dataset.rk){const arr=gp(D,rep.dataset.rep);const r=arr[+row.dataset.i];if(n.dataset.t==="date"){const x=n.value.replace(/\D/g,"").slice(0,8);n.value=x.replace(/^(\d{2})(\d)/,"$1/$2").replace(/^(\d{2})\/(\d{2})(\d)/,"$1/$2/$3")}r[n.dataset.rk]=n.dataset.t==="money"?pnumP(n.value):n.value;
-        if(rep.dataset.rep==="cron.parcelas"&&n.dataset.rk==="valor"){const V=D.valores||{},C=D.cron||{},bs=C.base==="mao"?+V.mao||0:C.base==="total"?+V.total||0:C.base==="custom"?+C.baseValor||0:0;if(bs>0){r.pct=String(+(r.valor/bs*100).toFixed(4)).replace(".",",");const pi=row.querySelector('[data-rk="pct"]');if(pi)pi.value=r.pct}}
+        if(rep.dataset.rep==="cron.parcelas"&&n.dataset.rk==="valor"){r.valor=Math.round(+r.valor||0);const V=D.valores||{},C=D.cron||{},bs=C.base==="mao"?+V.mao||0:C.base==="total"?+V.total||0:C.base==="custom"?+C.baseValor||0:0;if(bs>0){r.pct=String(+(r.valor/bs*100).toFixed(4)).replace(".",",");const pi=row.querySelector('[data-rk="pct"]');if(pi)pi.value=r.pct}}
         propRecalc(D);mudou(secDe(n));return}
       if(row&&row.dataset.gi!==undefined){const r=D.cron.rows[+row.dataset.gi];if(n.dataset.gk)r.a=n.value;if(n.dataset.gx!==undefined){r.x=(r.x||[]);r.x[+n.dataset.gx]=n.checked?1:0}mudou("cron")}});
     F.addEventListener("change",async e=>{const n=e.target,D=d();
