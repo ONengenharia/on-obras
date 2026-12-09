@@ -276,7 +276,7 @@ const linhaOrc=(o,extra="")=>`<tr data-a="orc" data-id="${esc(o.id)}"><td><span 
 
 VIEW.painel=()=>{
  const O=orcs(), m=S.mes;
- const vend=O.filter(o=>ativo(o)&&o.aprovadoEm.slice(0,7)===m), exe=O.filter(o=>o.status==="concluido"&&o.concluidoEm.slice(0,7)===m);
+ const vend=O.filter(o=>!o.negocio&&ativo(o)&&o.aprovadoEm.slice(0,7)===m), exe=O.filter(o=>o.status==="concluido"&&o.concluidoEm.slice(0,7)===m);
  const rec=O.filter(o=>o.pagoEm.slice(0,7)===m), arec=O.filter(o=>o.status==="concluido"&&!o.pagoEm), cart=O.filter(o=>["aprovado","execucao"].includes(o.status));
  const apr=O.filter(o=>o.status==="aprovacao"), atr=O.filter(atrasada);
  return `<div class="head"><h1>Painel executivo</h1><span class="sp"></span>${selMes()}</div>
@@ -288,7 +288,7 @@ VIEW.painel=()=>{
 };
 
 VIEW.comercial=()=>{
- const L=fUn(all("lead")), O=orcs(), m=S.mes;
+ const L=fUn(all("lead")), O=orcs().filter(o=>!o.negocio), m=S.mes;
  const abertos=L.filter(l=>!["ganho","perdido"].includes(l.etapa));
  const decid=O.filter(o=>ativo(o)||o.status==="recusado"), conv=decid.length?decid.filter(ativo).length/decid.length:0;
  const vend=O.filter(o=>ativo(o)), ticket=vend.length?sum(vend,total)/vend.length:0;
@@ -347,8 +347,8 @@ VIEW.clientes=()=>{
  const q=S.busca.toLowerCase(), C=all("cli").filter(c=>!q||(c.nome+" "+c.cidade+" "+c.tel).toLowerCase().includes(q)).sort((a,b)=>a.nome.localeCompare(b.nome));
  return `<div class="head"><h1>Clientes</h1><span class="mu">${C.length}</span><span class="sp"></span><label class="btn" style="display:inline-block;color:var(--ink);cursor:pointer">Importar CSV<input type="file" accept=".csv,text/csv" data-imp hidden></label><button class="btn p" data-a="cli">+ Novo cliente</button></div>
  <input data-f="busca" placeholder="Nome, cidade ou telefone" value="${esc(S.busca)}">
- <div class="box scroll" id="lista"><table class="lc lc-cli"><tr><th>Cliente</th><th>Cidade</th><th>Telefone</th><th>Usina</th><th class="n">Serviços</th><th class="n">Total vendido</th><th>GPS</th></tr>${C.slice(0,200).map(c=>{const o=all("orc").filter(o=>o.cli===c.id&&ativo(o));return `<tr data-a="cli" data-id="${esc(c.id)}"><td><b>${esc(c.nome)}</b><br><small class="mu">${esc(c.tipo)}</small></td><td>${esc(c.cidade)}</td><td>${esc(c.tel)}</td><td>${c.kwp?esc(c.kwp)+" kWp":"—"}</td><td class="n">${o.length}</td><td class="n">${brl(sum(o,total))}</td><td>${c.lat?'<span class="tag ok">✓</span>':'<span class="tag warn">falta</span>'}</td></tr>`}).join("")}</table></div>
- <small class="mu">CSV com cabeçalho: nome;telefone;cidade;endereco;latitude;longitude</small>`;
+ <div class="box scroll" id="lista"><table class="lc lc-cli"><tr><th>Cliente</th><th>Cidade</th><th>Telefone</th><th>Usina</th><th class="n">Serviços</th><th class="n">Total vendido</th><th>GPS</th></tr>${C.slice(0,500).map(c=>{const o=all("orc").filter(o=>o.cli===c.id&&ativo(o));return `<tr data-a="cli" data-id="${esc(c.id)}"><td><b>${esc(c.nome)}</b><br><small class="mu">${esc(c.tipo)}</small></td><td>${esc(c.cidade)}</td><td>${esc(c.tel)}</td><td>${c.kwp?esc(c.kwp)+" kWp":"—"}</td><td class="n">${o.length}</td><td class="n">${brl(sum(o,total))}</td><td>${c.lat?'<span class="tag ok">✓</span>':'<span class="tag warn">falta</span>'}</td></tr>`}).join("")}</table></div>
+ <small class="mu">Os clientes de Negócios entram aqui automaticamente. CSV com cabeçalho: nome;telefone;cidade;endereco;latitude;longitude</small>`;
 };
 
 let MAPA=null, VISTA=null;
@@ -634,8 +634,8 @@ function montarPDF(o,tipo,F){
   campos([["CHEGADA",quando(S_[0]?.ini)],["DURAÇÃO",min<60?min+"min":Math.floor(min/60)+"h "+pad(min%60)+"min"+(S_.length>1?` (${S_.length} períodos)`:"")]],
          [["FIM",quando(S_.at(-1)?.fim)],["CONCLUSÃO",o.concluidoHora?quando(o.concluidoHora):fdata(o.concluidoEm)]]);
  }
- secao("PAGAMENTO",12);texto(o.pag||"—");
- if(os){
+ if(final>0){secao("PAGAMENTO",12);texto(o.pag||"—")}
+ if(os&&final>0){
   cabe(40);y+=5;caixa(M,y,L,35,[241,246,253],AZUL);d.addImage(A.pix,"PNG",M+4,y+3.5,27,27,"pix","FAST");
   fonte("Mont","normal",9.5);d.setDrawColor(...TX);d.setLineWidth(.12);d.text("PAGAMENTO VIA PIX",M+36,y+10,{charSpace:.3});
   fonte("Inter","normal",7.4,CZ);d.text("Aponte a câmera do celular para o código ao lado.",M+36,y+14.8);
