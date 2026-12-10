@@ -430,6 +430,7 @@ table.ed td:first-child input{min-width:96px}
             <p class="note full" id="kit-ref" style="margin:2px 0 0"></p>
             <label>Margem de contribuição (%)<input data-own id="km-pct" type="number" min="0" step="0.5" style="font-size:18px;font-weight:600"></label>
             <label>Margem de contribuição (R$)<input data-own id="km-rs" type="number" min="0" step="50" style="font-size:18px;font-weight:600"></label>
+            <label class="full"><b>Preço final de venda (R$)</b> <span class="mini">edite para definir o valor; a margem se ajusta</span><input data-own id="km-final" type="number" min="0" step="50" style="font-size:22px;font-weight:700"></label>
             <p class="note full" id="km-aviso" hidden style="margin:0;color:var(--warn,#f0a64a);font-weight:600"></p>
             <div class="full" id="kit-soma" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px"></div>
           </div>
@@ -759,7 +760,7 @@ table.ed td:first-child input{min-width:96px}
 <script src="vendor/supabase.js"></script>
 <script src="js/config.js"></script>
 <script src="js/cidades.js?v=1"></script>
-<script src="js/orcasolar.js?v=48"></script>
+<script src="js/orcasolar.js?v=50"></script>
 <script src="js/lembra.js?v=2"></script>
 </body>
 </html>
