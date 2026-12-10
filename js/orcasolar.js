@@ -2714,6 +2714,16 @@ function zeroPagina(r){
       flash($("toast"),"Alteração feita: a v"+prev.v+" ficou travada e foi criada a v"+nv+".");
     } finally{ LK.busy=false; }
   }
+  function novaDoAtual(){
+    if(!R||!propVer()||(NEG&&!CAN_EDIT)) return; LK.busy=true;
+    try{ const a=histGet(), prev=resumoVer(), i=a.findIndex(h=>h.v===prev.v); if(i>=0) a[i]=prev; else a.push(prev);
+      const nv=Math.max(propVer(),...a.map(h=>h.v))+1;
+      $("pr-hist").value=JSON.stringify(a); novaVersao(nv); destrava(); $("pr-verkey").value="";
+      calc(); $("pr-verkey").value=chaveVer(); histSel(); verTxt(); if(typeof agendar==="function") agendar();
+      flash($("toast"),"Criada a v"+nv+" a partir da v"+prev.v+" (a v"+prev.v+" ficou guardada).");
+    } finally{ LK.busy=false; }
+  }
+  window.novaDoAtual=novaDoAtual; window.verTravada=locked;
   function check(){ if(VERBLK||LK.busy||!R||!locked()||!LK.res) return; if(hash()!==LK.hash) nova(); }
   // trava ao abrir/baixar/imprimir/registrar (emissão)
   const em0=emitirVersao; emitirVersao=function(){ const r=em0.apply(this,arguments); try{ if(propVer()&&!locked()) trava(); }catch(e){} return r; };
@@ -2756,11 +2766,52 @@ function zeroPagina(r){
     try{
       const num=window.GC_NUM?String(window.GC_NUM):"", v=propVer()||1, est=estudoRot()||"On-grid", cli=($("cliente").value||"").trim();
       const trav=propVer()>0&&$("pr-lock").value==="1";
-      const h=`<span class="cb-ed" style="color:var(--muted);font-weight:600">Editando</span><b style="font-size:15px">Proposta ${num?esc(num):"(sem nº)"} · v${v}</b>${pill(esc(est),"#3b82c4")}${trav?pill("🔒 Salva","#7a5a1a"):pill("✏️ Em edição","#2e8b57")}${cli?`<span class="cb-cli" style="color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis">${esc(cli)}</span>`:""}`;
+      const h=`<span class="cb-ed" style="color:var(--muted);font-weight:600">Editando</span><b style="font-size:15px">Proposta ${num?esc(num):"(sem nº)"} · v${v}</b>${pill(esc(est),"#3b82c4")}${trav?pill("🔒 Salva","#7a5a1a"):pill("✏️ Em edição","#2e8b57")}${cli?`<span class="cb-cli" style="color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis">${esc(cli)}</span>`:""}<span style="flex:1"></span>${propVer()>0?`<button type="button" class="btn alt small cb-btn" data-cb="lista" title="Ver todas as versões"><span>Versões </span>(${(()=>{try{return new Set([v,...histGet().map(h=>h.v)]).size}catch(e){return 1}})()})</button>${(NEG&&!CAN_EDIT)?"":`<button type="button" class="btn small cb-btn" data-cb="nova" title="Cria a próxima versão a partir desta">➕ <span>${trav?"Criar v"+(Math.max(v,...histGet().map(h=>h.v))+1)+" para editar":"Nova versão a partir da v"+v}</span></button>`}`:""}`;
       if(h!==last){ bar.innerHTML=h; last=h; }
     }catch(e){}
   }
   atualiza(); setInterval(atualiza,600);
+})();
+
+
+/* ================= lista de versões (aba Proposta) + botões na faixa ================= */
+(function(){
+  const row=$("pr-nova")&&$("pr-nova").closest(".row"); if(!row) return;
+  const card=document.createElement("section"); card.id="ver-list"; card.className="card"; card.style.cssText="margin:0 auto 14px";
+  row.insertAdjacentElement("beforebegin",card);
+  const EN={on:"On-grid",hib:"Híbrido",off:"Off-grid",zero:"Zero grid"};
+  const estDe=x=>{ try{ return EN[x.snap.est.cur]||"On-grid"; }catch(e){ return "On-grid"; } };
+  const pode=()=>!(NEG&&!CAN_EDIT);
+  const lista=()=>{ const vc=propVer(), a=histGet(), r=[];
+    if(vc) r.push({v:vc,cur:true,data:$("pr-verdata").value,invest:R?Math.round(R.invest):0,kwp:R?+R.kwp.toFixed(2):0,est:estudoRot()||"On-grid",trav:window.verTravada()});
+    a.forEach((x,i)=>{ if(x.v!==vc) r.push({v:x.v,i,data:x.data||"",invest:x.invest,kwp:x.kwp,est:estDe(x),trav:true}); });
+    return r.sort((p,q)=>q.v-p.v); };
+  const btn=(act,v,ic,tt)=>`<button type="button" class="btn alt small" data-act="${act}" data-v="${v}" title="${tt}" aria-label="${tt}" style="padding:3px 8px">${ic}</button>`;
+  let last="";
+  function render(){
+    try{ const L=lista(); const h=!L.length?'<h3 style="margin:0 0 6px">Versões da proposta</h3><p class="note">Ainda não há versão: abra ou baixe a proposta para registrar a v1.</p>':
+      `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">Versões da proposta</h3>${pode()?'<button type="button" class="btn small" data-act="nova" title="Cria a próxima versão a partir da que está aberta">➕ Nova versão</button>':""}</div>
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;opacity:.7"><th style="padding:5px">Versão</th><th>Data</th><th>Estudo</th><th>Potência</th><th>Valor total</th><th>Status</th><th>Ações</th></tr></thead><tbody>`+
+      L.map(x=>{ const st=x.cur?(x.trav?"🔒 Emitida (aberta)":"✏️ Em edição"):"🔒 Emitida";
+        return `<tr style="border-top:1px solid rgba(128,128,128,.25);${x.cur?"background:rgba(46,139,87,.12)":""}"><td style="padding:6px 5px"><b>v${x.v}</b>${x.cur?" · aberta":""}</td><td>${esc(x.data)}</td><td>${esc(x.est)}</td><td>${num(x.kwp,2)} kWp</td><td>${brl(x.invest)}</td><td>${st}</td><td style="white-space:nowrap">`+
+        btn("ver",x.cur?"cur":x.i,"👁","Visualizar a v"+x.v)+(pode()?" "+btn("edit",x.cur?"cur":x.i,"✏️",x.cur?"Editar (abre a aba Sistema)":"Criar nova versão a partir da v"+x.v+" para editar")+" "+btn("dup",x.cur?"cur":x.i,"⧉","Duplicar como nova versão"):"")+`</td></tr>`; }).join("")+
+      `</tbody></table></div><p class="note" style="margin-top:6px">Editar uma versão já emitida cria uma nova versão e mantém a original guardada.</p>`;
+      if(h!==last){ card.innerHTML=h; last=h; } }catch(e){}
+  }
+  card.addEventListener("click",e=>{ const b=e.target.closest("button[data-act]"); if(!b) return; const act=b.dataset.act, k=b.dataset.v;
+    if(act==="nova"){ window.novaDoAtual(); return; }
+    if(act==="ver"){ $("pr-psel").value=k; $("pr-psel").dispatchEvent(new Event("change")); $("prev").scrollIntoView({behavior:"smooth",block:"start"}); return; }
+    if(k==="cur"){ if(act==="edit"){ const t=$("tab-sis"); if(t) t.click(); } else window.novaDoAtual(); return; }
+    const x=histGet()[+k]; if(!x) return;
+    if(act==="edit"&&!confirm("Criar uma nova versão a partir da v"+x.v+" para editar? A v"+x.v+" continua guardada.")) return;
+    $("pr-hsel").value=k; duplicarVersao(); });
+  render(); setInterval(render,700);
+  // botões na faixa fixa
+  const bar=$("cur-bar"); if(bar){
+    const st=document.createElement("style"); st.textContent="@media(max-width:700px){#cur-bar .cb-btn span{display:none}}"; document.head.appendChild(st);
+    bar.addEventListener("click",e=>{ const b=e.target.closest("button[data-cb]"); if(!b) return;
+      if(b.dataset.cb==="lista"){ const t=$("tab-prop"); if(t) t.click(); setTimeout(()=>card.scrollIntoView({behavior:"smooth",block:"start"}),150); } else window.novaDoAtual(); });
+  }
 })();
 
 integrar();
