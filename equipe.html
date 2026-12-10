@@ -99,7 +99,8 @@ if(!sess){location.href="index.html?volta="+encodeURIComponent(location.pathname
 const NIVEL=(await O.rpc("meu_nivel")).data;
 if(!NIVEL){falha("Você ainda não tem acesso. Peça a um administrador para liberar.");return}
 const EDITA=NIVEL!=="ver",BUCKET="cofre",ALERTA=30;
-let TIPOS=[],DOCS=[],PES=[],VINC=[];
+let TIPOS=[],DOCS=[],PES=[],VINC=[];const SEL=new Set();
+const ADM=NIVEL==="admin";
 const F={q:"",sit:"",ver:"todos"};
 const hoje=()=>new Date().toISOString().slice(0,10);
 function sit(d){if(!d.validade)return["semval","Sem validade","info"];const dias=Math.round((new Date(d.validade)-new Date(hoje()))/864e5);
@@ -110,7 +111,7 @@ async function carregar(){
   if(d.error){falha(d.error.message);return}
   TIPOS=t.data||[];DOCS=d.data||[];PES=p.data||[];VINC=v.data||[];desenha()}
 function cartao(d){const [c,l,ch]=sit(d);const nv=VINC.filter(x=>x.doc_id===d.id).length;
-  return `<div class="dc ${c}"><div class="dc-top"><h3>${esc(d.tipo)}${d.titulo?" · "+esc(d.titulo):""}</h3><span class="chip ${ch}">${l}</span>${nv?`<span class="chip info">📎 ${nv} obra${nv>1?"s":""}</span>`:""}</div>
+  return `<div class="dc ${c}"><div class="dc-top">${ADM&&d.arquivo_path?`<input type="checkbox" data-sel="${d.id}" ${SEL.has(d.id)?"checked":""} title="Selecionar para enviar à obra" style="width:18px;height:18px">`:""}<h3>${esc(d.tipo)}${d.titulo?" · "+esc(d.titulo):""}</h3><span class="chip ${ch}">${l}</span>${nv?`<span class="chip info">📎 ${nv} obra${nv>1?"s":""}</span>`:""}</div>
   <div class="meta"><span>Emissão <b>${fd(d.emissao)}</b></span><span>Vencimento <b>${fd(d.validade)}</b></span>${d.arquivo_nome?`<span>${esc(d.arquivo_nome)}</span>`:""}</div>${d.nota?`<p>${esc(d.nota)}</p>`:""}
   <div class="acoes">${d.arquivo_path?`<button class="btn" data-ab="${d.id}">Abrir</button>`:""}${EDITA?`<button class="btn" data-ed="${d.id}">Editar / renovar</button><button class="btn del push" data-dl="${d.id}">Excluir</button>`:""}</div></div>`}
 function filtra(arr){const q=F.q.toLowerCase();return arr.filter(d=>(!F.sit||sit(d)[0]===F.sit||(F.sit==="alerta"&&["venc","vencido"].includes(sit(d)[0])))&&(!q||(d.tipo+" "+(d.titulo||"")+" "+(d.nota||"")).toLowerCase().includes(q)))}
@@ -131,7 +132,10 @@ function desenha(){
     return `<details class="card"><summary>👷 ${esc(p.nome)} <span class="note" style="display:inline">· ${esc(p.funcao||"")} · ${p.vinculo==="prestador"?"Prestador":"Colaborador"}${p.ativo===false?" · inativo":""}</span> <span class="chip">${ds.length} doc.</span>${ruim?` <span class="chip warn">${ruim} a vencer/vencido</span>`:""}</summary>
     ${EDITA?`<div class="acoes"><button class="btn pri" data-nd="${p.id}">+ Documento</button><button class="btn" data-ep="${p.id}">Editar pessoa</button></div>`:""}
     <div class="lista">${ds.map(cartao).join("")||'<p class="vazio">Nenhum documento.</p>'}</div></details>`}).join("")}
+  ${ADM?`<div id="selBar" style="position:sticky;bottom:12px;display:${SEL.size?"flex":"none"};gap:10px;align-items:center;background:var(--navy);color:#fff;border-radius:10px;padding:10px 14px;box-shadow:0 6px 20px #0005"><b id="selN">${SEL.size} selecionado(s)</b><button class="btn" id="selX" style="background:transparent;color:#fff">Limpar</button><button class="btn pri" id="selGo" style="margin-left:auto">📤 Enviar para obra</button></div>`:""}
   </div>`;
+  root.querySelectorAll("[data-sel]").forEach(c=>c.onchange=()=>{c.checked?SEL.add(c.dataset.sel):SEL.delete(c.dataset.sel);const b=$("#selBar");b.style.display=SEL.size?"flex":"none";$("#selN").textContent=SEL.size+" selecionado(s)"});
+  if(ADM){$("#selX").onclick=()=>{SEL.clear();desenha()};$("#selGo").onclick=enviarObra}
   $("#fq").oninput=e=>{F.q=e.target.value;const p=e.target.selectionStart;desenha();const n=$("#fq");n.focus();n.setSelectionRange(p,p)};
   $("#fs").onchange=e=>{F.sit=e.target.value;desenha()};$("#fv").onchange=e=>{F.ver=e.target.value;desenha()};
   root.querySelectorAll("[data-ab]").forEach(b=>b.onclick=()=>abrir(DOCS.find(d=>d.id===b.dataset.ab)));
@@ -176,6 +180,33 @@ function tiposDlg(){const lin=e=>TIPOS.filter(t=>t.escopo===e).map(t=>`<div clas
   <div class="acoes"><button class="btn" value="x">Fechar</button><button class="btn pri push" id="tOk" type="button">Adicionar</button></div>`);
   g.querySelectorAll("[data-tx]").forEach(b=>b.onclick=async()=>{await O.from("equipe_doc_tipos").delete().eq("id",b.dataset.tx);g.close();await carregar();tiposDlg()});
   $("#tOk",g).onclick=async()=>{const n=$("#tN",g).value.trim();if(!n)return;const r=await O.from("equipe_doc_tipos").insert({nome:n,escopo:$("#tE",g).value,ordem:99});if(r.error)return aviso(r.error.message);g.close();await carregar();tiposDlg()}}
+
+async function enviarObra(){
+  const r=await sb.from("obras").select("id,titulo,cliente,coluna").order("titulo");if(r.error)return aviso(r.error.message);
+  const docs=DOCS.filter(d=>SEL.has(d.id));
+  const g=dlg(`<h2>Enviar ${docs.length} documento(s) para obra</h2>
+  <label class="f">Buscar obra<input id="oQ" placeholder="Nome da obra ou cliente"></label>
+  <div id="oL" style="display:grid;gap:4px;max-height:300px;overflow:auto"></div>
+  <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="oV" style="width:auto"> Visível ao cliente no link da obra</label>
+  <p class="note">Vão para a aba Documentos da obra, no grupo “Documentos da equipe”. Se o documento já estava lá, é substituído por esta versão.</p>
+  <div class="acoes"><button class="btn" value="x">Cancelar</button><button class="btn pri push" id="oOk" type="button">Enviar</button></div>`);
+  const lista=()=>{const q=$("#oQ",g).value.toLowerCase();$("#oL",g).innerHTML=(r.data||[]).filter(o=>!q||((o.titulo||"")+" "+(o.cliente||"")).toLowerCase().includes(q)).map(o=>`<label style="display:flex;gap:8px;align-items:center;font-size:13px;padding:3px 0"><input type="checkbox" data-ob="${o.id}" style="width:auto"><span>${esc(o.titulo)} <small class="note" style="display:inline">${esc(o.cliente||"")}</small></span></label>`).join("")||'<p class="note">Nenhuma obra.</p>'};
+  lista();$("#oQ",g).oninput=()=>{const m=[...g.querySelectorAll("[data-ob]:checked")].map(x=>x.dataset.ob);lista();m.forEach(id=>{const x=g.querySelector(`[data-ob="${id}"]`);if(x)x.checked=true})};
+  $("#oOk",g).onclick=async()=>{const obs=[...g.querySelectorAll("[data-ob]:checked")].map(x=>x.dataset.ob);if(!obs.length)return aviso("Escolha a obra.");
+    const vis=$("#oV",g).checked,b=$("#oOk",g);b.disabled=true;const uid=()=>Math.random().toString(36).slice(2,9);
+    const blobs={};
+    try{for(const d of docs){aviso("Baixando "+d.tipo+"…");const dl=await sb.storage.from(BUCKET).download(d.arquivo_path);if(dl.error)throw dl.error;blobs[d.id]=dl.data}
+      for(const oid of obs){const o=await sb.from("obras").select("dados").eq("id",oid).single();if(o.error)throw o.error;const D=o.data.dados||{};
+        D.docs=D.docs||[];D.docsGrupos=D.docsGrupos||[];let G=D.docsGrupos.find(x=>x.nome==="Documentos da equipe");if(!G){G={id:uid(),nome:"Documentos da equipe"};D.docsGrupos.push(G)}
+        for(const d of docs){const bl=blobs[d.id],p=PES.find(x=>x.id===d.colaborador_id);const ext=(d.arquivo_nome||"").match(/\.\w+$/);
+          const nome=d.tipo+(d.titulo?" "+d.titulo:"")+(p?" – "+p.nome:"")+(ext?ext[0]:"");
+          const path=oid+"/"+Date.now().toString(36)+uid()+(ext?ext[0].toLowerCase():"");
+          const up=await sb.storage.from("obras").upload(path,bl,{contentType:bl.type||"application/octet-stream"});if(up.error)throw up.error;
+          const url=sb.storage.from("obras").getPublicUrl(path).data.publicUrl;
+          D.docs=D.docs.filter(a=>a.equipe!==d.id);D.docs.push({id:uid(),nome,tam:bl.size,tipo:bl.type||"",url,data:new Date().toISOString().slice(0,10),grupo:G.id,visivel:vis,equipe:d.id});
+          await O.from("equipe_doc_obras").upsert({doc_id:d.id,obra_id:String(oid)})}
+        const u=await sb.from("obras").update({dados:D}).eq("id",oid);if(u.error)throw u.error}
+      g.close();SEL.clear();aviso("Enviado para "+obs.length+" obra(s).");carregar()}catch(e){b.disabled=false;aviso(e.message||String(e))}}}
 carregar();
 })();
 </script>
