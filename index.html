@@ -460,7 +460,7 @@ async function renderPainel(){
     <section class="pcx"><h3>📌 Para você</h3>
      <div class="pcx-k"><a href="negocios.html" class="pk"><b>${AV.length}${AV.length>5?"+":""}</b><span>avisos não lidos</span></a><a href="negocios.html" class="pk"><b>${LB.filter(l=>new Date(l.quando)<=fimHoje).length}</b><span>lembretes hoje</span></a><a href="negocios.html" class="pk"><b>${meus.length}</b><span>negócios com você</span></a></div>
      ${LB.length?`<h4>⏰ Próximos lembretes</h4>${LB.map(l=>{const d=new Date(l.quando),atr=d<new Date();return `<a class="li ${atr?"atr":""}" href="negocios.html${l.negocio_id?"?n="+l.negocio_id:""}"><span class="lq">${d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}</span><span>${esc(l.texto||"Lembrete")}<small>${esc((l.negocios||{}).titulo||"")}</small></span></a>`}).join("")}`:""}
-     ${AV.length?`<h4>🔔 Avisos</h4>${AV.slice(0,5).map(n=>`<a class="li" href="negocios.html${n.negocio_id?"?n="+n.negocio_id:""}"><span class="lq">${n.tipo==="mencao"?"@":"•"}</span><span>${esc(n.texto)}<small>${fdate(n.criado_em)}</small></span></a>`).join("")}`:'<p class="note">Nenhum aviso pendente. 👌</p>'}
+     ${AV.length?`<h4>🔔 Avisos</h4>${AV.slice(0,5).map(n=>`<a class="li" href="${n.tipo==="doc_equipe"?"equipe.html?alerta=1":"negocios.html"+(n.negocio_id?"?n="+n.negocio_id:"")}"><span class="lq">${n.tipo==="mencao"?"@":n.tipo==="doc_equipe"?"📄":"•"}</span><span>${esc(n.texto)}<small>${fdate(n.criado_em)}</small></span></a>`).join("")}`:'<p class="note">Nenhum aviso pendente. 👌</p>'}
     </section>
     <section class="pcx"><h3>🏗️ Obras em andamento</h3>${andamento.length?andamento.map(o=>{const p=Math.round(+o.avanco||0);return `<a class="li" href="obra.html?id=${o.id}"><span class="ob"><b>${esc(o.titulo)}</b><small>${esc(o.cliente||"")} · ${esc(nomeCol(o.coluna))}</small><span class="mbar"><b style="width:${p}%"></b></span></span><span class="lq">${p}%</span></a>`}).join(""):'<p class="note">Nenhuma obra em andamento.</p>'}</section>
     ${(()=>{const at=[...ativos("eletrica"),...ativos("solar")];const tot=at.reduce((a,n)=>a+(+n.valor||0),0);
@@ -1027,8 +1027,33 @@ function editarObra(o){
 }
 function linkObra(o){
   const url=DB.linkCliente(o.token);
-  const m=modal("Link do cliente",`<p class="note">Quem tiver este link vê a obra "${esc(o.titulo)}" sem login e sem poder alterar nada.</p><label class="fld">Link<input id="kU" readonly value="${esc(url)}"></label><div class="row"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Abrir ↗</a><button type="button" class="btn pri" id="kC">Copiar link</button></div>`);
+  const m=modal("Link do cliente",`<p class="note">Quem tiver este link vê a obra "${esc(o.titulo)}" sem login e sem poder alterar nada.</p><label class="fld">Link<input id="kU" readonly value="${esc(url)}"></label><div class="row"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Abrir ↗</a><button type="button" class="btn pri" id="kC">Copiar link</button></div>${ADM()?`<hr style="border:0;border-top:1px solid var(--line);margin:4px 0"><p class="note"><b>Cliente com várias obras?</b> Crie um link geral: uma página com todas as obras dele, cada uma abrindo o seu painel.</p><div class="row"><span></span><button type="button" class="btn" id="kG">🔗 Link geral do cliente</button></div>`:""}`);
   $("#kC",m).onclick=async()=>{try{await navigator.clipboard.writeText(url);toast("Link copiado.")}catch(e){$("#kU",m).select();toast("Selecione e copie o link.")}};
+  const kg=$("#kG",m);if(kg)kg.onclick=()=>{m.remove();portaisCliente(o)};
+}
+async function portaisCliente(o){
+  const {data,error}=await sb.from("portal_cliente").select("*").order("nome");if(error){toast(error.message);return}
+  const P=data||[],meus=P.filter(p=>(p.obras||[]).includes(o.id));
+  const url=p=>new URL("cliente.html?t="+p.token,location.href).href;
+  const m=modal("Link geral do cliente",`<p class="note">Uma página só, sem login, com as obras escolhidas. Cada obra abre o painel dela (só leitura).</p>
+   ${P.length?`<div style="display:grid;gap:6px">${P.map(p=>`<div class="row" style="gap:6px;align-items:center"><span style="flex:1"><b>${esc(p.nome)}</b> <span class="note">${(p.obras||[]).length} obra(s)${meus.includes(p)?" · inclui esta":""}</span></span><button type="button" class="btn" data-pc="${p.id}">Copiar</button><a class="btn" href="${esc(url(p))}" target="_blank" rel="noopener">Abrir ↗</a><button type="button" class="btn" data-pe="${p.id}">Editar</button></div>`).join("")}</div>`:'<p class="note">Nenhum link geral ainda.</p>'}
+   <div class="row"><span></span><button type="button" class="btn pri" id="pN">+ Novo link geral${o.cliente?" para "+esc(o.cliente):""}</button></div>`);
+  m.querySelectorAll("[data-pc]").forEach(b=>b.onclick=async()=>{const p=P.find(x=>x.id===b.dataset.pc);try{await navigator.clipboard.writeText(url(p));toast("Link copiado.")}catch(e){prompt("Copie o link:",url(p))}});
+  m.querySelectorAll("[data-pe]").forEach(b=>b.onclick=()=>{m.remove();portalEditar(P.find(x=>x.id===b.dataset.pe),o)});
+  $("#pN",m).onclick=()=>{m.remove();const cl=(o.cliente||"").trim().toLowerCase();portalEditar({nome:o.cliente||o.titulo,obras:obras.filter(x=>x.id===o.id||(cl&&(x.cliente||"").trim().toLowerCase()===cl&&x.coluna!=="finalizado")).map(x=>x.id)},o)};
+}
+function portalEditar(p,o){
+  const sel=new Set(p.obras||[]);
+  const lista=[...obras].sort((a,b)=>(sel.has(b.id)-sel.has(a.id))||String(a.titulo||"").localeCompare(String(b.titulo||"")));
+  modal(p.id?"Editar link geral":"Novo link geral",`<label class="fld">Nome que aparece para o cliente<input id="gN" value="${esc(p.nome||"")}"></label>
+   <label class="fld">Buscar obra<input id="gQ" placeholder="Nome, cliente ou local"></label>
+   <div id="gL" style="display:grid;gap:2px;max-height:320px;overflow:auto">${lista.map(x=>`<label class="ck" data-gt="${esc(((x.titulo||"")+" "+(x.cliente||"")+" "+(x.local||"")).toLowerCase())}"><input type="checkbox" value="${x.id}" ${sel.has(x.id)?"checked":""}> ${esc(x.titulo)} <span class="note">${esc(x.cliente||"")}${x.coluna==="finalizado"?" · finalizada":""}</span></label>`).join("")}</div>`,
+  async m=>{const nome=$("#gN",m).value.trim();if(!nome){toast("Informe o nome.");return false}
+    const ids=[...m.querySelectorAll("#gL input:checked")].map(i=>i.value);if(!ids.length){toast("Escolha ao menos uma obra.");return false}
+    const r=p.id?await sb.from("portal_cliente").update({nome,obras:ids,atualizado_em:new Date().toISOString()}).eq("id",p.id):await sb.from("portal_cliente").insert({nome,obras:ids});
+    if(r.error){toast(r.error.message);return false}toast("Link geral salvo.");setTimeout(()=>portaisCliente(o),50)},
+  p.id?{label:"Excluir link",fn:async()=>{if(!confirm("Excluir este link geral? Quem tiver o link perde o acesso a esta página (os links de cada obra continuam)."))return false;const r=await sb.from("portal_cliente").delete().eq("id",p.id);if(r.error){toast(r.error.message);return false}toast("Excluído.")}}:null);
+  const q=document.querySelector(".modal:last-child #gQ");if(q)q.oninput=()=>{const t=q.value.toLowerCase();document.querySelectorAll(".modal:last-child [data-gt]").forEach(l=>l.style.display=l.dataset.gt.includes(t)?"":"none")};
 }
 async function equipeObra(o){
   const [{data:us},{data:mb}]=await Promise.all([sb.from("perfis").select("id,nome,email,papel").order("nome"),sb.from("obra_membros").select("user_id").eq("obra_id",o.id)]);

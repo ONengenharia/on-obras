@@ -101,7 +101,7 @@ if(!NIVEL){falha("Você ainda não tem acesso. Peça a um administrador para lib
 const EDITA=NIVEL!=="ver",BUCKET="cofre",ALERTA=30;
 let TIPOS=[],DOCS=[],PES=[],VINC=[];const SEL=new Set();
 const ADM=NIVEL==="admin";
-const F={q:"",sit:"",ver:"todos"};
+const F={q:"",sit:new URLSearchParams(location.search).get("alerta")?"alerta":"",ver:"todos"};
 const hoje=()=>new Date().toISOString().slice(0,10);
 function sit(d){if(!d.validade)return["semval","Sem validade","info"];const dias=Math.round((new Date(d.validade)-new Date(hoje()))/864e5);
   if(dias<0)return["vencido","Vencido há "+(-dias)+" d","bad"];if(dias<=ALERTA)return["venc","Vence em "+dias+" d","warn"];return["ok","Em dia","ok"]}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suas obras · ON Engenharia</title>
+<link rel="icon" href="assets/on-logo.png">
+<style>
+:root{--bg:#0f1a26;--panel:#18283a;--line:#2a3f55;--ink:#e8f1f9;--muted:#9fb8cc;--blue:#62a8dc;--ok:#3fbf7f;--warn:#e0a800}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,Arial,sans-serif}
+.page{max-width:1000px;margin:0 auto;padding:18px;display:grid;gap:16px}
+header{display:flex;align-items:center;gap:16px;background:#0b141e;border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+header img{height:46px}header .eye{font-size:11px;letter-spacing:.25em;color:var(--blue);font-weight:700;text-transform:uppercase}
+header h1{margin:2px 0 0;font-size:21px;font-weight:600}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+a.ob{display:grid;gap:10px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:12px;padding:16px;color:inherit;text-decoration:none;transition:transform .12s,border-color .12s}
+a.ob:hover{transform:translateY(-2px);border-color:var(--blue)}
+a.ob h2{margin:0;font-size:16px}.loc{font-size:12.5px;color:var(--muted)}
+.st{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;background:#62a8dc22;color:var(--blue);justify-self:start}
+.st.fim{background:#3fbf7f22;color:var(--ok)}.st.comp{background:#e0a80022;color:var(--warn)}
+.bar{height:9px;background:#0b141e;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#2f6f9f,var(--blue))}
+.pct{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}.pct b{color:var(--ink);font-size:15px}
+.go{font-size:12.5px;font-weight:700;color:var(--blue)}
+.msg{text-align:center;padding:50px 16px;color:var(--muted)}
+footer{text-align:center;font-size:11.5px;color:var(--muted);padding:10px}
+</style>
+</head>
+<body>
+<div class="page" id="root"><p class="msg">Carregando…</p></div>
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script>
+(async()=>{
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const root=document.getElementById("root");
+const t=new URLSearchParams(location.search).get("t");
+const ST={compras:["Em preparação","comp"],liberado:["Liberada para execução",""],andamento:["Em andamento",""],finalizado:["Finalizada","fim"]};
+const fdt=d=>d?new Date(d).toLocaleDateString("pt-BR"):"";
+let r=null;try{r=t?await DB.sb.rpc("portal_publico",{t}):null}catch(e){}
+if(!r||r.error||!r.data){root.innerHTML='<p class="msg"><img src="assets/on-logo.png" alt="ON Engenharia" style="height:50px"><br><br>Link inválido ou desativado. Fale com a ON Engenharia.</p>';return}
+const D=r.data,O=D.obras||[];document.title=D.nome+" · Obras · ON Engenharia";
+root.innerHTML=`<header><img src="assets/on-logo.png" alt="ON Engenharia"><div><div class="eye">Acompanhamento de obras</div><h1>${esc(D.nome)}</h1></div></header>
+<div class="grid">${O.map(o=>{const s=ST[o.coluna]||["Em andamento",""],p=Math.max(0,Math.min(100,Math.round(+o.avanco||0)));
+ return `<a class="ob" href="obra.html?t=${encodeURIComponent(o.token)}"><span class="st ${s[1]}">${s[0]}</span><h2>${esc(o.titulo)}</h2>${o.local?`<div class="loc">📍 ${esc(o.local)}</div>`:""}
+ <div class="pct"><span>Avanço</span><b>${p}%</b></div><div class="bar"><i style="width:${p}%"></i></div>
+ <div class="pct"><span>${o.atualizado_em?"Atualizada em "+fdt(o.atualizado_em):""}</span><span class="go">Ver painel →</span></div></a>`}).join("")||'<p class="msg">Nenhuma obra neste link.</p>'}</div>
+<footer>ON Engenharia · somente visualização</footer>`;
+})();
+</script>
+</body>
+</html>

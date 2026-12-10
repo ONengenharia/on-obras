@@ -1333,7 +1333,7 @@ function caixa(){
     if($("#todas",g))$("#todas",g).onclick=async()=>{await sb.from("notificacoes").update({lido:true}).eq("lido",false);INBOX.forEach(n=>n.lido=true);draw()};
     if($("#limpa",g))$("#limpa",g).onclick=async()=>{const ids=INBOX.filter(n=>n.lido).map(n=>n.id);await sb.from("notificacoes").delete().in("id",ids);INBOX=INBOX.filter(n=>!n.lido);draw()};
     g.querySelectorAll("[data-del]").forEach(b=>b.onclick=async e=>{e.stopPropagation();const id=b.dataset.del;const r=await sb.from("notificacoes").delete().eq("id",id);if(r.error){toast("Não consegui excluir.");return}INBOX=INBOX.filter(n=>n.id!==id);draw()});
-    g.querySelectorAll("[data-n]").forEach(b=>b.onclick=async()=>{const n=INBOX.find(x=>x.id===b.dataset.n);if(!n.lido){n.lido=true;await sb.from("notificacoes").update({lido:true}).eq("id",n.id)}
+    g.querySelectorAll("[data-n]").forEach(b=>b.onclick=async()=>{const n=INBOX.find(x=>x.id===b.dataset.n);if(!n.lido){n.lido=true;await sb.from("notificacoes").update({lido:true}).eq("id",n.id)}if(n.tipo==="doc_equipe"){location.href="equipe.html?alerta=1";return}
       const c=CARDS.find(k=>k.id===n.negocio_id);g.remove();if(c){quadro=c.quadro;abaCard=n.tipo==="mencao"||n.tipo==="msg"?"chat":"resumo";render();abrir(c.id)}else{render();toast("Este negócio não existe mais.")}});
   };
   draw();document.body.appendChild(g);
