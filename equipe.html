@@ -84,7 +84,7 @@ dialog::backdrop{background:rgba(10,20,30,.55)}
 <script src="vendor/supabase.js"></script>
 <script src="js/config.js"></script>
 <script src="js/db.js"></script>
-<script src="js/atalhos.js?v=9"></script>
+<script src="js/atalhos.js?v=10"></script>
 <script>
 (async()=>{
 const sb=DB.sb, O=sb.schema("orcarede");
@@ -96,7 +96,7 @@ function falha(msg){root.innerHTML=`<div class="erro"><img src="assets/on-logo.p
 function aviso(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
 const sess=await DB.sessao();
 if(!sess){location.href="index.html?volta="+encodeURIComponent(location.pathname+location.search);return}
-const NIVEL=(await O.rpc("meu_nivel")).data;
+const NIVEL=(await O.rpc("eq_meu_nivel")).data;
 if(!NIVEL){falha("Você ainda não tem acesso. Peça a um administrador para liberar.");return}
 const EDITA=NIVEL!=="ver",BUCKET="cofre",ALERTA=30;
 let TIPOS=[],DOCS=[],PES=[],VINC=[];const SEL=new Set();
