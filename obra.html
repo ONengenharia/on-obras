@@ -450,7 +450,7 @@ let APRS=null,COLAB=null,APR_OK=null;
 async function aprCarregar(){const sb=DB.sb,oid=new URLSearchParams(location.search).get("id");
   const r=await sb.from("obra_aprs").select("*").eq("obra_id",oid).order("data",{ascending:false});APR_OK=!r.error;APRS=r.data||[];
   try{const pf=await DB.meuPerfil();window.__perfilNome=pf&&(pf.nome||pf.email)||""}catch(e){}
-  if(APR_OK){const c=await sb.from("colaboradores").select("*").eq("ativo",true).order("nome");COLAB=c.data||[]}}
+  if(APR_OK){const c=await sb.from("colaboradores").select("*").eq("ativo",true).order("nome");COLAB=(c.data||[]).filter(x=>x.vinculo!=="empresa")}}
 function renderApr(pane){
   if(APRS===null){pane.innerHTML='<p class="note">Carregando…</p>';aprCarregar().then(()=>renderApr(pane));return}
   if(!APR_OK){pane.innerHTML='<p class="empty">A APR está sendo ativada no banco de dados. Assim que estiver pronta, aparece aqui.</p>';return}
@@ -694,7 +694,7 @@ async function vincularEquipe(){
   if(d.error){toast("Sem acesso aos documentos da equipe.");return}
   const P=Object.fromEntries((p.data||[]).map(x=>[x.id,x])),hoje=new Date().toISOString().slice(0,10);
   const ja=new Set((S.docs||[]).filter(a=>a.equipe).map(a=>a.equipe));
-  const grp={};(d.data||[]).filter(x=>x.arquivo_path).forEach(x=>{const k=x.escopo==="empresa"?"🏢 Empresa":"👷 "+((P[x.colaborador_id]||{}).nome||"—");(grp[k]=grp[k]||[]).push(x)});
+  const grp={};(d.data||[]).filter(x=>x.arquivo_path).forEach(x=>{const k=(x.escopo==="empresa"?"🏢 ":"👷 ")+((P[x.colaborador_id]||{}).nome||(x.escopo==="empresa"?"Empresa":"—"));(grp[k]=grp[k]||[]).push(x)});
   const fd=x=>x?x.split("-").reverse().join("/"):"";
   const m=document.createElement("div");m.className="modal";m.style.cssText="position:fixed;inset:0;background:rgba(10,20,30,.55);display:grid;place-items:center;z-index:2000";
   m.innerHTML=`<div class="box" style="background:var(--panel,#fff);color:inherit;border-radius:12px;padding:16px;width:min(620px,94vw);max-height:88vh;overflow:auto;display:grid;gap:10px"><h2 style="margin:0">Vincular documentos da equipe</h2><p class="note">Os marcados são copiados para esta obra (aba Documentos). Os já vinculados, se marcados, são substituídos pela versão atual do cofre.</p>
@@ -709,7 +709,7 @@ async function vincularEquipe(){
     let G=(S.docsGrupos||(S.docsGrupos=[])).find(g=>g.nome==="Documentos da equipe");if(!G){G={id:uid(),nome:"Documentos da equipe"};S.docsGrupos.push(G)}
     let ok=0;for(const x of sel){try{toast("Copiando "+x.tipo+"…");
       const dl=await DB.sb.storage.from("cofre").download(x.arquivo_path);if(dl.error)throw dl.error;
-      const pes=x.escopo==="empresa"?"":" – "+((P[x.colaborador_id]||{}).nome||"");const ext=(x.arquivo_nome||"").match(/\.\w+$/);
+      const pes=(P[x.colaborador_id]||{}).nome?" – "+P[x.colaborador_id].nome:"";const ext=(x.arquivo_nome||"").match(/\.\w+$/);
       const nome=x.tipo+(x.titulo?" "+x.titulo:"")+pes+(ext?ext[0]:"");
       const r=await assetsNs.upload(dl.data,nome);
       S.docs=(S.docs||[]).filter(a=>a.equipe!==x.id);

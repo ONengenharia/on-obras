@@ -99,7 +99,7 @@ if(!sess){location.href="index.html?volta="+encodeURIComponent(location.pathname
 const NIVEL=(await O.rpc("eq_meu_nivel")).data;
 if(!NIVEL){falha("Você ainda não tem acesso. Peça a um administrador para liberar.");return}
 const EDITA=NIVEL!=="ver",BUCKET="cofre",ALERTA=30;
-let TIPOS=[],DOCS=[],PES=[],VINC=[];const SEL=new Set();
+let TIPOS=[],DOCS=[],PES=[],VINC=[],ALL=[],EMPS=[];const SEL=new Set();
 const ADM=NIVEL==="admin";
 const F={q:"",sit:new URLSearchParams(location.search).get("alerta")?"alerta":"",ver:"todos"};
 const hoje=()=>new Date().toISOString().slice(0,10);
@@ -109,7 +109,7 @@ async function carregar(){
   const [t,d,p,v]=await Promise.all([O.from("equipe_doc_tipos").select("*").order("ordem"),O.from("equipe_docs").select("*").order("validade",{nullsFirst:false}),
     sb.from("colaboradores").select("*").order("nome"),O.from("equipe_doc_obras").select("doc_id,obra_id")]);
   if(d.error){falha(d.error.message);return}
-  TIPOS=t.data||[];DOCS=d.data||[];PES=p.data||[];VINC=v.data||[];desenha()}
+  TIPOS=t.data||[];DOCS=d.data||[];ALL=p.data||[];PES=ALL.filter(x=>x.vinculo!=="empresa");EMPS=ALL.filter(x=>x.vinculo==="empresa");VINC=v.data||[];desenha()}
 function cartao(d){const [c,l,ch]=sit(d);const nv=VINC.filter(x=>x.doc_id===d.id).length;
   return `<div class="dc ${c}"><div class="dc-top">${ADM&&d.arquivo_path?`<input type="checkbox" data-sel="${d.id}" ${SEL.has(d.id)?"checked":""} title="Selecionar para enviar à obra" style="width:18px;height:18px">`:""}<h3>${esc(d.tipo)}${d.titulo?" · "+esc(d.titulo):""}</h3><span class="chip ${ch}">${l}</span>${nv?`<span class="chip info">📎 ${nv} obra${nv>1?"s":""}</span>`:""}</div>
   <div class="meta"><span>Emissão <b>${fd(d.emissao)}</b></span><span>Vencimento <b>${fd(d.validade)}</b></span>${d.arquivo_nome?`<span>${esc(d.arquivo_nome)}</span>`:""}</div>${d.nota?`<p>${esc(d.nota)}</p>`:""}
@@ -117,16 +117,21 @@ function cartao(d){const [c,l,ch]=sit(d);const nv=VINC.filter(x=>x.doc_id===d.id
 function filtra(arr){const q=F.q.toLowerCase();return arr.filter(d=>(!F.sit||sit(d)[0]===F.sit||(F.sit==="alerta"&&["venc","vencido"].includes(sit(d)[0])))&&(!q||(d.tipo+" "+(d.titulo||"")+" "+(d.nota||"")).toLowerCase().includes(q)))}
 function desenha(){
   const al=DOCS.filter(d=>["venc","vencido"].includes(sit(d)[0])).length,vc=DOCS.filter(d=>sit(d)[0]==="vencido").length;
-  const emp=filtra(DOCS.filter(d=>d.escopo==="empresa"));
+  const semEmp=filtra(DOCS.filter(d=>d.escopo==="empresa"&&!EMPS.some(e=>e.id===d.colaborador_id)));
   const pes=PES.filter(p=>F.ver==="todos"||(F.ver==="inativos"?!p.ativo:p.ativo!==false));
   root.innerHTML=`<div class="page">
   <header class="top"><img src="assets/on-logo.png" alt="ON Engenharia"><div class="ttl"><div class="eye">Cofre</div><h1>Documentos da equipe</h1><div class="sub">Empresa (PCMSO, PGR, LTCAT…) e cada colaborador ou prestador, com vencimento</div></div>
-  ${EDITA?'<button class="btn pri" id="bDocE">+ Documento da empresa</button><button class="btn" id="bPes">+ Pessoa</button><button class="btn" id="bTipos">Tipos de documento</button>':""}<a class="btn" href="cofre.html">Cofre</a></header>
+  ${EDITA?'<button class="btn pri" id="bEmp">+ Empresa</button><button class="btn" id="bPes">+ Pessoa</button><button class="btn" id="bTipos">Tipos de documento</button>':""}<a class="btn" href="cofre.html">Cofre</a></header>
   <div class="kpis"><div class="kpi"><span>Documentos</span><b>${DOCS.length}</b></div><div class="kpi"><span>Pessoas</span><b>${PES.filter(p=>p.ativo!==false).length}</b></div><div class="kpi warn"><span>A vencer / vencidos</span><b>${al}</b></div><div class="kpi bad"><span>Vencidos</span><b>${vc}</b></div></div>
   <div class="card filtros"><label class="f">Buscar<input id="fq" value="${esc(F.q)}" placeholder="NR-10, contrato, nome…"></label>
    <label class="f">Situação<select id="fs"><option value="">Todas</option><option value="alerta" ${F.sit==="alerta"?"selected":""}>A vencer ou vencidos</option><option value="vencido" ${F.sit==="vencido"?"selected":""}>Vencidos</option><option value="ok" ${F.sit==="ok"?"selected":""}>Em dia</option></select></label>
    <label class="f">Pessoas<select id="fv"><option value="todos">Ativas e inativas</option><option value="ativos" ${F.ver==="ativos"?"selected":""}>Só ativas</option><option value="inativos" ${F.ver==="inativos"?"selected":""}>Só inativas</option></select></label></div>
-  <details class="card" open><summary>🏢 Empresa (${emp.length})</summary><div class="lista">${emp.map(cartao).join("")||'<p class="vazio">Nenhum documento da empresa.</p>'}</div></details>
+  ${EMPS.map(e=>{const ds=filtra(DOCS.filter(d=>d.colaborador_id===e.id));const ruim=ds.filter(d=>["venc","vencido"].includes(sit(d)[0])).length;
+    return `<details class="card" open><summary>🏢 ${esc(e.nome)}${e.cpf?` <span class="note" style="display:inline">· CNPJ ${esc(e.cpf)}</span>`:""} <span class="chip">${ds.length} doc.</span>${ruim?` <span class="chip warn">${ruim} a vencer/vencido</span>`:""}</summary>
+    ${EDITA?`<div class="acoes"><button class="btn pri" data-nde="${e.id}">+ Documento</button><button class="btn" data-ep="${e.id}">Editar empresa</button></div>`:""}
+    <div class="lista">${ds.map(cartao).join("")||'<p class="vazio">Nenhum documento.</p>'}</div></details>`}).join("")}
+  ${semEmp.length?`<details class="card" open><summary>🏢 Empresa (sem definir) (${semEmp.length})</summary><p class="note">Edite cada documento e escolha a empresa.</p><div class="lista">${semEmp.map(cartao).join("")}</div></details>`:""}
+  ${!EMPS.length&&!semEmp.length?`<div class="card"><p class="vazio">Cadastre as empresas em “+ Empresa” para anexar PCMSO, PGR, certidões, guias…</p></div>`:""}
   ${pes.map(p=>{const ds=filtra(DOCS.filter(d=>d.colaborador_id===p.id));const ruim=ds.filter(d=>["venc","vencido"].includes(sit(d)[0])).length;
     if((F.q||F.sit)&&!ds.length&&!(p.nome||"").toLowerCase().includes(F.q.toLowerCase()))return"";
     return `<details class="card"><summary>👷 ${esc(p.nome)} <span class="note" style="display:inline">· ${esc(p.funcao||"")} · ${p.vinculo==="prestador"?"Prestador":"Colaborador"}${p.ativo===false?" · inativo":""}</span> <span class="chip">${ds.length} doc.</span>${ruim?` <span class="chip warn">${ruim} a vencer/vencido</span>`:""}</summary>
@@ -140,17 +145,17 @@ function desenha(){
   $("#fs").onchange=e=>{F.sit=e.target.value;desenha()};$("#fv").onchange=e=>{F.ver=e.target.value;desenha()};
   root.querySelectorAll("[data-ab]").forEach(b=>b.onclick=()=>abrir(DOCS.find(d=>d.id===b.dataset.ab)));
   if(!EDITA)return;
-  $("#bDocE").onclick=()=>docDlg({escopo:"empresa"});$("#bPes").onclick=()=>pesDlg({});$("#bTipos").onclick=tiposDlg;
+  $("#bEmp").onclick=()=>pesDlg({vinculo:"empresa"});root.querySelectorAll("[data-nde]").forEach(b=>b.onclick=()=>docDlg({escopo:"empresa",colaborador_id:b.dataset.nde}));$("#bPes").onclick=()=>pesDlg({});$("#bTipos").onclick=tiposDlg;
   root.querySelectorAll("[data-nd]").forEach(b=>b.onclick=()=>docDlg({escopo:"pessoa",colaborador_id:b.dataset.nd}));
-  root.querySelectorAll("[data-ep]").forEach(b=>b.onclick=()=>pesDlg(PES.find(p=>p.id===b.dataset.ep)));
+  root.querySelectorAll("[data-ep]").forEach(b=>b.onclick=()=>pesDlg(ALL.find(p=>p.id===b.dataset.ep)));
   root.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>docDlg(DOCS.find(d=>d.id===b.dataset.ed)));
   root.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async()=>{const d=DOCS.find(x=>x.id===b.dataset.dl);if(!confirm("Excluir este documento?"))return;
     const r=await O.from("equipe_docs").delete().eq("id",d.id);if(r.error)return aviso(r.error.message);if(d.arquivo_path)await sb.storage.from(BUCKET).remove([d.arquivo_path]);aviso("Excluído.");carregar()});
 }
 async function abrir(d){const r=await sb.storage.from(BUCKET).createSignedUrl(d.arquivo_path,600);if(r.error)return aviso(r.error.message);window.open(r.data.signedUrl,"_blank")}
 function dlg(html){const g=document.createElement("dialog");g.innerHTML=`<form class="dlg" method="dialog">${html}</form>`;document.body.append(g);g.showModal();g.onclose=()=>g.remove();return g}
-function docDlg(d){const id=d.id;const tps=TIPOS.filter(t=>t.escopo===d.escopo);const p=PES.find(x=>x.id===d.colaborador_id);
-  const g=dlg(`<h2>${id?"Editar / renovar":"Novo"} documento ${d.escopo==="empresa"?"da empresa":"· "+esc(p?p.nome:"")}</h2>
+function docDlg(d){const id=d.id;const tps=TIPOS.filter(t=>t.escopo===d.escopo);const p=ALL.find(x=>x.id===d.colaborador_id);
+  const g=dlg(`<h2>${id?"Editar / renovar":"Novo"} documento ${d.escopo==="empresa"?"da empresa":"· "+esc(p?p.nome:"")}</h2>${d.escopo==="empresa"?`<label class="f">Empresa<select id="dEmp">${EMPS.map(e=>`<option value="${e.id}" ${e.id===d.colaborador_id?"selected":""}>${esc(e.nome)}</option>`).join("")}</select></label>`:""}
   <div class="g2"><label class="f">Tipo<input id="dT" list="dTl" value="${esc(d.tipo||"")}" placeholder="Escolha ou digite um novo"><datalist id="dTl">${tps.map(t=>`<option value="${esc(t.nome)}">`).join("")}</datalist></label>
   <label class="f">Descrição (opcional)<input id="dD" value="${esc(d.titulo||"")}"></label>
   <label class="f">Data de emissão<input type="date" id="dE" value="${d.emissao||""}"></label><label class="f">Vencimento<input type="date" id="dV" value="${d.validade||""}"></label></div>
@@ -159,7 +164,7 @@ function docDlg(d){const id=d.id;const tps=TIPOS.filter(t=>t.escopo===d.escopo);
   <div class="acoes"><button class="btn" value="x">Cancelar</button><button class="btn pri push" id="dOk" type="button">Salvar</button></div>`);
   $("#dOk",g).onclick=async()=>{const tipo=$("#dT",g).value.trim();if(!tipo)return aviso("Informe o tipo.");const b=$("#dOk",g);b.disabled=true;
     try{if(!TIPOS.some(t=>t.escopo===d.escopo&&t.nome.toLowerCase()===tipo.toLowerCase()))await O.from("equipe_doc_tipos").insert({nome:tipo,escopo:d.escopo,ordem:99});
-      const reg={escopo:d.escopo,colaborador_id:d.colaborador_id||null,tipo,titulo:$("#dD",g).value.trim()||null,emissao:$("#dE",g).value||null,validade:$("#dV",g).value||null,nota:$("#dN",g).value.trim()||null,atualizado_em:new Date().toISOString()};
+      const reg={escopo:d.escopo,colaborador_id:(d.escopo==="empresa"&&$("#dEmp",g)?$("#dEmp",g).value:d.colaborador_id)||null,tipo,titulo:$("#dD",g).value.trim()||null,emissao:$("#dE",g).value||null,validade:$("#dV",g).value||null,nota:$("#dN",g).value.trim()||null,atualizado_em:new Date().toISOString()};
       const fl=$("#dF",g).files[0];
       if(fl){const path="equipe/"+(d.colaborador_id||"empresa")+"/"+Date.now()+"_"+fl.name.replace(/[^\w.\-]+/g,"_");
         const up=await sb.storage.from(BUCKET).upload(path,fl,{contentType:fl.type||"application/octet-stream"});if(up.error)throw up.error;
@@ -167,12 +172,17 @@ function docDlg(d){const id=d.id;const tps=TIPOS.filter(t=>t.escopo===d.escopo);
       const r=id?await O.from("equipe_docs").update(reg).eq("id",id):await O.from("equipe_docs").insert(reg);if(r.error)throw r.error;
       if(fl&&d.arquivo_path)await sb.storage.from(BUCKET).remove([d.arquivo_path]);
       g.close();aviso("Salvo.");carregar()}catch(e){b.disabled=false;aviso(e.message||String(e))}}}
-function pesDlg(p){const g=dlg(`<h2>${p.id?"Editar":"Nova"} pessoa</h2><div class="g2"><label class="f">Nome<input id="pN" value="${esc(p.nome||"")}"></label><label class="f">Função<input id="pF" value="${esc(p.funcao||"")}"></label>
+function pesDlg(p){if(p.vinculo==="empresa")return empDlg(p);const g=dlg(`<h2>${p.id?"Editar":"Nova"} pessoa</h2><div class="g2"><label class="f">Nome<input id="pN" value="${esc(p.nome||"")}"></label><label class="f">Função<input id="pF" value="${esc(p.funcao||"")}"></label>
   <label class="f">CPF<input id="pC" value="${esc(p.cpf||"")}"></label><label class="f">Telefone<input id="pT" value="${esc(p.telefone||"")}"></label>
   <label class="f">Vínculo<select id="pV"><option value="colaborador">Colaborador (CLT)</option><option value="prestador" ${p.vinculo==="prestador"?"selected":""}>Prestador de serviço</option></select></label>
   <label class="f">Situação<select id="pA"><option value="1">Ativo</option><option value="0" ${p.ativo===false?"selected":""}>Inativo</option></select></label></div>
   <label class="f">Observação<textarea id="pO">${esc(p.obs||"")}</textarea></label><div class="acoes"><button class="btn" value="x">Cancelar</button><button class="btn pri push" id="pOk" type="button">Salvar</button></div>`);
   $("#pOk",g).onclick=async()=>{const reg={nome:$("#pN",g).value.trim(),funcao:$("#pF",g).value.trim()||null,cpf:$("#pC",g).value.trim()||null,telefone:$("#pT",g).value.trim()||null,vinculo:$("#pV",g).value,ativo:$("#pA",g).value==="1",obs:$("#pO",g).value.trim()||null};
+    if(!reg.nome)return aviso("Informe o nome.");const r=p.id?await sb.from("colaboradores").update(reg).eq("id",p.id):await sb.from("colaboradores").insert(reg);if(r.error)return aviso(r.error.message);g.close();aviso("Salvo.");carregar()}}
+
+function empDlg(p){const g=dlg(`<h2>${p.id?"Editar":"Nova"} empresa</h2><div class="g2"><label class="f">Nome / razão social<input id="eN" value="${esc(p.nome||"")}"></label><label class="f">CNPJ<input id="eC" value="${esc(p.cpf||"")}"></label></div>
+  <label class="f">Observação<textarea id="eO">${esc(p.obs||"")}</textarea></label><div class="acoes"><button class="btn" value="x">Cancelar</button><button class="btn pri push" id="eOk" type="button">Salvar</button></div>`);
+  $("#eOk",g).onclick=async()=>{const reg={nome:$("#eN",g).value.trim(),cpf:$("#eC",g).value.trim()||null,obs:$("#eO",g).value.trim()||null,vinculo:"empresa",ativo:true,funcao:"Empresa"};
     if(!reg.nome)return aviso("Informe o nome.");const r=p.id?await sb.from("colaboradores").update(reg).eq("id",p.id):await sb.from("colaboradores").insert(reg);if(r.error)return aviso(r.error.message);g.close();aviso("Salvo.");carregar()}}
 function tiposDlg(){const lin=e=>TIPOS.filter(t=>t.escopo===e).map(t=>`<div class="dc-top"><span style="flex:1">${esc(t.nome)}</span><button class="btn del" type="button" data-tx="${t.id}">×</button></div>`).join("");
   const g=dlg(`<h2>Tipos de documento</h2><div class="g2"><div><b>Empresa</b>${lin("empresa")}</div><div><b>Pessoa</b>${lin("pessoa")}</div></div>
@@ -198,7 +208,7 @@ async function enviarObra(){
     try{for(const d of docs){aviso("Baixando "+d.tipo+"…");const dl=await sb.storage.from(BUCKET).download(d.arquivo_path);if(dl.error)throw dl.error;blobs[d.id]=dl.data}
       for(const oid of obs){const o=await sb.from("obras").select("dados").eq("id",oid).single();if(o.error)throw o.error;const D=o.data.dados||{};
         D.docs=D.docs||[];D.docsGrupos=D.docsGrupos||[];let G=D.docsGrupos.find(x=>x.nome==="Documentos da equipe");if(!G){G={id:uid(),nome:"Documentos da equipe"};D.docsGrupos.push(G)}
-        for(const d of docs){const bl=blobs[d.id],p=PES.find(x=>x.id===d.colaborador_id);const ext=(d.arquivo_nome||"").match(/\.\w+$/);
+        for(const d of docs){const bl=blobs[d.id],p=ALL.find(x=>x.id===d.colaborador_id);const ext=(d.arquivo_nome||"").match(/\.\w+$/);
           const nome=d.tipo+(d.titulo?" "+d.titulo:"")+(p?" – "+p.nome:"")+(ext?ext[0]:"");
           const path=oid+"/"+Date.now().toString(36)+uid()+(ext?ext[0].toLowerCase():"");
           const up=await sb.storage.from("obras").upload(path,bl,{contentType:bl.type||"application/octet-stream"});if(up.error)throw up.error;
