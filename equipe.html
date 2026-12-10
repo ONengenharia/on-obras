@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Documentos da equipe · ON Engenharia</title>
+<link rel="icon" href="assets/on-logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Mesma paleta do OrçaRede. Cofre: documentos da empresa, CATs com quantitativos, validade e alertas. */
+:root{
+  --bg:#eef2f6; --panel:#ffffff; --ink:#1e2f40; --muted:#5a6f83; --line:#d6e1ea;
+  --accent:#2f6f9f; --accent-soft:#e8f1f9; --navy:#1e2f40; --navy2:#2b4157; --onblue:#62a8dc;
+  --ok:#1f8a4c; --ok-soft:#e2f4e9; --warn:#b7791f; --warn-soft:#fbf0dc; --idle-soft:#edf1f5; --danger:#b3261e; --danger-soft:#fbe9e7;
+  --f-body:Montserrat,system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#101b26; --panel:#172534; --ink:#e8f1f9; --muted:#9fb8cc; --line:#2b4157;
+  --accent:#62a8dc; --accent-soft:#1d3a52; --navy:#0b141d; --navy2:#1e2f40;
+  --ok:#52c47f; --ok-soft:#173326; --warn:#e3a94b; --warn-soft:#3a2d16; --idle-soft:#1e2f40; --danger:#f2867d; --danger-soft:#3a1d1b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101b26; --panel:#172534; --ink:#e8f1f9; --muted:#9fb8cc; --line:#2b4157;
+  --accent:#62a8dc; --accent-soft:#1d3a52; --navy:#0b141d; --navy2:#1e2f40;
+  --ok:#52c47f; --ok-soft:#173326; --warn:#e3a94b; --warn-soft:#3a2d16; --idle-soft:#1e2f40; --danger:#f2867d; --danger-soft:#3a1d1b; color-scheme:dark}
+*{box-sizing:border-box} [hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;padding-bottom:70px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:7px 10px;width:100%}
+textarea{resize:vertical;min-height:60px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:7px 12px;font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.del{color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:default}
+.note{font-size:12px;color:var(--muted);margin:0;line-height:1.45}
+.page{max-width:1180px;margin:0 auto;padding:16px;display:grid;gap:14px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;background:var(--navy);color:#e8f1f9;border-radius:12px;padding:12px 16px}
+header.top img{height:44px;border-radius:4px;display:block}
+.ttl{flex:1;min-width:200px}.eye{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--onblue)}
+.ttl h1{margin:0;font-size:20px}.ttl .sub{font-size:12px;color:#b9cde0}
+header.top .btn{background:var(--navy2);border-color:#3b5670;color:#e8f1f9}
+header.top .btn.pri{background:var(--accent);border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:10px;align-content:start}
+.filtros{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end}
+label.f{display:grid;gap:4px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:grid;gap:2px}
+.kpi span{font-size:11.5px;color:var(--muted);font-weight:600}.kpi b{font-size:20px}
+.kpi.warn b{color:var(--warn)}.kpi.bad b{color:var(--danger)}
+.lista{display:grid;gap:10px}
+.dc{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:12px 14px;display:grid;gap:8px}
+.dc.venc{border-left-color:var(--warn)}.dc.vencido{border-left-color:var(--danger)}.dc.semval{border-left-color:var(--accent)}
+.dc h3{margin:0;font-size:14px;overflow-wrap:anywhere}
+.dc p{margin:0;font-size:12.5px;line-height:1.45;overflow-wrap:anywhere}
+.chip{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;letter-spacing:.03em;background:var(--idle-soft);color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}.chip.warn{background:var(--warn-soft);color:var(--warn)}.chip.bad{background:var(--danger-soft);color:var(--danger)}.chip.info{background:var(--accent-soft);color:var(--accent)}
+.dc-top,.tags,.acoes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px;color:var(--muted)}.meta b{color:var(--ink);font-weight:600}
+.acoes .push{margin-left:auto}
+table.it{width:100%;border-collapse:collapse;font-size:12.5px}
+table.it th,table.it td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+table.it th{font-size:11px;color:var(--muted);font-weight:700}
+table.it td.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.vazio{text-align:center;padding:30px 16px;color:var(--muted)}
+.erro{max-width:520px;margin:60px auto;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:12px;text-align:center;display:grid;gap:10px}
+.erro img{height:48px;margin:0 auto}
+.toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;z-index:1300}
+summary{cursor:pointer;font-weight:700}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:0;width:min(680px,96vw);max-height:92vh}
+dialog::backdrop{background:rgba(10,20,30,.55)}
+.dlg{display:grid;gap:12px;padding:16px;overflow:auto;max-height:92vh}
+.dlg h2{margin:0;font-size:17px}
+.g2{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.mods{display:flex;flex-wrap:wrap;gap:6px 14px}.mods label{display:flex;gap:6px;align-items:center;font-size:12.5px;font-weight:500}.mods input{width:auto}
+.linhaitem{display:grid;gap:6px;grid-template-columns:2fr .8fr .9fr 1.2fr auto;align-items:center}
+.linhaitem button{padding:5px 9px}
+@media (max-width:640px){.acoes .push{margin-left:0}.linhaitem{grid-template-columns:1fr 1fr}.linhaitem input:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div id="root"><p class="note" style="padding:24px">Carregando…</p></div>
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/atalhos.js?v=9"></script>
+<script>
+(async()=>{
+const sb=DB.sb, O=sb.schema("orcarede");
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fd=d=>d?d.split("-").reverse().join("/"):"—";
+const root=$("#root");
+function falha(msg){root.innerHTML=`<div class="erro"><img src="assets/on-logo.png" alt="ON Engenharia"><h1>Documentos da equipe</h1><p>${esc(msg)}</p><a href="index.html">Ir para o início</a></div>`}
+function aviso(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+const sess=await DB.sessao();
+if(!sess){location.href="index.html?volta="+encodeURIComponent(location.pathname+location.search);return}
+const NIVEL=(await O.rpc("meu_nivel")).data;
+if(!NIVEL){falha("Você ainda não tem acesso. Peça a um administrador para liberar.");return}
+const EDITA=NIVEL!=="ver",BUCKET="cofre",ALERTA=30;
+let TIPOS=[],DOCS=[],PES=[],VINC=[];
+const F={q:"",sit:"",ver:"todos"};
+const hoje=()=>new Date().toISOString().slice(0,10);
+function sit(d){if(!d.validade)return["semval","Sem validade","info"];const dias=Math.round((new Date(d.validade)-new Date(hoje()))/864e5);
+  if(dias<0)return["vencido","Vencido há "+(-dias)+" d","bad"];if(dias<=ALERTA)return["venc","Vence em "+dias+" d","warn"];return["ok","Em dia","ok"]}
+async function carregar(){
+  const [t,d,p,v]=await Promise.all([O.from("equipe_doc_tipos").select("*").order("ordem"),O.from("equipe_docs").select("*").order("validade",{nullsFirst:false}),
+    sb.from("colaboradores").select("*").order("nome"),O.from("equipe_doc_obras").select("doc_id,obra_id")]);
+  if(d.error){falha(d.error.message);return}
+  TIPOS=t.data||[];DOCS=d.data||[];PES=p.data||[];VINC=v.data||[];desenha()}
+function cartao(d){const [c,l,ch]=sit(d);const nv=VINC.filter(x=>x.doc_id===d.id).length;
+  return `<div class="dc ${c}"><div class="dc-top"><h3>${esc(d.tipo)}${d.titulo?" · "+esc(d.titulo):""}</h3><span class="chip ${ch}">${l}</span>${nv?`<span class="chip info">📎 ${nv} obra${nv>1?"s":""}</span>`:""}</div>
+  <div class="meta"><span>Emissão <b>${fd(d.emissao)}</b></span><span>Vencimento <b>${fd(d.validade)}</b></span>${d.arquivo_nome?`<span>${esc(d.arquivo_nome)}</span>`:""}</div>${d.nota?`<p>${esc(d.nota)}</p>`:""}
+  <div class="acoes">${d.arquivo_path?`<button class="btn" data-ab="${d.id}">Abrir</button>`:""}${EDITA?`<button class="btn" data-ed="${d.id}">Editar / renovar</button><button class="btn del push" data-dl="${d.id}">Excluir</button>`:""}</div></div>`}
+function filtra(arr){const q=F.q.toLowerCase();return arr.filter(d=>(!F.sit||sit(d)[0]===F.sit||(F.sit==="alerta"&&["venc","vencido"].includes(sit(d)[0])))&&(!q||(d.tipo+" "+(d.titulo||"")+" "+(d.nota||"")).toLowerCase().includes(q)))}
+function desenha(){
+  const al=DOCS.filter(d=>["venc","vencido"].includes(sit(d)[0])).length,vc=DOCS.filter(d=>sit(d)[0]==="vencido").length;
+  const emp=filtra(DOCS.filter(d=>d.escopo==="empresa"));
+  const pes=PES.filter(p=>F.ver==="todos"||(F.ver==="inativos"?!p.ativo:p.ativo!==false));
+  root.innerHTML=`<div class="page">
+  <header class="top"><img src="assets/on-logo.png" alt="ON Engenharia"><div class="ttl"><div class="eye">Cofre</div><h1>Documentos da equipe</h1><div class="sub">Empresa (PCMSO, PGR, LTCAT…) e cada colaborador ou prestador, com vencimento</div></div>
+  ${EDITA?'<button class="btn pri" id="bDocE">+ Documento da empresa</button><button class="btn" id="bPes">+ Pessoa</button><button class="btn" id="bTipos">Tipos de documento</button>':""}<a class="btn" href="cofre.html">Cofre</a></header>
+  <div class="kpis"><div class="kpi"><span>Documentos</span><b>${DOCS.length}</b></div><div class="kpi"><span>Pessoas</span><b>${PES.filter(p=>p.ativo!==false).length}</b></div><div class="kpi warn"><span>A vencer / vencidos</span><b>${al}</b></div><div class="kpi bad"><span>Vencidos</span><b>${vc}</b></div></div>
+  <div class="card filtros"><label class="f">Buscar<input id="fq" value="${esc(F.q)}" placeholder="NR-10, contrato, nome…"></label>
+   <label class="f">Situação<select id="fs"><option value="">Todas</option><option value="alerta" ${F.sit==="alerta"?"selected":""}>A vencer ou vencidos</option><option value="vencido" ${F.sit==="vencido"?"selected":""}>Vencidos</option><option value="ok" ${F.sit==="ok"?"selected":""}>Em dia</option></select></label>
+   <label class="f">Pessoas<select id="fv"><option value="todos">Ativas e inativas</option><option value="ativos" ${F.ver==="ativos"?"selected":""}>Só ativas</option><option value="inativos" ${F.ver==="inativos"?"selected":""}>Só inativas</option></select></label></div>
+  <details class="card" open><summary>🏢 Empresa (${emp.length})</summary><div class="lista">${emp.map(cartao).join("")||'<p class="vazio">Nenhum documento da empresa.</p>'}</div></details>
+  ${pes.map(p=>{const ds=filtra(DOCS.filter(d=>d.colaborador_id===p.id));const ruim=ds.filter(d=>["venc","vencido"].includes(sit(d)[0])).length;
+    if((F.q||F.sit)&&!ds.length&&!(p.nome||"").toLowerCase().includes(F.q.toLowerCase()))return"";
+    return `<details class="card"><summary>👷 ${esc(p.nome)} <span class="note" style="display:inline">· ${esc(p.funcao||"")} · ${p.vinculo==="prestador"?"Prestador":"Colaborador"}${p.ativo===false?" · inativo":""}</span> <span class="chip">${ds.length} doc.</span>${ruim?` <span class="chip warn">${ruim} a vencer/vencido</span>`:""}</summary>
+    ${EDITA?`<div class="acoes"><button class="btn pri" data-nd="${p.id}">+ Documento</button><button class="btn" data-ep="${p.id}">Editar pessoa</button></div>`:""}
+    <div class="lista">${ds.map(cartao).join("")||'<p class="vazio">Nenhum documento.</p>'}</div></details>`}).join("")}
+  </div>`;
+  $("#fq").oninput=e=>{F.q=e.target.value;const p=e.target.selectionStart;desenha();const n=$("#fq");n.focus();n.setSelectionRange(p,p)};
+  $("#fs").onchange=e=>{F.sit=e.target.value;desenha()};$("#fv").onchange=e=>{F.ver=e.target.value;desenha()};
+  root.querySelectorAll("[data-ab]").forEach(b=>b.onclick=()=>abrir(DOCS.find(d=>d.id===b.dataset.ab)));
+  if(!EDITA)return;
+  $("#bDocE").onclick=()=>docDlg({escopo:"empresa"});$("#bPes").onclick=()=>pesDlg({});$("#bTipos").onclick=tiposDlg;
+  root.querySelectorAll("[data-nd]").forEach(b=>b.onclick=()=>docDlg({escopo:"pessoa",colaborador_id:b.dataset.nd}));
+  root.querySelectorAll("[data-ep]").forEach(b=>b.onclick=()=>pesDlg(PES.find(p=>p.id===b.dataset.ep)));
+  root.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>docDlg(DOCS.find(d=>d.id===b.dataset.ed)));
+  root.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async()=>{const d=DOCS.find(x=>x.id===b.dataset.dl);if(!confirm("Excluir este documento?"))return;
+    const r=await O.from("equipe_docs").delete().eq("id",d.id);if(r.error)return aviso(r.error.message);if(d.arquivo_path)await sb.storage.from(BUCKET).remove([d.arquivo_path]);aviso("Excluído.");carregar()});
+}
+async function abrir(d){const r=await sb.storage.from(BUCKET).createSignedUrl(d.arquivo_path,600);if(r.error)return aviso(r.error.message);window.open(r.data.signedUrl,"_blank")}
+function dlg(html){const g=document.createElement("dialog");g.innerHTML=`<form class="dlg" method="dialog">${html}</form>`;document.body.append(g);g.showModal();g.onclose=()=>g.remove();return g}
+function docDlg(d){const id=d.id;const tps=TIPOS.filter(t=>t.escopo===d.escopo);const p=PES.find(x=>x.id===d.colaborador_id);
+  const g=dlg(`<h2>${id?"Editar / renovar":"Novo"} documento ${d.escopo==="empresa"?"da empresa":"· "+esc(p?p.nome:"")}</h2>
+  <div class="g2"><label class="f">Tipo<input id="dT" list="dTl" value="${esc(d.tipo||"")}" placeholder="Escolha ou digite um novo"><datalist id="dTl">${tps.map(t=>`<option value="${esc(t.nome)}">`).join("")}</datalist></label>
+  <label class="f">Descrição (opcional)<input id="dD" value="${esc(d.titulo||"")}"></label>
+  <label class="f">Data de emissão<input type="date" id="dE" value="${d.emissao||""}"></label><label class="f">Vencimento<input type="date" id="dV" value="${d.validade||""}"></label></div>
+  <label class="f">Arquivo ${d.arquivo_nome?"(atual: "+esc(d.arquivo_nome)+" — envie outro para substituir)":""}<input type="file" id="dF" accept="application/pdf,image/*"></label>
+  <label class="f">Observação<textarea id="dN">${esc(d.nota||"")}</textarea></label>
+  <div class="acoes"><button class="btn" value="x">Cancelar</button><button class="btn pri push" id="dOk" type="button">Salvar</button></div>`);
+  $("#dOk",g).onclick=async()=>{const tipo=$("#dT",g).value.trim();if(!tipo)return aviso("Informe o tipo.");const b=$("#dOk",g);b.disabled=true;
+    try{if(!TIPOS.some(t=>t.escopo===d.escopo&&t.nome.toLowerCase()===tipo.toLowerCase()))await O.from("equipe_doc_tipos").insert({nome:tipo,escopo:d.escopo,ordem:99});
+      const reg={escopo:d.escopo,colaborador_id:d.colaborador_id||null,tipo,titulo:$("#dD",g).value.trim()||null,emissao:$("#dE",g).value||null,validade:$("#dV",g).value||null,nota:$("#dN",g).value.trim()||null,atualizado_em:new Date().toISOString()};
+      const fl=$("#dF",g).files[0];
+      if(fl){const path="equipe/"+(d.colaborador_id||"empresa")+"/"+Date.now()+"_"+fl.name.replace(/[^\w.\-]+/g,"_");
+        const up=await sb.storage.from(BUCKET).upload(path,fl,{contentType:fl.type||"application/octet-stream"});if(up.error)throw up.error;
+        reg.arquivo_path=path;reg.arquivo_nome=fl.name}
+      const r=id?await O.from("equipe_docs").update(reg).eq("id",id):await O.from("equipe_docs").insert(reg);if(r.error)throw r.error;
+      if(fl&&d.arquivo_path)await sb.storage.from(BUCKET).remove([d.arquivo_path]);
+      g.close();aviso("Salvo.");carregar()}catch(e){b.disabled=false;aviso(e.message||String(e))}}}
+function pesDlg(p){const g=dlg(`<h2>${p.id?"Editar":"Nova"} pessoa</h2><div class="g2"><label class="f">Nome<input id="pN" value="${esc(p.nome||"")}"></label><label class="f">Função<input id="pF" value="${esc(p.funcao||"")}"></label>
+  <label class="f">CPF<input id="pC" value="${esc(p.cpf||"")}"></label><label class="f">Telefone<input id="pT" value="${esc(p.telefone||"")}"></label>
+  <label class="f">Vínculo<select id="pV"><option value="colaborador">Colaborador (CLT)</option><option value="prestador" ${p.vinculo==="prestador"?"selected":""}>Prestador de serviço</option></select></label>
+  <label class="f">Situação<select id="pA"><option value="1">Ativo</option><option value="0" ${p.ativo===false?"selected":""}>Inativo</option></select></label></div>
+  <label class="f">Observação<textarea id="pO">${esc(p.obs||"")}</textarea></label><div class="acoes"><button class="btn" value="x">Cancelar</button><button class="btn pri push" id="pOk" type="button">Salvar</button></div>`);
+  $("#pOk",g).onclick=async()=>{const reg={nome:$("#pN",g).value.trim(),funcao:$("#pF",g).value.trim()||null,cpf:$("#pC",g).value.trim()||null,telefone:$("#pT",g).value.trim()||null,vinculo:$("#pV",g).value,ativo:$("#pA",g).value==="1",obs:$("#pO",g).value.trim()||null};
+    if(!reg.nome)return aviso("Informe o nome.");const r=p.id?await sb.from("colaboradores").update(reg).eq("id",p.id):await sb.from("colaboradores").insert(reg);if(r.error)return aviso(r.error.message);g.close();aviso("Salvo.");carregar()}}
+function tiposDlg(){const lin=e=>TIPOS.filter(t=>t.escopo===e).map(t=>`<div class="dc-top"><span style="flex:1">${esc(t.nome)}</span><button class="btn del" type="button" data-tx="${t.id}">×</button></div>`).join("");
+  const g=dlg(`<h2>Tipos de documento</h2><div class="g2"><div><b>Empresa</b>${lin("empresa")}</div><div><b>Pessoa</b>${lin("pessoa")}</div></div>
+  <div class="g2"><input id="tN" placeholder="Novo tipo"><select id="tE"><option value="pessoa">Pessoa</option><option value="empresa">Empresa</option></select></div>
+  <div class="acoes"><button class="btn" value="x">Fechar</button><button class="btn pri push" id="tOk" type="button">Adicionar</button></div>`);
+  g.querySelectorAll("[data-tx]").forEach(b=>b.onclick=async()=>{await O.from("equipe_doc_tipos").delete().eq("id",b.dataset.tx);g.close();await carregar();tiposDlg()});
+  $("#tOk",g).onclick=async()=>{const n=$("#tN",g).value.trim();if(!n)return;const r=await O.from("equipe_doc_tipos").insert({nome:n,escopo:$("#tE",g).value,ordem:99});if(r.error)return aviso(r.error.message);g.close();await carregar();tiposDlg()}}
+carregar();
+})();
+</script>
+</body>
+</html>

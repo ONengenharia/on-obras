@@ -561,7 +561,7 @@ function renderSide(){try{sessionStorage.setItem("obra.tab."+location.search,tab
       const ir=async()=>{const h=await sha($("#dcPw").value.trim());if(h===H){try{sessionStorage.setItem(chave,h)}catch(_){}renderSide()}else $("#dcErr").textContent="Senha incorreta."};
       $("#dcOk").onclick=ir;$("#dcPw").onkeydown=e=>{if(e.key==="Enter")ir()};
     }else{
-      pane.innerHTML=(admEd()?`<div class="row"><span class="note">🔒 Senha do cliente nesta aba: <b>${S.docsHash?"personalizada desta obra":SENHA_DOC+" (padrão)"}</b></span><button class="lnk" id="dcSenha">${S.docsHash?"Voltar à padrão / alterar":"Usar senha própria nesta obra"}</button></div><div class="row"><span class="note">Crie grupos (ex.: Jurídico, Técnico), renomeie e anexe os documentos dentro de cada um. Marque “Visível ao cliente” nos que devem aparecer.</span><button class="btn" id="dcNG">+ Novo grupo</button></div>`:"")+docsGruposHtml();docsGruposBind(pane);
+      pane.innerHTML=(admEd()?`<div class="row"><span class="note">🔒 Senha do cliente nesta aba: <b>${S.docsHash?"personalizada desta obra":SENHA_DOC+" (padrão)"}</b></span><button class="lnk" id="dcSenha">${S.docsHash?"Voltar à padrão / alterar":"Usar senha própria nesta obra"}</button></div><div class="row"><span class="note">Crie grupos (ex.: Jurídico, Técnico), renomeie e anexe os documentos dentro de cada um. Marque “Visível ao cliente” nos que devem aparecer.</span><span style="display:flex;gap:6px"><button class="btn" id="dcEq">📎 Vincular da equipe</button><button class="btn" id="dcNG">+ Novo grupo</button></span></div>`:"")+docsGruposHtml();docsGruposBind(pane);
       const sb2=$("#dcSenha");if(sb2)sb2.onclick=()=>modal("Senha da aba Documentações",[{k:"pw",label:"Nova senha (deixe em branco para voltar à padrão)",type:"text",v:""},{k:"n",type:"note",label:"Vale só para esta aba, neste link do cliente. O cliente digita a senha uma vez por sessão."}],async v=>{const t=(v.pw||"").trim();if(t)S.docsHash=await sha(t);else delete S.docsHash;touch();renderSide();toast(t?"Senha definida. Clique em Salvar.":"Voltou à senha padrão. Clique em Salvar.")});
     }
     })();
@@ -686,10 +686,42 @@ function docsGruposHtml(){
   const html=G.map(g=>sec(g,D.filter(a=>a.grupo===g.id))).join("")+((sem.length||(edit&&!G.length))?sec(null,sem):"");
   return html||'<p class="empty">Nenhum documento disponível.</p>';
 }
+
+async function vincularEquipe(){
+  if(!assetsNs){toast("Envio de arquivos indisponível nesta visualização.");return}
+  const O=DB.sb.schema("orcarede"),obraId=new URLSearchParams(location.search).get("id")||S.id||"";
+  const [d,p]=await Promise.all([O.from("equipe_docs").select("*").order("tipo"),DB.sb.from("colaboradores").select("id,nome,ativo").order("nome")]);
+  if(d.error){toast("Sem acesso aos documentos da equipe.");return}
+  const P=Object.fromEntries((p.data||[]).map(x=>[x.id,x])),hoje=new Date().toISOString().slice(0,10);
+  const ja=new Set((S.docs||[]).filter(a=>a.equipe).map(a=>a.equipe));
+  const grp={};(d.data||[]).filter(x=>x.arquivo_path).forEach(x=>{const k=x.escopo==="empresa"?"🏢 Empresa":"👷 "+((P[x.colaborador_id]||{}).nome||"—");(grp[k]=grp[k]||[]).push(x)});
+  const fd=x=>x?x.split("-").reverse().join("/"):"";
+  const m=document.createElement("div");m.className="modal";m.style.cssText="position:fixed;inset:0;background:rgba(10,20,30,.55);display:grid;place-items:center;z-index:2000";
+  m.innerHTML=`<div class="box" style="background:var(--panel,#fff);color:inherit;border-radius:12px;padding:16px;width:min(620px,94vw);max-height:88vh;overflow:auto;display:grid;gap:10px"><h2 style="margin:0">Vincular documentos da equipe</h2><p class="note">Os marcados são copiados para esta obra (aba Documentos). Os já vinculados, se marcados, são substituídos pela versão atual do cofre.</p>
+  ${Object.keys(grp).length?Object.entries(grp).map(([k,l])=>`<details open><summary><b>${esc(k)}</b> <label style="font-size:12px;font-weight:400"><input type="checkbox" data-tg> todos</label></summary>${l.map(x=>{const venc=x.validade&&x.validade<hoje;return `<label style="display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px"><input type="checkbox" data-eq="${x.id}" style="width:auto"><span style="flex:1">${esc(x.tipo)}${x.titulo?" · "+esc(x.titulo):""} <small style="opacity:.7">${x.validade?"vence "+fd(x.validade):""}</small>${venc?' <b style="color:#c0392b">vencido</b>':""}${ja.has(x.id)?' <small style="color:#2f6f9f">✓ já vinculado</small>':""}</span></label>`}).join("")}</details>`).join(""):'<p class="note">Nenhum documento com arquivo no cofre da equipe ainda.</p>'}
+  <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="eqVis" style="width:auto"> Visível ao cliente</label>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="eqX">Cancelar</button><button class="btn pri" id="eqOk">Vincular</button></div></div>`;
+  document.body.append(m);
+  m.querySelectorAll("[data-tg]").forEach(c=>c.onclick=e=>{e.stopPropagation();c.closest("details").querySelectorAll("[data-eq]").forEach(x=>x.checked=c.checked)});
+  m.querySelector("#eqX").onclick=()=>m.remove();
+  m.querySelector("#eqOk").onclick=async()=>{const sel=[...m.querySelectorAll("[data-eq]:checked")].map(c=>(d.data||[]).find(x=>x.id===c.dataset.eq));if(!sel.length){m.remove();return}
+    const vis=m.querySelector("#eqVis").checked;m.querySelector("#eqOk").disabled=true;
+    let G=(S.docsGrupos||(S.docsGrupos=[])).find(g=>g.nome==="Documentos da equipe");if(!G){G={id:uid(),nome:"Documentos da equipe"};S.docsGrupos.push(G)}
+    let ok=0;for(const x of sel){try{toast("Copiando "+x.tipo+"…");
+      const dl=await DB.sb.storage.from("cofre").download(x.arquivo_path);if(dl.error)throw dl.error;
+      const pes=x.escopo==="empresa"?"":" – "+((P[x.colaborador_id]||{}).nome||"");const ext=(x.arquivo_nome||"").match(/\.\w+$/);
+      const nome=x.tipo+(x.titulo?" "+x.titulo:"")+pes+(ext?ext[0]:"");
+      const r=await assetsNs.upload(dl.data,nome);
+      S.docs=(S.docs||[]).filter(a=>a.equipe!==x.id);
+      S.docs.push({id:uid(),nome,tam:dl.data.size,tipo:dl.data.type||"",url:r.url,data:today(),grupo:G.id,visivel:vis,equipe:x.id});
+      if(obraId)await O.from("equipe_doc_obras").upsert({doc_id:x.id,obra_id:String(obraId)});ok++}catch(e){toast(x.tipo+": não foi possível copiar.")}}
+    m.remove();if(ok){touch();renderSide();toast(ok+" documento(s) vinculado(s). Clique em Salvar.")}};
+}
 function docsGruposBind(pane){
   const edit=admEd();
   pane.querySelectorAll("[data-axo]").forEach(b=>b.onclick=()=>openAnexo((S.docs||[]).find(a=>a.id===b.dataset.axo)));
   if(!edit)return;
+  const eq=$("#dcEq");if(eq)eq.onclick=vincularEquipe;
   const ng=$("#dcNG");if(ng)ng.onclick=()=>modal("Novo grupo",[{k:"nome",label:"Nome do grupo",type:"text",v:""}],v=>{const n=(v.nome||"").trim();if(!n)return;(S.docsGrupos||(S.docsGrupos=[])).push({id:uid(),nome:n});touch();renderSide()});
   pane.querySelectorAll("[data-dgr]").forEach(b=>b.onclick=()=>{const g=S.docsGrupos.find(x=>x.id===b.dataset.dgr);modal("Renomear grupo",[{k:"nome",label:"Nome do grupo",type:"text",v:g.nome}],v=>{const n=(v.nome||"").trim();if(!n)return;g.nome=n;touch();renderSide()})});
   pane.querySelectorAll("[data-dgd]").forEach(b=>b.onclick=()=>confirmBox("Excluir este grupo? Os documentos dele não são apagados, ficam em “Sem grupo”.",()=>{const id=b.dataset.dgd;S.docsGrupos=S.docsGrupos.filter(x=>x.id!==id);(S.docs||[]).forEach(a=>{if(a.grupo===id)delete a.grupo});touch();renderSide()}));
