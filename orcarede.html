@@ -1215,6 +1215,7 @@ async function editor(id){
     todos(()=>O.from("modelos_ip").select("*").order("nome")),
     todos(()=>O.from("apelidos_estrutura").select("*").eq("concessionaria_id",conc)),
     todos(()=>O.from("orc_itens_extra").select("*").eq("orcamento_id",id))]);
+  let VIT=[];try{VIT=await todos(()=>O.from("orc_vao_itens").select("id,vao_id,material_codigo,quantidade,orc_vaos!inner(orcamento_id)").eq("orc_vaos.orcamento_id",id));VIT.forEach(r=>delete r.orc_vaos)}catch(e){VIT=[]}
   let RAM=[];try{RAM=await todos(()=>O.from("orc_ponto_ramais").select("*,orc_pontos!inner(orcamento_id)").eq("orc_pontos.orcamento_id",id))}catch(e){RAM=[]}
   [PE,IT].forEach(a=>a.forEach(r=>delete r.orc_pontos));
   /* ---- loteamento subterrâneo: várias plantas por orçamento ---- */
@@ -1301,7 +1302,7 @@ async function editor(id){
   const fixIP=p=>{const ps=POM[p.poste_id];if(!ps)return null;const c=`FIX_IP_${+ps.altura_m}(${+ps.esforco_kn})`.toUpperCase();return EST.find(e=>e.codigo.toUpperCase()===c)||null};
   let P=(PRC.data&&PRC.data[0])||{orcamento_id:id,metodo:"A",pct_materiais:50,valor_servico:null,lucro_pct:15,custos:[],materiais_ref:null};
   let etapa=["projeto","materiais","precificacao","proposta"].includes(Q.get("etapa"))?Q.get("etapa"):"materiais";
-  let _troca=false,selP=null,selV=null,placing=false,tracing=null,anchor=null,calib=null,fMat="",fPt="",soSemPreco=false,fOrg=new Set(),fForn="",fCat="",fSub="",fSeg="",cardModo=(()=>{try{const v=localStorage.getItem("orc_cardModo");return v==="seg"?"seg":"org"}catch(e){return"org"}})(),SUBL=null,ordMat=(()=>{try{return localStorage.getItem("orc_ordMat")||"alfa"}catch(e){return"alfa"}})();const marcados=new Set();
+  let vitem=null,_troca=false,selP=null,selV=null,placing=false,tracing=null,anchor=null,calib=null,fMat="",fPt="",soSemPreco=false,fOrg=new Set(),fForn="",fCat="",fSub="",fSeg="",cardModo=(()=>{try{const v=localStorage.getItem("orc_cardModo");return v==="seg"?"seg":"org"}catch(e){return"org"}})(),SUBL=null,ordMat=(()=>{try{return localStorage.getItem("orc_ordMat")||"alfa"}catch(e){return"alfa"}})();const marcados=new Set();
 
   const preco=c=>{const o=OP[c];return (o&&(o.manual||ORC.modo_preco==="travado"))?(o?o.v:VIG[c]):(VIG[c]??(o&&o.v))};
   const ptById=i=>PTS.find(p=>p.id===i);
@@ -1311,7 +1312,7 @@ async function editor(id){
   let _IX=null;const ix=()=>{if(_IX)return _IX;const byP={},peM={};for(const i of IT)(byP[i.ponto_id]=byP[i.ponto_id]||[]).push(i);const peP={};for(const e of PE){peM[e.id]=e;(peP[e.ponto_id]=peP[e.ponto_id]||[]).push(e)}_IX={byP,peM,peP};setTimeout(()=>{_IX=null},0);return _IX};
   function linhasPonto(p){const X=ix();const L=(X.byP[p.id]||[]).map(i=>{const e=i.ponto_estrutura_id&&X.peM[i.ponto_estrutura_id];const k=i.auto==="cinta"?"Cintas":e?((ESTM[e.estrutura_id]||{}).categoria||"Grupos sem categoria"):"Avulsos";return{c:i.material_codigo,q:+i.quantidade,s:(e&&e.segmento_id)||p.segmento_id,k:dk(p.planta_id)+k}});if(p.poste_id&&POM[p.poste_id])L.push({c:POM[p.poste_id].material_codigo,q:1,s:p.segmento_id,poste:1,k:dk(p.planta_id)+"Postes"});return L}
   function linhasRamal(r){const pt=ptById(r.ponto_id),t=TRM[r.tipo_rede_id];if(!t||!pt)return[];const k=(1+(r.sobra_pct??ORC.sobra_condutor_pct)/100)*(+r.metros)*(+r.quantidade),s=pt.segmento_id||segTipo(t),d=dk(pt.planta_id);return t.itens.map(i=>({c:i.material_codigo,q:k*i.multiplicador,s,k:d+(/^CIVIL/i.test(t.nome)||/duto/i.test(t.nome)?"Ramais · Dutos":"Ramais · Cabos")}))}
-  function linhasVao(v){const _pa=ptById(v.ponto_a),dkv=dk(_pa&&_pa.planta_id);const k=(1+sobra(v)/100)*(+v.comprimento_m);const t=TRM[v.tipo_rede_id];const s=segVao(v);if(t)return t.itens.map(i=>({c:i.material_codigo,q:k*i.multiplicador,s,k:dkv+(/^(CIVIL|DADOS)/i.test(t.nome)?"Banco de dutos":"Condutores / Rede")}));return v.material_codigo?[{c:v.material_codigo,q:k,s,k:dkv+"Condutores / Rede"}]:[]}
+  function linhasVao(v){const _pa=ptById(v.ponto_a),dkv=dk(_pa&&_pa.planta_id);const k=(1+sobra(v)/100)*(+v.comprimento_m);const t=TRM[v.tipo_rede_id];const s=segVao(v);const vi=VIT.filter(i=>i.vao_id===v.id).map(i=>({c:i.material_codigo,q:+i.quantidade,s,k:dkv+"Itens dos vãos"}));if(t)return t.itens.map(i=>({c:i.material_codigo,q:k*i.multiplicador,s,k:dkv+(/^(CIVIL|DADOS)/i.test(t.nome)?"Banco de dutos":"Condutores / Rede")})).concat(vi);return (v.material_codigo?[{c:v.material_codigo,q:k,s,k:dkv+"Condutores / Rede"}]:[]).concat(vi)}
   let _TD=null,_TK="";const todas=()=>{const k=IT.length+"|"+PE.length+"|"+PTS.length+"|"+VAOS.length+"|"+EXT.length+"|"+RAM.length+"|"+RAM.reduce((a,r)=>a+(+r.metros)*(+r.quantidade),0)+"|"+RAM.map(r=>r.tipo_rede_id).join(",");if(_TD&&_TK===k)return _TD;_TK=k;_IX=null;_TD=todas0();setTimeout(()=>{_TD=null},0);return _TD};
   const todas0=()=>PTS.flatMap(linhasPonto).concat(VAOS.flatMap(linhasVao),RAM.flatMap(linhasRamal),EXT.map(x=>({c:x.material_codigo,q:+x.quantidade,s:x.segmento_id,extra:1,k:"Avulsos"})));
   function porCategoria(){const R={};todas().forEach(l=>{R[l.k]=(R[l.k]||0)+l.q*(preco(l.c)||0)});return R}
@@ -1736,9 +1737,15 @@ async function editor(id){
       <label class="fld">Segmento<select id="vSeg">${segOpts(v.segmento_id,"automático pelo tipo de rede")}</select></label>
       <div class="row">${v.manual?'<button class="lnk" id="vAuto">Voltar a medir pela planta</button>':"<span></span>"}<button class="btn del sm" id="vDel">Excluir vão</button></div>
       ${tv?`<div class="lbl">Condutor deste vão (sobra ${num(sobra(v))}%)</div>${tv.itens.map(i=>`<div class="kv"><span>${num(i.multiplicador)}× ${esc((MAT[i.material_codigo]||{}).nome||i.material_codigo)}</span><b>${num(kv*i.multiplicador,1)} m</b></div>`).join("")}`:""}
+      <div class="lbl">Itens do vão</div>${VIT.filter(i=>i.vao_id===v.id).map(i=>`<div class="kv"><span>${esc((MAT[i.material_codigo]||{}).nome||i.material_codigo)}</span><span style="display:flex;gap:4px;align-items:center"><input data-vq="${i.id}" value="${num(+i.quantidade)}" inputmode="decimal" style="width:60px;text-align:right"><button class="xb" data-vx="${i.id}" title="Remover">×</button></span></div>`).join("")||'<p class="note">Nenhum. Use “🔷 Item no vão” na barra da planta.</p>'}<div class="row"><button class="lnk" id="vItAdd">+ item neste vão</button><span></span></div>
       <div class="lbl">Rede lançada no orçamento</div>${Object.entries(porTipo).map(([k,o])=>`<div class="kv"><span>${esc(k)}<small class="note" style="display:block">trajeto</small></span><b>${num(o.m,1)} m</b></div>${Object.entries(o.cab).map(([c,m])=>`<div class="kv sub"><span>${esc((MAT[c]||{}).nome||c)}</span><b>${num(m,1)} m</b></div>`).join("")}`).join("")}
       <label class="fld" style="max-width:220px">Sobra padrão dos condutores (%)<input id="vSobP" value="${num(ORC.sobra_condutor_pct)}" inputmode="decimal"></label></div>`;
     $("#vBack").onclick=()=>{selV=null;renderNet();renderSide()};
+    $$("[data-vq]",a).forEach(n=>n.onchange=async()=>{const it=VIT.find(i=>i.id===n.dataset.vq);const q=pnum(n.value);if(!(q>0)){await chk(O.from("orc_vao_itens").delete().eq("id",it.id));VIT.splice(VIT.indexOf(it),1)}else{await chk(O.from("orc_vao_itens").update({quantidade:q}).eq("id",it.id));it.quantidade=q}renderNet();renderHead();renderSide()});
+    $$("[data-vx]",a).forEach(b=>b.onclick=async()=>{const it=VIT.find(i=>i.id===b.dataset.vx);await chk(O.from("orc_vao_itens").delete().eq("id",it.id));VIT.splice(VIT.indexOf(it),1);renderNet();renderHead();renderSide()});
+    $("#vItAdd").onclick=()=>modal(`<h2>Item neste vão</h2><label class="fld">Material<input name="m" list="dlMatV2" required placeholder="Ex.: espaçador losangular"></label><datalist id="dlMatV2">${MATS.map(x=>`<option value="${esc(x.codigo)} · ${esc(x.nome)}">`).join("")}</datalist><label class="fld">Quantidade<input name="q" value="1" inputmode="decimal"></label>`,async f=>{
+      const cod=f.m.split(" · ")[0].trim();if(!MAT[cod]){toast("Escolha um material da lista.");return false}const q=pnum(f.q);if(!(q>0))return false;
+      const r=await chk(O.from("orc_vao_itens").insert({vao_id:v.id,material_codigo:cod,quantidade:q}).select("id,vao_id,material_codigo,quantidade").single());VIT.push(r);renderNet();renderHead();renderSide()},"Adicionar");
     $("#vSobP").onchange=async e=>{const s=pnum(e.target.value);await chk(O.from("orcamentos").update({sobra_condutor_pct:s}).eq("id",ORC.id));ORC.sobra_condutor_pct=s;renderHead();renderSide()};
     $("#vTipo").onchange=async e=>{await chk(O.from("orc_vaos").update({tipo_rede_id:+e.target.value}).eq("id",v.id));v.tipo_rede_id=+e.target.value;renderHead();renderNet();renderSide()};
     $("#vSeg").onchange=async e=>{const s=e.target.value||null;await chk(O.from("orc_vaos").update({segmento_id:s}).eq("id",v.id));v.segmento_id=s};
@@ -1778,13 +1785,31 @@ async function editor(id){
     const r2=await chk(O.from("orc_plantas").insert({orcamento_id:ORC.id,disciplina:"bt",nome:f.n2.trim()||"Planta 2",ordem:1}).select("*").single());
     try{localStorage.setItem("orc.pl."+ORC.id,r2.id)}catch(e){}location.reload()},"Criar")}
   async function viraLoteamento(){await chk(O.from("orcamentos").update({loteamento:true}).eq("id",ORC.id));const pl={orcamento_id:ORC.id,disciplina:"mt",nome:"Planta 1",ordem:0};PFIELDS.forEach(k=>{pl[k]=ORC[k]===undefined?null:ORC[k]});const r=await chk(O.from("orc_plantas").insert(pl).select("*").single());await chk(O.from("orc_pontos").update({planta_id:r.id}).eq("orcamento_id",ORC.id));try{localStorage.setItem("orc.pl."+ORC.id,r.id)}catch(e){}location.reload()}
+  function vitRec(){try{return JSON.parse(localStorage.getItem("orc.vitRec")||"[]")}catch(e){return[]}}
+  function vitemEscolher(){const rec=vitRec().filter(c=>MAT[c]);
+    const m=modal(`<h2>🔷 Item no vão</h2><p class="note">Escolha o material. Depois clique em cada vão e informe a quantidade (Enter). Esc ou o botão para parar.</p>
+      ${rec.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${rec.map(c=>`<button type="button" class="chip" data-vrc="${esc(c)}">${esc((MAT[c].nome||c).slice(0,40))}</button>`).join("")}</div>`:""}
+      <label class="fld">Material<input name="m" list="dlMatV" required placeholder="Ex.: espaçador losangular"></label><datalist id="dlMatV">${MATS.map(x=>`<option value="${esc(x.codigo)} · ${esc(x.nome)}">`).join("")}</datalist>`,f=>{
+      const cod=f.m.split(" · ")[0].trim();if(!MAT[cod]){toast("Escolha um material da lista.");return false}vitemLiga(cod)},"Começar");
+    $$("[data-vrc]",m).forEach(b=>b.onclick=()=>{m.remove();vitemLiga(b.dataset.vrc)})}
+  function vitemLiga(cod){vitem=cod;placing=false;tracing=null;anchor=null;calib=null;try{localStorage.setItem("orc.vitRec",JSON.stringify([cod,...vitRec().filter(c=>c!==cod)].slice(0,6)))}catch(e){}
+    renderMapbar();updHint();renderPins();toast("Clique nos vãos para lançar: "+((MAT[cod]||{}).nome||cod))}
+  function vaoQtd(vid){const v=VAOS.find(x=>x.id===vid);if(!v||!vitem)return;const ja=VIT.find(i=>i.vao_id===vid&&i.material_codigo===vitem);
+    let last="1";try{last=localStorage.getItem("orc.vitQ")||"1"}catch(e){}
+    const m=modal(`<h2>${esc((MAT[vitem]||{}).nome||vitem)}</h2><p class="note">Vão ${ptById(v.ponto_a)?.numero??"?"} → ${ptById(v.ponto_b)?.numero??"?"}${ja?" · já tem "+num(+ja.quantidade)+" (substitui; 0 remove)":""}</p><label class="fld">Quantidade<input name="q" value="${ja?num(+ja.quantidade):last}" inputmode="decimal"></label>`,async f=>{
+      const q=pnum(f.q);try{localStorage.setItem("orc.vitQ",f.q)}catch(e){}
+      if(ja){if(!(q>0)){await chk(O.from("orc_vao_itens").delete().eq("id",ja.id));VIT.splice(VIT.indexOf(ja),1)}else{await chk(O.from("orc_vao_itens").update({quantidade:q}).eq("id",ja.id));ja.quantidade=q}}
+      else if(q>0){const r=await chk(O.from("orc_vao_itens").insert({vao_id:vid,material_codigo:vitem,quantidade:q}).select("id,vao_id,material_codigo,quantidade").single());VIT.push(r)}
+      renderNet();renderHead();if(selV===vid)renderSide()},"OK");
+    setTimeout(()=>{const i=m.querySelector("input");if(i){i.focus();i.select()}},30)}
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&vitem&&!$(".modal")){vitem=null;renderMapbar();updHint()}});
   function renderMapbar(){
     const b=$("#mapbar");if(!b)return;
     b.innerHTML=(colando?`<button class="btn on" id="mStopCol">⧉ Parar de colar</button>`:"")+`<button class="btn" id="bPlanta">Planta</button>${MP()?"":`<button class="btn" id="bPlExtra" title="Incluir outra planta neste orçamento (ex.: a do subterrâneo), em uma aba separada">＋ Planta</button>`}${ORC.planta_url?`<button class="btn ${plantaOculta()?"on":""}" id="bOculta" title="Esconder a imagem da planta para a tela ficar mais leve (os pontos continuam)">${plantaOculta()?"👁 Mostrar planta":"🙈 Ocultar planta"}</button>`:""}<button class="btn ${placing?"on":""}" id="mPlace">${placing?"Cancelar":"+ Ponto"}</button>`
       +(tracing?`<button class="btn on" id="mRede"><span class="dot" style="border-color:${TRM[tracing].cor}"></span>Concluir ${esc(TRM[tracing].nome)}${traceSobra!=null?` · sobra ${num(traceSobra)}%`:""}</button><button class="btn" id="mNovoT" title="Começa um novo trecho a partir de outro ponto, sem sair do traçado (Esc)">↦ Novo trecho</button><button class="btn" id="mTroca" title="Muda a configuração e continua traçando do ponto atual">⇄ Trocar configuração</button>`:`<button class="btn" id="mRede">${rotRede().btn}</button>`)
-      +`<button class="btn ${calib?"on":""}" id="mCal">${calib?"Cancelar escala":"Escala"}</button><button class="btn" id="mKml" title="Camada KML (traçado importado) e símbolos">🗺 KML</button>${CAM.L.length?`<button class="btn" id="mKmlUn" title="Desfazer a última alteração da camada KML, símbolos e legendas (Ctrl+Z)">↩ Desfazer</button>`:""}`;
+      +`<button class="btn ${vitem?"on":""}" id="mVit" title="Escolha um material (ex.: espaçador losangular) e clique nos vãos informando a quantidade. Esc para parar.">${vitem?"🔷 "+esc(((MAT[vitem]||{}).nome||vitem).slice(0,28))+" · parar":"🔷 Item no vão"}</button>`+`<button class="btn ${calib?"on":""}" id="mCal">${calib?"Cancelar escala":"Escala"}</button><button class="btn" id="mKml" title="Camada KML (traçado importado) e símbolos">🗺 KML</button>${CAM.L.length?`<button class="btn" id="mKmlUn" title="Desfazer a última alteração da camada KML, símbolos e legendas (Ctrl+Z)">↩ Desfazer</button>`:""}`;
     $("#bPlanta").onclick=plantaDialog;$("#bPlExtra")&&($("#bPlExtra").onclick=plantaExtra);$("#bOculta")&&($("#bOculta").onclick=()=>{const v=!plantaOculta();try{localStorage.setItem(ocultaKey(),v?"1":"0")}catch(e){}if(v){img.removeAttribute("src")}setPlanta();renderMapbar();toast(v?"Planta oculta: a tela fica mais leve. Os pontos e a rede continuam.":"Planta visível.")});$("#mStopCol")&&($("#mStopCol").onclick=()=>{colando=null;renderMapbar();updHint()});
-    $("#mPlace").onclick=()=>{placing=!placing;tracing=null;anchor=null;calib=null;renderMapbar();updHint();renderPins()};
+    $("#mPlace").onclick=()=>{vitem=null;placing=!placing;tracing=null;anchor=null;calib=null;renderMapbar();updHint();renderPins()};
     $("#mNovoT")&&($("#mNovoT").onclick=()=>{anchor=null;renderPins();updHint();toast("Clique no ponto onde o novo trecho começa.")});
     $("#mTroca")&&($("#mTroca").onclick=()=>{_troca=true;$("#mRede").onclick()});
     $("#mRede").onclick=()=>{const keep=!!tracing&&_troca;_troca=false;if(tracing&&!keep){tracing=null;anchor=null;renderMapbar();updHint();renderPins();return}
@@ -1802,13 +1827,14 @@ async function editor(id){
         const sel=m.querySelector(".trlg input:checked");if(sel&&sel.closest("label").style.display==="none"){window.__trf2="";apl()}}
       const _nc=$("#tNovoCabo",m);if(_nc)_nc.onclick=()=>{m.remove();novoCabo()};
       $$("[data-dup]",m).forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();m.remove();novoCabo(TRM[b.dataset.dup])})};
-    $("#mCal").onclick=()=>{calib=calib?null:[];placing=false;tracing=null;anchor=null;renderMapbar();updHint();renderNet()};
+    $("#mVit").onclick=()=>{if(vitem){vitem=null;renderMapbar();updHint();return}vitemEscolher()};
+    $("#mCal").onclick=()=>{vitem=null;calib=calib?null:[];placing=false;tracing=null;anchor=null;renderMapbar();updHint();renderNet()};
     $("#mKml").onclick=()=>camPainel();$("#mKmlUn")&&($("#mKmlUn").onclick=camDesfaz);
     b.onpointerdown=e=>e.stopPropagation();
   }
   function updHint(){wrap.classList.toggle("place",placing||!!colando);wrap.classList.toggle("trace",!!tracing);wrap.classList.toggle("calib",!!calib);const h=$("#hint");
-    h.hidden=!(placing||tracing||calib||colando);
-    h.textContent=colando?`Colando “${nomePonto(ptById(colando)||{numero:0})}”: clique na planta (novo ponto) ou em pontos existentes · Esc termina`:placing?"Toque na planta onde fica o ponto":tracing?(anchor?"Toque no próximo poste · toque no vazio para começar outro trecho":"Toque no poste de início"):calib?(calib.length?"Agora toque no segundo ponto da medida conhecida":"Toque no primeiro ponto de uma medida conhecida (ex.: cota de 100 m)"):""}
+    h.hidden=!(placing||tracing||calib||colando||vitem);
+    h.textContent=vitem?`🔷 ${(MAT[vitem]||{}).nome||vitem}: clique em um vão e informe a quantidade · Esc termina`:colando?`Colando “${nomePonto(ptById(colando)||{numero:0})}”: clique na planta (novo ponto) ou em pontos existentes · Esc termina`:placing?"Toque na planta onde fica o ponto":tracing?(anchor?"Toque no próximo poste · toque no vazio para começar outro trecho":"Toque no poste de início"):calib?(calib.length?"Agora toque no segundo ponto da medida conhecida":"Toque no primeiro ponto de uma medida conhecida (ex.: cota de 100 m)"):""}
   function renderPins(){
     const el=$("#pins");if(!el)return;const SG=SEGM();
     el.innerHTML=PTS.filter(daPlanta).filter(p=>tracing||placing||calib||p.id===selP||!redeOc.has("_po")).map(p=>`<button class="pin ${p.poste_id?"":"vazio"} ${CAM.vis.simb&&kmlOn()&&simbPonto(p)?"sy":""} ${p.id===selP?"sel":""} ${p.id===anchor?"anchor":""}" data-id="${p.id}" style="left:${p.x}px;top:${p.y}px${SG[p.segmento_id]?";background:"+SG[p.segmento_id].cor:""}" title="${esc(nomePonto(p))}">${p.numero}${p.poste_id||temIP(p)?`<span class="lp ${temIP(p)?"":"no"}" title="${temIP(p)?"Luminária orçada":"Sem luminária"}">💡</span>`:""}${temTR(p)&&!redeOc.has("_tr")?'<span class="tr" title="Transformador"></span>':""}</button>`).join("");
@@ -2102,10 +2128,11 @@ async function editor(id){
       else{const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1;nx=-dy/L;ny=dx/L;if(ny<0||(ny===0&&nx<0)){nx=-nx;ny=-ny}}
       const ax=a.x+nx*off,ay=a.y+ny*off,bx=b.x+nx*off,by=b.y+ny*off,sel=g.id===selV;
       const mx=(ax+bx)/2+nx*12*w,my=(ay+by)/2+ny*12*w;
-      return `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${t.cor}" stroke-width="${(sel?7:4)*w}"/><line class="hit" data-v="${g.id}" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke-width="${14*w}"/>${T.s>.35||sel?`<text x="${mx}" y="${my}" font-size="${11*w}" stroke-width="${3*w}" fill="${t.cor}" text-anchor="middle">${num(g.comprimento_m,0)}</text>`:""}`}).join("")
+      const vis=VIT.filter(i=>i.vao_id===g.id);const sym=vis.length?`<g class="vsym" pointer-events="none"><rect x="${(ax+bx)/2-nx*16*w-17*w}" y="${(ay+by)/2-ny*16*w-8*w}" width="${34*w}" height="${16*w}" rx="${4*w}" fill="#fff" stroke="#0e7c86" stroke-width="${1.2*w}"/><text x="${(ax+bx)/2-nx*16*w}" y="${(ay+by)/2-ny*16*w+4*w}" font-size="${10*w}" font-weight="700" fill="#0e7c86" text-anchor="middle" stroke-width="0">◆ ${vis.map(i=>num(+i.quantidade,0)).join("+")}</text></g>`:"";
+      return sym+`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${t.cor}" stroke-width="${(sel?7:4)*w}"/><line class="hit" data-v="${g.id}" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke-width="${14*w}"/>${T.s>.35||sel?`<text x="${mx}" y="${my}" font-size="${11*w}" stroke-width="${3*w}" fill="${t.cor}" text-anchor="middle">${num(g.comprimento_m,0)}</text>`:""}`}).join("")
       +(calib&&calib.length?`<circle cx="${calib[0].x}" cy="${calib[0].y}" r="${6*w}" fill="#c2185b"/>`:"");
     renderLegenda();
-    $$("[data-v]",svg).forEach(l=>{l.onpointerdown=e=>e.stopPropagation();l.onclick=e=>{e.stopPropagation();if(tracing||placing||calib)return;selV=l.dataset.v;selP=null;renderPins();renderSide()}});
+    $$("[data-v]",svg).forEach(l=>{l.onpointerdown=e=>e.stopPropagation();l.onclick=e=>{e.stopPropagation();if(vitem){vaoQtd(l.dataset.v);return}if(tracing||placing||calib)return;selV=l.dataset.v;selP=null;renderPins();renderSide()}});
   }
   let colando=null,mouseMapa=null;
   function iniciarColar(pt){colando=pt.id;placing=false;tracing=null;anchor=null;calib=null;renderMapbar();updHint();toast(`Copiado: ${nomePonto(pt)}. Clique na planta para criar cópias ou em pontos existentes para colar neles; Esc termina.`)}
