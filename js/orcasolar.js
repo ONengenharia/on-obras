@@ -206,7 +206,7 @@ function loadCfg(){
 }
 let CFG_DIRTY=false;
 var CFG_T=null;
-function cfgAuto(){ try{ if(NEG&&ISADM&&READY&&CFG_DIRTY){ clearTimeout(CFG_T); CFG_T=setTimeout(()=>{ try{ if(CFG_DIRTY) $("cfg-save").click(); }catch(e){} },2000); } }catch(e){} }
+function cfgAuto(){ try{ if(NEG&&ISADM&&READY&&CFG_DIRTY){ clearTimeout(CFG_T); CFG_T=setTimeout(()=>{ try{ if(CFG_DIRTY) $("cfg-save").click(); }catch(e){} },1000); } }catch(e){} }
 function saveCfg(){ if(NEG){ CFG_DIRTY=true; if(typeof cfgMark==="function") cfgMark(); cfgAuto(); return; } try{ localStorage.setItem(LS_KEY, JSON.stringify(CONFIG)); }catch(e){} }
 const getPath = (o,p) => p.split(".").reduce((a,k)=>a&&a[k],o);
 function setPath(o,p,val){ const ks=p.split("."); const last=ks.pop(); const t=ks.reduce((a,k)=>a[k],o); t[last]=val; }
@@ -1369,7 +1369,11 @@ capaPrev();
 var SB=null, UID=null, NIVEL=null, ISADM=false, CAN_EDIT=true, READY=false, DIRTY=false, SAVE_T=null;
 const setSv=(t,c)=>{ const e=$("sv"); e.textContent=t||""; e.className="svs "+(c||""); };
 function bloquear(html){ const b=$("blk"); b.querySelector("div").innerHTML=html; b.classList.add("on"); }
-function cfgMark(){ if(ISADM && NEG){ $("cfg-save").hidden=false; $("cfg-save").textContent="Salvar como padrão para todos"+(CFG_DIRTY?" •":""); } }
+var CFG_ERR="", CFG_OK="";
+function cfgMark(){ if(ISADM && NEG){ $("cfg-save").hidden=false; $("cfg-save").textContent="Salvar como padrão para todos"+(CFG_DIRTY?" •":"");
+  let s=$("cfg-st"); if(!s){ s=document.createElement("span"); s.id="cfg-st"; s.style.cssText="font-size:12px;font-weight:600;margin-left:8px"; $("cfg-save").insertAdjacentElement("afterend",s); }
+  s.style.color=CFG_ERR?"#d9534f":CFG_DIRTY?"#e0a800":"#2e8b57";
+  s.textContent=CFG_ERR?"❌ Não gravou no banco: "+CFG_ERR:CFG_DIRTY?"⏳ Alteração de configuração ainda não gravada…":CFG_OK?"✓ Configuração gravada no banco às "+CFG_OK:""; } }
 function concFiltrar(){ const q=($("conc-filter").value||"").toLowerCase().trim(); document.querySelectorAll("#ed-conc tbody tr").forEach(tr=>{ const t=[...tr.querySelectorAll("input")].slice(0,2).map(i=>i.value).join(" ").toLowerCase(); tr.classList.toggle("fh", !!q && !t.includes(q)); }); }
 $("conc-filter").addEventListener("input",concFiltrar);
 
@@ -1421,8 +1425,8 @@ addEventListener("pagehide",()=>{ clearTimeout(SAVE_T); salvar(); });
 $("cfg-save").onclick=async()=>{
   if(!ISADM) return;
   const {error}=await SB.from("solar_config").upsert({id:"geral",dados:{v:1,config:CONFIG,custos:COSTS},atualizado_por:UID,atualizado_em:new Date().toISOString()});
-  if(error){ flash($("conf-toast"),"Não salvou: "+error.message); return; }
-  CFG_DIRTY=false; cfgMark(); flash($("conf-toast"),"Padrão salvo para todos os orçamentos.");
+  if(error){ CFG_ERR=error.message; cfgMark(); flash($("conf-toast"),"Não salvou: "+error.message); return; }
+  CFG_ERR=""; CFG_OK=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}); CFG_DIRTY=false; cfgMark(); flash($("conf-toast"),"Padrão salvo para todos os orçamentos.");
 };
 $("btn-aplicar").onclick=async()=>{
   if(!R||!NEG) return;
