@@ -411,7 +411,7 @@ function compute(){
   if(comArea && capT>0 && N>capT && !(MI>0)){ N=capT; limitado="área"; }
   N=Math.max(1,N);
   const sz = sizeFor(N), kwp = sz.kwp, gerMes = sz.ger, areaTotal = sz.area, al = alloc(N,AA);
-  const SH=ucsShares(UCS,compensavel), gerMain=gerMes*SH.f0;
+  const SH=ucsShares(UCS,compensavel), zgA=(zgOn()?Math.min(1,Math.max(0,zgPerfil({cons,gerMes}).apr)):1), gerMain=gerMes*SH.f0*zgA;
   const maisMod = Math.max(0, Math.min(NmaxInv, comArea&&capT>0?capT:Infinity) - N);
 
   // inversor e strings
@@ -458,7 +458,7 @@ function compute(){
     const year=y0+a-1;
     const ger = gerMes*12*Math.pow(1-degr,a-1);
     const t = tar*Math.pow(1+reaj,a-1);
-    const compSis = Math.max(0, Math.min(ger*SH.f0+rateio*12, compensavel*12) - Math.min(rateio*12, compensavel*12));
+    const compSis = Math.max(0, Math.min(ger*SH.f0*zgA+rateio*12, compensavel*12) - Math.min(rateio*12, compensavel*12));
     const comp = compSis;
     const fio = comp*(1-sim)*fioPct(year)*fiobKwh*Math.pow(1+reaj,a-1);
     let eco = comp*t - fio;
@@ -472,7 +472,7 @@ function compute(){
   }
   return {P,mod,tel,inv,qtdInv,ratio,checks,arranjo:str.arranjo,kitItems,Kest,PR,opts,optSel:sel.id,
           ucs:ucRes.list,ucF0:SH.f0*100,consAll,consEx,hsp,cons,tar,fee,wp,reaj,degr,sim,modulos:N,kwp,gerMes,gerM,consM,invest,contaAntes,contaDepois,fioMes,rows,payback,
-          tir:irr(flows),totalEco:rows.reduce((s,r)=>s+r.liq,0),areaTotal,rateio,aum,ecoRateioMes,atend:(gerMes+rateio)/consAll*100,maisMod,NmaxInv,capT,comArea,limitado,madd,al,limArea,ecoAno1:rows[0].eco,ecoMes1:rows[0].eco/12,anos,desc};
+          tir:irr(flows),totalEco:rows.reduce((s,r)=>s+r.liq,0),areaTotal,rateio,aum,ecoRateioMes,atend:(gerMes*zgA+rateio)/consAll*100,maisMod,NmaxInv,capT,comArea,limitado,madd,al,limArea,ecoAno1:rows[0].eco,ecoMes1:rows[0].eco/12,anos,desc};
 }
 
 /* ============ PRECIFICAÇÃO E DRE ============ */
@@ -2671,7 +2671,7 @@ function zgSvg(r,Hh=190){
   o+=`<text x="${L+4}" y="${T+10}" font-size="10" fill="currentColor" opacity=".7">kW</text></svg>`;
   const leg=`<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11px;margin-top:4px"><span><i style="display:inline-block;width:10px;height:3px;background:#e0a800;vertical-align:middle"></i> Geração</span><span><i style="display:inline-block;width:10px;height:3px;background:#64ABDE;vertical-align:middle"></i> Consumo</span><span><i style="display:inline-block;width:10px;height:8px;background:#1f8a4c;opacity:.6;vertical-align:middle"></i> Geração aproveitada</span></div>`;
   const cap=`<div style="font-size:11px;margin-top:4px;opacity:.85">Dia típico: geração ${num(p.sg,0)} kWh · consumo ${num(p.sl,0)} kWh · aproveitada ${num(p.su,0)} kWh (${num(p.apr*100,0)}% da geração, cobrindo ${num(p.cob*100,0)}% do consumo). Curva estimada: consumo de dia concentrado das 7 h às 18 h.</div>`;
-  return o+leg+cap;
+  return o+leg+cap+`<div style="font-size:11px;margin-top:2px;opacity:.85">A economia deste estudo considera só a geração aproveitada; o que passa da carga em cada hora é cortado e não gera economia.</div>`;
 }
 function zgRender(){ const el=$("zg-chart"); if(!el) return; if(!zgOn()||typeof R==="undefined"||!R){ el.innerHTML=""; return; } try{ el.innerHTML=zgSvg(R); }catch(e){ el.innerHTML=""; } }
 (function(){ const c0=calc; calc=function(){ const r=c0.apply(this,arguments); try{ zgRender(); }catch(e){} return r; }; })();
