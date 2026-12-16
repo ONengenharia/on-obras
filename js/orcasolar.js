@@ -1724,7 +1724,7 @@ $("pr-capa").addEventListener("change",()=>{ capaPronta().then(()=>{ if(typeof a
 function histGet(){ try{ return JSON.parse($("pr-hist").value||"[]"); }catch(e){ return []; } }
 function histSel(){ const a=histGet(), s=$("pr-hsel"); s.innerHTML=a.length?a.map((x,i)=>`<option value="${i}">v${x.v} · ${esc(x.data||"")} · ${brl(x.invest)} · ${num(x.kwp,2)} kWp</option>`).join(""):'<option value="">(nenhuma anterior)</option>'; $("pr-hrest").disabled=!a.length; }
 function chaveVer(){ return Math.round(R.invest)+"|"+R.modulos+"|"+R.kwp.toFixed(2); }
-function resumoVer(){ const s=snapshot(); delete s.f["pr-hist"]; return {v:propVer(),data:$("pr-verdata").value,invest:Math.round(R.invest),kwp:+R.kwp.toFixed(2),modulos:R.modulos,gc:(typeof gcGet==="function"?gcGet():null),snap:s}; }
+function resumoVer(){ const s=snapshot(); delete s.f["pr-hist"]; return {v:propVer(),data:$("pr-verdata").value,invest:Math.round(R.invest),kwp:+R.kwp.toFixed(2),modulos:R.modulos,liq:Math.round(R.liqE||0),liqPct:+(R.liqPct||0).toFixed(1),gc:(typeof gcGet==="function"?gcGet():null),snap:s}; }
 function novaVersao(nv){ $("pr-gc").value=""; $("pr-ver").value=nv; $("pr-verdata").value=new Date().toLocaleDateString("pt-BR"); }
 function criarOutraProposta(){
   if(!R) return; if(NEG&&!CAN_EDIT) return;
@@ -2701,7 +2701,7 @@ function zeroPagina(r){
   const LK={res:null,hash:null,busy:false};
   const locked=()=>propVer()>0&&$("pr-lock").value==="1";
   function hash(){ const s=snapshot(), f={}; Object.keys(s.f).forEach(k=>{ if(!/^(pr-|gc-)/.test(k)) f[k]=s.f[k]; });
-    const t=JSON.stringify({f,hib:s.hib,d:s.est&&s.est.data}); let h=5381; for(let i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0; return h; }
+    const t=JSON.stringify({f,hib:s.hib,d:s.est&&s.est.data,c:s.costs,r:s.real}); let h=5381; for(let i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0; return h; }
   function base(){ if(!R||VERBLK) return; LK.res=resumoVer(); LK.hash=hash(); }
   function trava(){ if(!R||!propVer()) return; $("pr-lock").value="1"; base(); verTxt(); if(typeof agendar==="function") agendar(); }
   function destrava(){ $("pr-lock").value=""; LK.res=null; LK.hash=null; }
@@ -2783,17 +2783,17 @@ function zeroPagina(r){
   const estDe=x=>{ try{ return EN[x.snap.est.cur]||"On-grid"; }catch(e){ return "On-grid"; } };
   const pode=()=>!(NEG&&!CAN_EDIT);
   const lista=()=>{ const vc=propVer(), a=histGet(), r=[];
-    if(vc) r.push({v:vc,cur:true,data:$("pr-verdata").value,invest:R?Math.round(R.invest):0,kwp:R?+R.kwp.toFixed(2):0,est:estudoRot()||"On-grid",trav:window.verTravada()});
-    a.forEach((x,i)=>{ if(x.v!==vc) r.push({v:x.v,i,data:x.data||"",invest:x.invest,kwp:x.kwp,est:estDe(x),trav:true}); });
+    if(vc) r.push({v:vc,cur:true,data:$("pr-verdata").value,invest:R?Math.round(R.invest):0,kwp:R?+R.kwp.toFixed(2):0,est:estudoRot()||"On-grid",liq:R?Math.round(R.liqE||0):0,liqPct:R?+(R.liqPct||0).toFixed(1):0,trav:window.verTravada()});
+    a.forEach((x,i)=>{ if(x.v!==vc) r.push({v:x.v,i,data:x.data||"",invest:x.invest,kwp:x.kwp,est:estDe(x),liq:x.liq,liqPct:x.liqPct,trav:true}); });
     return r.sort((p,q)=>q.v-p.v); };
   const btn=(act,v,ic,tt)=>`<button type="button" class="btn alt small" data-act="${act}" data-v="${v}" title="${tt}" aria-label="${tt}" style="padding:3px 8px">${ic}</button>`;
   let last="";
   function render(){
     try{ const L=lista(); const h=!L.length?'<h3 style="margin:0 0 6px">Versões da proposta</h3><p class="note">Ainda não há versão: abra ou baixe a proposta para registrar a v1.</p>':
       `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">Versões da proposta</h3>${pode()?'<button type="button" class="btn small" data-act="nova" title="Cria a próxima versão a partir da que está aberta">➕ Nova versão</button>':""}</div>
-      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;opacity:.7"><th style="padding:5px">Versão</th><th>Data</th><th>Estudo</th><th>Potência</th><th>Valor total</th><th>Status</th><th>Ações</th></tr></thead><tbody>`+
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;opacity:.7"><th style="padding:5px">Versão</th><th>Data</th><th>Estudo</th><th>Potência</th><th>Valor total</th>${ISADM?"<th>Resultado (DRE)</th>":""}<th>Status</th><th>Ações</th></tr></thead><tbody>`+
       L.map(x=>{ const st=x.cur?(x.trav?"🔒 Emitida (aberta)":"✏️ Em edição"):"🔒 Emitida";
-        return `<tr style="border-top:1px solid rgba(128,128,128,.25);${x.cur?"background:rgba(46,139,87,.12)":""}"><td style="padding:6px 5px"><b>v${x.v}</b>${x.cur?" · aberta":""}</td><td>${esc(x.data)}</td><td>${esc(x.est)}</td><td>${num(x.kwp,2)} kWp</td><td>${brl(x.invest)}</td><td>${st}</td><td style="white-space:nowrap">`+
+        return `<tr style="border-top:1px solid rgba(128,128,128,.25);${x.cur?"background:rgba(46,139,87,.12)":""}"><td style="padding:6px 5px"><b>v${x.v}</b>${x.cur?" · aberta":""}</td><td>${esc(x.data)}</td><td>${esc(x.est)}</td><td>${num(x.kwp,2)} kWp</td><td>${brl(x.invest)}</td>${ISADM?`<td>${x.liq===undefined?"-":brl(x.liq)+" · "+num(x.liqPct,1)+"%"}</td>`:""}<td>${st}</td><td style="white-space:nowrap">`+
         btn("ver",x.cur?"cur":x.i,"👁","Visualizar a v"+x.v)+(pode()?" "+btn("edit",x.cur?"cur":x.i,"✏️",x.cur?"Editar (abre a aba Sistema)":"Criar nova versão a partir da v"+x.v+" para editar")+" "+btn("dup",x.cur?"cur":x.i,"⧉","Duplicar como nova versão"):"")+`</td></tr>`; }).join("")+
       `</tbody></table></div><p class="note" style="margin-top:6px">Editar uma versão já emitida cria uma nova versão e mantém a original guardada.</p>`;
       if(h!==last){ card.innerHTML=h; last=h; } }catch(e){}
