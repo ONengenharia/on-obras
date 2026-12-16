@@ -825,7 +825,7 @@ document.addEventListener("click",e=>{
 $("madd").addEventListener("input",()=>calc()); $("invqtd").addEventListener("input",()=>calc()); $("modinv").addEventListener("input",()=>calc()); $("invsel").addEventListener("change",()=>calc());
 $("irr-tog").onclick=()=>{ const s=$("irr-chart"), on=s.style.display==="none"; s.style.display=on?"block":"none"; $("irr-tog").textContent=on?"Ocultar gráfico de irradiação":"Mostrar gráfico de irradiação"; $("irr-tog").setAttribute("aria-expanded",on); };
 
-const VIEWS = ["ent","sis","preco","dre","prop","conf"];
+const VIEWS = ["ini","ent","sis","preco","dre","prop","conf"];
 function show(which){
   VIEWS.forEach(n=>{
     $("view-"+n).classList.toggle("hidden",n!==which);
@@ -1462,7 +1462,7 @@ async function integrar(){
   if(!CAN_EDIT){ setSv("Somente leitura (seu nível é “ver”)","er"); document.querySelectorAll("#view-ent input,#view-ent select,#view-ent textarea,#view-preco input,#view-preco select,#view-dre input,#view-dre select,#view-sis input,#view-sis select").forEach(e=>e.disabled=true); }
   $("btn-aplicar").hidden=true;
   if(ISADM) $("cfg-save").hidden=false; else if(!ISADM){ document.querySelector('[data-sub="com"]'); }
-  READY=true; verTxt(); carregarBaseTextos(); calc(); renderPreco(); { const ab=({proposta:'prop'})[QS.get('aba')]||QS.get('aba'); if(ab&&VIEWS.includes(ab)) show(ab); }
+  READY=true; verTxt(); carregarBaseTextos(); calc(); renderPreco(); { const ab=({proposta:'prop'})[QS.get('aba')]||QS.get('aba'); if(ab&&VIEWS.includes(ab)) show(ab); else if(!ab&&propVer()>0) show('ini'); }
 }
 
 /* ============ v3: cidade, fatura, datasheet, texto do distribuidor, logos ============ */
@@ -1724,7 +1724,7 @@ $("pr-capa").addEventListener("change",()=>{ capaPronta().then(()=>{ if(typeof a
 function histGet(){ try{ return JSON.parse($("pr-hist").value||"[]"); }catch(e){ return []; } }
 function histSel(){ const a=histGet(), s=$("pr-hsel"); s.innerHTML=a.length?a.map((x,i)=>`<option value="${i}">v${x.v} · ${esc(x.data||"")} · ${brl(x.invest)} · ${num(x.kwp,2)} kWp</option>`).join(""):'<option value="">(nenhuma anterior)</option>'; $("pr-hrest").disabled=!a.length; }
 function chaveVer(){ return Math.round(R.invest)+"|"+R.modulos+"|"+R.kwp.toFixed(2); }
-function resumoVer(){ const s=snapshot(); delete s.f["pr-hist"]; return {v:propVer(),data:$("pr-verdata").value,invest:Math.round(R.invest),kwp:+R.kwp.toFixed(2),modulos:R.modulos,liq:Math.round(R.liqE||0),liqPct:+(R.liqPct||0).toFixed(1),gc:(typeof gcGet==="function"?gcGet():null),snap:s}; }
+function resumoVer(){ const s=snapshot(); delete s.f["pr-hist"]; return {v:propVer(),data:$("pr-verdata").value,invest:Math.round(R.invest),kwp:+R.kwp.toFixed(2),modulos:R.modulos,eco:Math.round(R.ecoAno1||0),pb:R.payback,invn:(R.inv?((R.inv.marca||"")+" "+(R.inv.modelo||"")).trim():""),invq:R.qtdInv||0,liq:Math.round(R.liqE||0),liqPct:+(R.liqPct||0).toFixed(1),gc:(typeof gcGet==="function"?gcGet():null),snap:s}; }
 function novaVersao(nv){ $("pr-gc").value=""; $("pr-ver").value=nv; $("pr-verdata").value=new Date().toLocaleDateString("pt-BR"); }
 function criarOutraProposta(){
   if(!R) return; if(NEG&&!CAN_EDIT) return;
@@ -2828,3 +2828,62 @@ function zeroPagina(r){
 })();
 
 integrar();
+
+/* ================= página inicial: dados do projeto + equipamentos + cartões das versões ================= */
+(function(){
+  const proj=$("ini-proj"), eq=$("ini-eq"), box=$("ini-vers"); if(!proj||!box||!eq) return;
+  const EN={on:"On-grid",hib:"Híbrido",off:"Off-grid",zero:"Zero grid"};
+  const estDe=x=>{ try{ return EN[x.snap.est.cur]||"On-grid"; }catch(e){ return "On-grid"; } };
+  const pode=()=>!(NEG&&!CAN_EDIT);
+  const kv=(a,b)=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid rgba(128,128,128,.2);font-size:13px"><span style="opacity:.7">${a}</span><span style="text-align:right">${b}</span></div>`;
+  const kp=(l,v)=>`<div style="background:rgba(128,128,128,.12);border-radius:8px;padding:8px 10px"><div style="font-size:11px;opacity:.7">${l}</div><div style="font-size:15px;font-weight:600">${v}</div></div>`;
+  function versoes(){ const vc=propVer(), a=histGet(), r=[];
+    if(vc) r.push({v:vc,cur:true,data:$("pr-verdata").value,invest:R?Math.round(R.invest):0,kwp:R?+R.kwp.toFixed(2):0,modulos:R?R.modulos:0,eco:R?Math.round(R.ecoAno1||0):0,pb:R?R.payback:null,invn:R&&R.inv?((R.inv.marca||"")+" "+(R.inv.modelo||"")).trim():"",invq:R?R.qtdInv:0,liq:R?Math.round(R.liqE||0):0,liqPct:R?+(R.liqPct||0).toFixed(1):0,est:estudoRot()||"On-grid",trav:window.verTravada()});
+    a.forEach((x,i)=>{ if(x.v!==vc) r.push(Object.assign({},x,{i,est:estDe(x),trav:true})); });
+    return r.sort((p,q)=>q.v-p.v); }
+  const optsDe=(id)=>[...$(id).options].map(o=>`<option value="${esc(o.value)}"${o.selected?" selected":""}>${esc(o.text)}</option>`).join("");
+  let last="", lastEq="";
+  function render(){
+    if($("view-ini").classList.contains("hidden")) return;
+    try{
+      const conc=$("concsel").selectedOptions[0], cls=$("pclasse").selectedOptions[0];
+      const ph=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0">${esc($("cliente").value||"Cliente")}</h2><div style="font-size:12px;opacity:.7">${esc($("pcid").value||"")} · ${esc(conc?conc.text:"")} · ${esc(cls?cls.text:"")}</div></div><button type="button" class="btn alt small" data-ini="ent">Fatura e dados do projeto</button></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px">${kp("Consumo médio",num($("consumo").value||0,0)+" kWh/mês")}${kp("Tarifa com impostos","R$ "+num(+$("tarifa").value||0,4))}${kp("Conta atual",R&&R.contaAntes?brl(R.contaAntes)+"/mês":"-")}${kp("Padrão de entrada",esc($("padrao").selectedOptions[0]?$("padrao").selectedOptions[0].text:"-"))}</div>
+      <p class="note" style="margin:8px 0 0">Estes dados são o ponto de partida: cada versão guarda a sua própria cópia e pode ser ajustada sem mexer nas outras.</p>`;
+      const L=versoes();
+      const vh=`<div style="display:flex;justify-content:space-between;align-items:center;margin:0 auto 8px"><h3 style="margin:0">Versões (${L.length})</h3>${pode()&&L.length?'<button type="button" class="btn small" data-ini="nova">➕ Nova versão</button>':""}</div>`+
+      (L.length?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px">`+L.map(x=>{
+        const st=x.cur?(x.trav?"🔒 Emitida (aberta)":"✏️ Em edição"):"🔒 Emitida", k=x.cur?"cur":x.i;
+        return `<div class="card" style="margin:0;${x.cur?"border:2px solid var(--accent)":""}"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">v${x.v}${x.cur?" · aberta":""}</b><span class="mini">${st}</span></div>
+        <div style="font-size:12px;opacity:.75;margin:2px 0 6px">${esc(x.est)} · ${esc(x.data||"")}</div>
+        ${kv("Sistema",num(x.kwp,2)+" kWp · "+(x.modulos||"-")+" mód.")}${kv("Inversor",x.invn?esc(x.invn)+(x.invq>1?" × "+x.invq:""):"-")}${kv("Valor","<b>"+brl(x.invest)+"</b>")}${kv("Economia no 1º ano",x.eco!==undefined?brl(x.eco):"-")}${kv("Payback",x.pb!=null?num(x.pb,1)+" anos":"-")}${ISADM?kv("Resultado DRE",x.liq===undefined?"-":brl(x.liq)+" · "+num(x.liqPct,1)+"%"):""}
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn small" data-ini="abrir" data-v="${k}">Abrir</button>${pode()?`<button type="button" class="btn alt small" data-ini="dup" data-v="${k}">Duplicar</button>`:""}<button type="button" class="btn alt small" data-ini="ver" data-v="${k}" title="Visualizar a v${x.v}">👁</button></div></div>`; }).join("")+`</div>`:`<div class="card"><p class="note" style="margin:0">Ainda não há versão registrada. Preencha as Entradas e abra ou baixe a proposta para criar a v1.</p><button type="button" class="btn small" data-ini="ent" style="margin-top:8px">Ir para as Entradas</button></div>`);
+      const t=ph+"|"+vh; if(t!==last){ proj.innerHTML=ph; box.innerHTML=vh; last=t; }
+      // equipamentos da versão aberta (editáveis)
+      const dis=pode()?"":" disabled", ae=document.activeElement&&eq.contains(document.activeElement);
+      const e=`<h3 style="margin:0 0 4px">Equipamentos da versão aberta${propVer()?" · v"+propVer():""}</h3><p class="note" style="margin:0 0 8px">Troque módulo, inversor e quantidades aqui; o sistema recalcula. Em versão já emitida, a troca cria a próxima versão.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+      <label>Módulo<select data-eq="modsel"${dis}>${optsDe("modsel")}</select></label>
+      <label>Inversor<select data-eq="invsel"${dis}>${optsDe("invsel")}</select></label>
+      <label>Quantidade de inversores<input data-eq="invqtd" type="number" min="1" step="1" placeholder="Automático" value="${esc($("invqtd").value)}"${dis}></label>
+      <label>Módulos por inversor<input data-eq="modinv" type="number" min="1" step="1" placeholder="Automático" value="${esc($("modinv").value)}"${dis}></label></div>
+      <div style="font-size:12px;opacity:.8;margin-top:8px">${R?"Resultado: "+R.modulos+" módulos · "+num(R.kwp,2)+" kWp · "+(R.inv?esc((R.inv.marca||"")+" "+(R.inv.modelo||"")):"")+" × "+R.qtdInv+" · relação CC/CA "+num(R.ratio,2):""}</div>`;
+      if(!ae&&e!==lastEq){ eq.innerHTML=e; lastEq=e; }
+      else if(ae){ const h3=eq.querySelector("h3"); if(h3) h3.textContent="Equipamentos da versão aberta"+(propVer()?" · v"+propVer():""); const rz=eq.lastElementChild; if(rz&&rz.tagName==="DIV"&&R) rz.textContent="Resultado: "+R.modulos+" módulos · "+num(R.kwp,2)+" kWp · "+(R.inv?(R.inv.marca||"")+" "+(R.inv.modelo||""):"")+" × "+R.qtdInv+" · relação CC/CA "+num(R.ratio,2); } }catch(err){}
+  }
+  eq.addEventListener("change",ev=>{ const t=ev.target; if(!t.dataset||!t.dataset.eq||!pode()) return;
+    if(propVer()>0&&window.verTravada()) window.novaDoAtual();
+    const dst=$(t.dataset.eq); dst.value=t.value; dst.dispatchEvent(new Event(dst.tagName==="SELECT"?"change":"input",{bubbles:true}));
+    try{ calc(); if(typeof agendar==="function") agendar(); }catch(e){} lastEq=""; last=""; setTimeout(render,100); });
+  document.addEventListener("click",e=>{ const b=e.target.closest("#view-ini button[data-ini]"); if(!b) return; const act=b.dataset.ini, k=b.dataset.v;
+    if(act==="ent"){ show("ent"); return; }
+    if(act==="nova"){ window.novaDoAtual(); last=""; lastEq=""; render(); return; }
+    if(act==="abrir"){ if(k==="cur"){ show("sis"); return; } const x=histGet()[+k]; if(!x) return;
+      if(!confirm("Abrir a v"+x.v+"? Será criada uma nova versão a partir dela e a v"+x.v+" continua guardada.")) return;
+      $("pr-hsel").value=k; duplicarVersao(); last=""; lastEq=""; show("sis"); return; }
+    if(act==="dup"){ if(k==="cur"){ window.novaDoAtual(); } else { $("pr-hsel").value=k; duplicarVersao(); } last=""; lastEq=""; render(); return; }
+    if(act==="ver"){ show("prop"); $("pr-psel").value=k; $("pr-psel").dispatchEvent(new Event("change")); setTimeout(()=>{ try{ $("prev").scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){} },150); }
+  });
+  const sh0=show; show=function(w){ sh0.apply(this,arguments); if(w==="ini"){ last=""; lastEq=""; render(); } };
+  setInterval(render,800);
+})();
