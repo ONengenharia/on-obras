@@ -208,6 +208,7 @@ table.ed td:first-child input{min-width:96px}
     </div>
     <div id="est-bar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px"><span style="font-size:12px;color:var(--muted);font-weight:600">Estudo</span><button type="button" class="btn small" data-est="on">On-grid</button><button type="button" class="btn small alt" data-est="hib">Híbrido</button><button type="button" class="btn small alt" data-est="off">Off-grid</button><button type="button" class="btn small alt" data-est="zero">Zero grid</button><span class="mini" id="est-note"></span></div>
     <div class="tabs" role="tablist">
+      <button role="tab" id="tab-ini" aria-selected="false">Início</button>
       <button role="tab" id="tab-ent" aria-selected="true"><b>1</b>Entradas</button>
       <button role="tab" id="tab-sis" aria-selected="false"><b>2</b>Sistema</button>
       <button role="tab" id="tab-preco" aria-selected="false"><b>3</b>Valor</button>
@@ -219,6 +220,8 @@ table.ed td:first-child input{min-width:96px}
   </header>
   <div class="row" id="barra" style="margin:-4px 0 12px;gap:10px;flex-wrap:wrap"><span class="svs" id="sv"></span><span style="flex:1"></span><button class="btn alt small" id="btn-aplicar" hidden title="Grava o valor e a potência calculados no card do negócio">Aplicar valor e potência no negócio</button></div>
   <div class="strip" id="strip" aria-live="polite"></div>
+
+  <main id="view-ini" class="hidden" role="tabpanel" aria-labelledby="tab-ini"><section class="card" id="ini-proj" style="margin:0 auto 14px"></section><section class="card" id="ini-eq" style="margin:0 auto 14px"></section><div id="ini-vers"></div></main>
 
   <!-- ===== 1. ENTRADAS ===== -->
   <main id="view-ent" role="tabpanel" aria-labelledby="tab-ent">
@@ -760,7 +763,7 @@ table.ed td:first-child input{min-width:96px}
 <script src="vendor/supabase.js"></script>
 <script src="js/config.js"></script>
 <script src="js/cidades.js?v=1"></script>
-<script src="js/orcasolar.js?v=50"></script>
+<script src="js/orcasolar.js?v=52"></script>
 <script src="js/lembra.js?v=2"></script>
 </body>
 </html>
