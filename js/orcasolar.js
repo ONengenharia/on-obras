@@ -205,7 +205,9 @@ function loadCfg(){
   return base;
 }
 let CFG_DIRTY=false;
-function saveCfg(){ if(NEG){ CFG_DIRTY=true; if(typeof cfgMark==="function") cfgMark(); return; } try{ localStorage.setItem(LS_KEY, JSON.stringify(CONFIG)); }catch(e){} }
+var CFG_T=null;
+function cfgAuto(){ try{ if(NEG&&ISADM&&READY&&CFG_DIRTY){ clearTimeout(CFG_T); CFG_T=setTimeout(()=>{ try{ if(CFG_DIRTY) $("cfg-save").click(); }catch(e){} },2000); } }catch(e){} }
+function saveCfg(){ if(NEG){ CFG_DIRTY=true; if(typeof cfgMark==="function") cfgMark(); cfgAuto(); return; } try{ localStorage.setItem(LS_KEY, JSON.stringify(CONFIG)); }catch(e){} }
 const getPath = (o,p) => p.split(".").reduce((a,k)=>a&&a[k],o);
 function setPath(o,p,val){ const ks=p.split("."); const last=ks.pop(); const t=ks.reduce((a,k)=>a[k],o); t[last]=val; }
 const cfgPerdasTotal = () => (1-Object.values(CONFIG.tec.perdas).reduce((p,x)=>p*(1-x/100),1))*100;
@@ -1413,7 +1415,7 @@ async function salvar(){
   if(error){ DIRTY=true; setSv("Não salvou: "+error.message,"er"); } else { setSv("Salvo ✓ "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),"ok"); if(R&&(typeof EST==="undefined"||EST.cur==="on")){ const valor=Math.round(R.invest), pot=Math.round(R.kwp*100)/100; SB.from("negocios").update(propVer()>0?{valor,pot,un:"kWp"}:{pot,un:"kWp"}).eq("id",NEG).then(()=>{ try{ parent.postMessage({orcsolar:"valor",neg:NEG,valor:(propVer()>0?valor:undefined),pot},location.origin); }catch(e){} }); } }
 }
 function agendar(){ if(!READY||!NEG||!CAN_EDIT) return; DIRTY=true; setSv("Alterações não salvas…"); clearTimeout(SAVE_T); SAVE_T=setTimeout(salvar,1500); }
-document.addEventListener("visibilitychange",()=>{ if(document.hidden){ clearTimeout(SAVE_T); salvar(); } });
+document.addEventListener("visibilitychange",()=>{ if(document.hidden){ clearTimeout(SAVE_T); salvar(); try{ if(NEG&&ISADM&&CFG_DIRTY){ clearTimeout(CFG_T); $("cfg-save").click(); } }catch(e){} } });
 addEventListener("pagehide",()=>{ clearTimeout(SAVE_T); salvar(); });
 
 $("cfg-save").onclick=async()=>{
