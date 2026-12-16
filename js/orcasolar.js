@@ -2724,6 +2724,10 @@ function zeroPagina(r){
     } finally{ LK.busy=false; }
   }
   window.novaDoAtual=novaDoAtual; window.verTravada=locked;
+  window.excluirVersao=function(i){ if(!ISADM) return false; const a=histGet(), x=a[i]; if(!x) return false;
+    if(!confirm("Excluir a v"+x.v+" da proposta? Isso não pode ser desfeito. (Não apaga nada no Gestão Click.)")) return false;
+    a.splice(i,1); $("pr-hist").value=JSON.stringify(a); try{ histSel(); verTxt(); if(typeof agendar==="function") agendar(); }catch(e){}
+    flash($("toast"),"v"+x.v+" excluída."); return true; };
   function check(){ if(VERBLK||LK.busy||!R||!locked()||!LK.res) return; if(hash()!==LK.hash) nova(); }
   // trava ao abrir/baixar/imprimir/registrar (emissão)
   const em0=emitirVersao; emitirVersao=function(){ const r=em0.apply(this,arguments); try{ if(propVer()&&!locked()) trava(); }catch(e){} return r; };
@@ -2794,7 +2798,7 @@ function zeroPagina(r){
       <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;opacity:.7"><th style="padding:5px">Versão</th><th>Data</th><th>Estudo</th><th>Potência</th><th>Valor total</th>${ISADM?"<th>Resultado (DRE)</th>":""}<th>Status</th><th>Ações</th></tr></thead><tbody>`+
       L.map(x=>{ const st=x.cur?(x.trav?"🔒 Emitida (aberta)":"✏️ Em edição"):"🔒 Emitida";
         return `<tr style="border-top:1px solid rgba(128,128,128,.25);${x.cur?"background:rgba(46,139,87,.12)":""}"><td style="padding:6px 5px"><b>v${x.v}</b>${x.cur?" · aberta":""}</td><td>${esc(x.data)}</td><td>${esc(x.est)}</td><td>${num(x.kwp,2)} kWp</td><td>${brl(x.invest)}</td>${ISADM?`<td>${x.liq===undefined?"-":brl(x.liq)+" · "+num(x.liqPct,1)+"%"}</td>`:""}<td>${st}</td><td style="white-space:nowrap">`+
-        btn("ver",x.cur?"cur":x.i,"👁","Visualizar a v"+x.v)+(pode()?" "+btn("edit",x.cur?"cur":x.i,"✏️",x.cur?"Editar (abre a aba Sistema)":"Criar nova versão a partir da v"+x.v+" para editar")+" "+btn("dup",x.cur?"cur":x.i,"⧉","Duplicar como nova versão"):"")+`</td></tr>`; }).join("")+
+        btn("ver",x.cur?"cur":x.i,"👁","Visualizar a v"+x.v)+(pode()?" "+btn("edit",x.cur?"cur":x.i,"✏️",x.cur?"Editar (abre a aba Sistema)":"Criar nova versão a partir da v"+x.v+" para editar")+" "+btn("dup",x.cur?"cur":x.i,"⧉","Duplicar como nova versão"):"")+(ISADM&&!x.cur?" "+btn("del",x.i,"🗑","Excluir a v"+x.v):"")+`</td></tr>`; }).join("")+
       `</tbody></table></div><p class="note" style="margin-top:6px">Editar uma versão já emitida cria uma nova versão e mantém a original guardada.</p>`;
       if(h!==last){ card.innerHTML=h; last=h; } }catch(e){}
   }
@@ -2803,6 +2807,7 @@ function zeroPagina(r){
     if(act==="ver"){ $("pr-psel").value=k; $("pr-psel").dispatchEvent(new Event("change")); $("prev").scrollIntoView({behavior:"smooth",block:"start"}); return; }
     if(k==="cur"){ if(act==="edit"){ const t=$("tab-sis"); if(t) t.click(); } else window.novaDoAtual(); return; }
     const x=histGet()[+k]; if(!x) return;
+    if(act==="del"){ window.excluirVersao(+k); return; }
     if(act==="edit"&&!confirm("Criar uma nova versão a partir da v"+x.v+" para editar? A v"+x.v+" continua guardada.")) return;
     $("pr-hsel").value=k; duplicarVersao(); });
   render(); setInterval(render,700);
@@ -2857,7 +2862,7 @@ integrar();
         return `<div class="card" style="margin:0;${x.cur?"border:2px solid var(--accent)":""}"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">v${x.v}${x.cur?" · aberta":""}</b><span class="mini">${st}</span></div>
         <div style="font-size:12px;opacity:.75;margin:2px 0 6px">${esc(x.est)} · ${esc(x.data||"")}</div>
         ${kv("Sistema",num(x.kwp,2)+" kWp · "+(x.modulos||"-")+" mód.")}${kv("Inversor",x.invn?esc(x.invn)+(x.invq>1?" × "+x.invq:""):"-")}${kv("Valor","<b>"+brl(x.invest)+"</b>")}${kv("Economia no 1º ano",x.eco!==undefined?brl(x.eco):"-")}${kv("Payback",x.pb!=null?num(x.pb,1)+" anos":"-")}${ISADM?kv("Resultado DRE",x.liq===undefined?"-":brl(x.liq)+" · "+num(x.liqPct,1)+"%"):""}
-        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn small" data-ini="abrir" data-v="${k}">Abrir</button>${pode()?`<button type="button" class="btn alt small" data-ini="dup" data-v="${k}">Duplicar</button>`:""}<button type="button" class="btn alt small" data-ini="ver" data-v="${k}" title="Visualizar a v${x.v}">👁</button></div></div>`; }).join("")+`</div>`:`<div class="card"><p class="note" style="margin:0">Ainda não há versão registrada. Preencha as Entradas e abra ou baixe a proposta para criar a v1.</p><button type="button" class="btn small" data-ini="ent" style="margin-top:8px">Ir para as Entradas</button></div>`);
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn small" data-ini="abrir" data-v="${k}" title="${x.cur?"Editar esta versão (abre a aba Sistema)":"Criar nova versão a partir da v"+x.v+" para editar"}">✏️ Editar</button>${pode()?`<button type="button" class="btn alt small" data-ini="dup" data-v="${k}">Duplicar</button>`:""}<button type="button" class="btn alt small" data-ini="ver" data-v="${k}" title="Visualizar a v${x.v}">👁</button>${ISADM&&!x.cur?`<button type="button" class="btn alt small" data-ini="del" data-v="${k}" title="Excluir a v${x.v}">🗑</button>`:""}</div></div>`; }).join("")+`</div>`:`<div class="card"><p class="note" style="margin:0">Ainda não há versão registrada. Preencha as Entradas e abra ou baixe a proposta para criar a v1.</p><button type="button" class="btn small" data-ini="ent" style="margin-top:8px">Ir para as Entradas</button></div>`);
       const t=ph+"|"+vh; if(t!==last){ proj.innerHTML=ph; box.innerHTML=vh; last=t; }
       // equipamentos da versão aberta (editáveis)
       const dis=pode()?"":" disabled", ae=document.activeElement&&eq.contains(document.activeElement);
@@ -2882,6 +2887,7 @@ integrar();
       if(!confirm("Abrir a v"+x.v+"? Será criada uma nova versão a partir dela e a v"+x.v+" continua guardada.")) return;
       $("pr-hsel").value=k; duplicarVersao(); last=""; lastEq=""; show("sis"); return; }
     if(act==="dup"){ if(k==="cur"){ window.novaDoAtual(); } else { $("pr-hsel").value=k; duplicarVersao(); } last=""; lastEq=""; render(); return; }
+    if(act==="del"){ if(window.excluirVersao(+k)){ last=""; render(); } return; }
     if(act==="ver"){ show("prop"); $("pr-psel").value=k; $("pr-psel").dispatchEvent(new Event("change")); setTimeout(()=>{ try{ $("prev").scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){} },150); }
   });
   const sh0=show; show=function(w){ sh0.apply(this,arguments); if(w==="ini"){ last=""; lastEq=""; render(); } };
