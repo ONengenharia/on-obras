@@ -1521,7 +1521,7 @@ async function editor(id){
     const pes=PE.filter(e=>e.ponto_id===pt.id).sort((x,y)=>x.ordem-y.ordem);
     const avulsos=IT.filter(i=>i.ponto_id===pt.id&&!i.ponto_estrutura_id&&!i.auto);const ps=POM[pt.poste_id];
     a.innerHTML=`<div class="ah"><div class="row"><span class="lbl">Poste ${pt.numero} · ${brl(soma(linhasPonto(pt)))}${(()=>{const g=latLngDe(pt);return g?` · <a href="https://www.google.com/maps?q=${g.lat.toFixed(6)},${g.lng.toFixed(6)}" target="_blank" rel="noopener" title="${g.lat.toFixed(6)}, ${g.lng.toFixed(6)}">📍 GPS</a>`:""})()}${kmlOn()?` · <button class="lnk" id="pLeg" title="Legenda do poste no desenho">${(CAM.leg[pt.id]||{}).oc?"🏷 legenda (oculta)":"🏷 legenda"}</button> · <button class="lnk" id="pSimb" title="Símbolo deste ponto no desenho">${simbPonto(pt)?"▣ "+esc(SIM[simbPonto(pt)][0]):"▣ símbolo"}</button>`:""}</span><button class="x" id="pBack" aria-label="Fechar" title="Fechar">×</button></div>
-      <div style="font-weight:700;font-size:15px;overflow-wrap:anywhere">${esc(nomePonto(pt))}${ps?` <span class="note">· ${esc(ps.codigo)}</span>`:""}</div></div>
+      <div class="row" style="gap:8px;align-items:center"><div style="font-weight:700;font-size:15px;overflow-wrap:anywhere;flex:1">${esc(nomePonto(pt))}${ps?` <span class="note">· ${esc(ps.codigo)}</span>`:""}</div><button class="btn sm" id="pCon" data-addm="" title="Escolher conector cunha pelo cabo principal e de derivação (catálogo INCESA) e incluir neste ponto">🔌 Conector</button></div></div>
      <div class="pane">
       ${(()=>{const t=etiquetaPerto(pt);return t&&!PE.some(e=>e.ponto_id===pt.id)?`<div class="sug"><span>📄 Lido na planta, perto deste ponto:</span><code>${esc(t)}</code><div class="row"><span class="note">Confira item por item antes de lançar.</span><button class="btn sm pri" id="sugOk">Verificar e aplicar</button></div></div>`:""})()}
       <div class="lbl">Lançamento rápido</div>
@@ -1601,6 +1601,7 @@ async function editor(id){
     $$("[data-de]",a).forEach(b=>b.onclick=async e=>{e.preventDefault();e.stopPropagation();await chk(O.from("orc_ponto_estruturas").delete().eq("id",b.dataset.de));
       for(let i=PE.length-1;i>=0;i--)if(PE[i].id===b.dataset.de)PE.splice(i,1);for(let i=IT.length-1;i>=0;i--)if(IT[i].ponto_estrutura_id===b.dataset.de)IT.splice(i,1);await recalcCintas(pt);renderHead();renderSide()});
     $$("[data-addm]",a).forEach(b=>b.onclick=()=>addMaterial(pt,b.dataset.addm||null));
+    $("#pCon")&&($("#pCon").onclick=()=>conectorDlg(pt));
     $$("[data-dnbase]",a).forEach(b=>b.onclick=async()=>{const e=PE.find(x=>x.id===b.dataset.dnbase);if(!e)return;const est=ESTM[e.estrutura_id]||{};
       const ag={};IT.filter(i=>i.ponto_estrutura_id===e.id).forEach(i=>ag[i.material_codigo]=(ag[i.material_codigo]||0)+(+i.quantidade||0));
       const bas=await chk(O.from("estrutura_itens").select("material_codigo,quantidade").eq("estrutura_id",e.estrutura_id));const ab={};bas.forEach(i=>ab[i.material_codigo]=(ab[i.material_codigo]||0)+(+i.quantidade||0));
@@ -1699,6 +1700,36 @@ async function editor(id){
       if(it.auto){const pt=ptById(it.ponto_id);if(pt&&!pt.cintas_manual){await chk(O.from("orc_pontos").update({cintas_manual:true}).eq("id",pt.id));pt.cintas_manual=true}}
       if(it.ponto_estrutura_id){await chk(O.from("orc_ponto_itens").update({editado:true}).eq("ponto_estrutura_id",it.ponto_estrutura_id));IT.forEach(i=>{if(i.ponto_estrutura_id===it.ponto_estrutura_id)i.editado=true})}renderHead();renderSide()});
   }
+
+  async function conectorDlg(pt){
+    if(!window.CONECT){try{await loadScript("js/conectores.js?v=1")}catch(e){toast("Não consegui carregar a tabela de conectores.");return}}
+    const X=window.CONECT,nm=t=>t==="s/ tipo"?"Fio/arame":t;let st={};try{st=JSON.parse(localStorage.getItem("orc.con")||"{}")}catch(e){}
+    const CORES={VERMELHO:"#b51f24",AZUL:"#00a8ec",AMARELO:"#ffe600"};
+    const md=modal(`<h2>🔌 Conector cunha</h2><p class="note">Escolha o cabo principal e o de derivação (tipo e bitola). Catálogo INCESA 2023, linha otimizada — confira os diâmetros.</p>
+      <div class="grid2"><label class="fld">Principal · tipo<select id="cT"></select></label><label class="fld">Principal · bitola<select id="cP"></select></label>
+      <label class="fld">Derivação · tipo<select id="cU"></select></label><label class="fld">Derivação · bitola<select id="cD"></select></label></div>
+      <div id="cR" style="margin:6px 0"></div>
+      <div class="grid2"><label class="fld">Quantidade<input id="cQ" value="${esc(st.q||"1")}" inputmode="decimal"></label><label class="note" style="align-self:end"><input type="checkbox" id="cK" ${st.k===false?"":"checked"}> incluir 1 cartucho de aplicação por conector</label></div>`,async()=>{
+      const ref=(md.querySelector('input[name="cRef"]:checked')||{}).value;if(!ref){toast("Escolha um conector.");return false}
+      const hit=(X.m[chave()]||[]).find(x=>x.ref===ref);const q=pnum($("#cQ",md).value);if(!(q>0)){toast("Informe a quantidade.");return false}
+      const n=ref.replace(/\D/g,"");const cod=await garanteMat(new RegExp("^CONECTOR CUNHA CN ?-?"+n+"$"),"INCESA-CN-"+n,"CONECTOR CUNHA CN"+n);
+      const L=[{c:cod,q}];if($("#cK",md).checked&&hit){const cor=hit.a;const cc=await garanteMat(new RegExp("^CARTUCHO METALICO "+cor),"INCESA-CART-"+cor.slice(0,3),"CARTUCHO METALICO "+cor+" (CONECTOR CUNHA)");L.push({c:cc,q})}
+      try{localStorage.setItem("orc.con",JSON.stringify({T:$("#cT",md).value,P:$("#cP",md).value,U:$("#cU",md).value,D:$("#cD",md).value,q:$("#cQ",md).value,k:$("#cK",md).checked}))}catch(e){}
+      const rows=await chk(O.from("orc_ponto_itens").insert(L.map(x=>({ponto_id:pt.id,ponto_estrutura_id:null,material_codigo:x.c,quantidade:x.q,editado:true}))).select("id,ponto_id,ponto_estrutura_id,material_codigo,quantidade,editado,auto"));
+      IT.push(...(rows||[]));toast(ref+" incluído no ponto.");renderHead();renderSide()},"Incluir no ponto");
+    const T=$("#cT",md),P=$("#cP",md),U=$("#cU",md),D=$("#cD",md),R=$("#cR",md);
+    const chave=()=>[T.value,P.value,U.value,D.value].join("|");
+    const opt=(sel,L,v,lab=x=>x)=>{sel.innerHTML=L.map(x=>`<option value="${esc(x)}">${esc(lab(x))}</option>`).join("");if(v&&L.includes(v))sel.value=v};
+    const fP=()=>{const F=X.V[T.value];opt(P,F.P,st.P);fU()};
+    const fU=()=>{const F=X.V[T.value];const L=F.D.filter(([u,l])=>l.some(d=>X.m[[T.value,P.value,u,d].join("|")])).map(x=>x[0]);opt(U,L.length?L:F.D.map(x=>x[0]),st.U,nm);fD()};
+    const fD=()=>{const F=X.V[T.value];const l=(F.D.find(x=>x[0]===U.value)||[,[]])[1];const ok=l.filter(d=>X.m[[T.value,P.value,U.value,d].join("|")]);opt(D,ok.length?ok:l,st.D);fR()};
+    const fR=()=>{const L=X.m[chave()]||[];const vis=[...new Map(L.map(x=>[x.ref,x])).values()];
+      R.innerHTML=vis.length?vis.map((x,i)=>{const n=x.ref.replace(/\D/g,""),has=MATS.some(m=>new RegExp("^CONECTOR CUNHA CN ?-?"+n+"$").test(String(m.nome).toUpperCase()));
+        return `<label style="display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px"><input type="radio" name="cRef" value="${esc(x.ref)}" ${i?"":"checked"} style="width:auto"><b>${esc(x.ref)}</b><span style="background:${CORES[x.a]||"#888"};color:${x.a==="AMARELO"?"#222":"#fff"};border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700">${esc(x.a)}</span><span class="note">Ø soma ${esc(x.n[1])}–${esc(x.n[0])} mm · princ. ${esc(x.p)} · deriv. ${esc(x.d)}</span>${has?"":'<span class="note" style="color:var(--warn)">· será cadastrado na base</span>'}</label>`}).join("")+(vis.length>1?'<p class="note">Mais de um conector serve: a escolha depende do diâmetro real dos cabos.</p>':""):'<p class="note" style="color:var(--warn)">Combinação não listada no catálogo. Consulte o fabricante.</p>'};
+    opt(T,Object.keys(X.V),st.T,nm);T.onchange=fP;P.onchange=fU;U.onchange=fD;D.onchange=fR;fP();st={};
+  }
+  async function garanteMat(re,codigo,nome){const m=MATS.find(x=>re.test(String(x.nome).toUpperCase()));if(m)return m.codigo;
+    if(!MAT[codigo]){const r=await chk(O.from("materiais").upsert({codigo,nome,unidade:"UN",subgrupo:"CONECTOR",ativo:true}).select("codigo,nome,unidade,subgrupo").single());MATS.push(r);MAT[codigo]=r}return codigo}
   function addMaterial(pt,peId){
     const fila=[];
     const md=modal(`<h2>Adicionar materiais${peId?" na estrutura":" avulsos"}</h2>
