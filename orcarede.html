@@ -1532,7 +1532,7 @@ async function editor(id){
       <p class="note" style="margin-top:-6px">Poste e estruturas separados por “;”. O que já está no ponto não se repete.</p>
       <div class="grid2"><label class="fld">Nome do ponto<input id="pTit" value="${esc(pt.titulo||"")}" placeholder="sequência de estruturas"></label>
        <label class="fld">Contador<input id="pNum" type="number" value="${pt.numero}"></label></div>
-      <div class="grid2"><label class="fld">Poste<select id="pPoste"><option value="">— sem poste —</option>${postesAgrup(pt.poste_id)}</select></label>
+      <div class="grid2"><label class="fld"><span style="display:flex;justify-content:space-between;align-items:center;gap:6px">Poste<span class="chipsel" id="pPT" style="display:flex;gap:3px">${["Todos","DT","TC","PRFV"].map(k=>`<button type="button" class="ch ${posteTipoF()===k?"on":""}" data-ptf="${k}" style="padding:0 6px;font-size:11px">${k}</button>`).join("")}</span></span><select id="pPoste"><option value="">— sem poste —</option>${postesAgrup(pt.poste_id)}</select></label>
        <label class="fld">Segmento da obra<select id="pSeg">${segOpts(pt.segmento_id)}</select></label></div>
       ${ipHtml(pt)}
       <div class="lbl">Grupos de itens (estruturas)</div>
@@ -1602,6 +1602,7 @@ async function editor(id){
       for(let i=PE.length-1;i>=0;i--)if(PE[i].id===b.dataset.de)PE.splice(i,1);for(let i=IT.length-1;i>=0;i--)if(IT[i].ponto_estrutura_id===b.dataset.de)IT.splice(i,1);await recalcCintas(pt);renderHead();renderSide()});
     $$("[data-addm]",a).forEach(b=>b.onclick=()=>addMaterial(pt,b.dataset.addm||null));
     $("#pCon")&&($("#pCon").onclick=()=>conectorDlg(pt));
+    $$("[data-ptf]",a).forEach(b=>b.onclick=e=>{e.preventDefault();try{localStorage.setItem("orc.posteTipo",b.dataset.ptf)}catch(x){}$("#pPoste",a).innerHTML='<option value="">— sem poste —</option>'+postesAgrup(pt.poste_id);$$("[data-ptf]",a).forEach(x=>x.classList.toggle("on",x===b))});
     $$("[data-dnbase]",a).forEach(b=>b.onclick=async()=>{const e=PE.find(x=>x.id===b.dataset.dnbase);if(!e)return;const est=ESTM[e.estrutura_id]||{};
       const ag={};IT.filter(i=>i.ponto_estrutura_id===e.id).forEach(i=>ag[i.material_codigo]=(ag[i.material_codigo]||0)+(+i.quantidade||0));
       const bas=await chk(O.from("estrutura_itens").select("material_codigo,quantidade").eq("estrutura_id",e.estrutura_id));const ab={};bas.forEach(i=>ab[i.material_codigo]=(ab[i.material_codigo]||0)+(+i.quantidade||0));
@@ -1635,9 +1636,10 @@ async function editor(id){
       for(let i=IT.length-1;i>=0;i--)if(IT[i].ponto_id===pt.id)IT.splice(i,1);selP=null;renderHead();renderPins();renderSide()},"Excluir");
     $$("details.est",a).forEach(d=>{const key=pt.id+":"+d.dataset.k;if(abertos.has(key))d.open=true;d.ontoggle=()=>d.open?abertos.add(key):abertos.delete(key)});
   }
+  function posteTipoF(){try{return localStorage.getItem("orc.posteTipo")||"Todos"}catch(e){return"Todos"}}
   function postesAgrup(sel){const g=x=>{const t=String((x.tipo||"")+" "+x.codigo).toUpperCase();return /PRFV|FIBRA/.test(t)?"PRFV":/\bDT\b|DUPLO/.test(t)?"DT":/\bTC\b|CIRC|CONIC/.test(t)?"TC (circular)":"Outros"};
     const G={};POSTES.forEach(x=>(G[g(x)]=G[g(x)]||[]).push(x));
-    return ["DT","TC (circular)","PRFV","Outros"].filter(k=>G[k]).map(k=>`<optgroup label="${k}">${G[k].sort((a,b)=>(+a.altura_m||0)-(+b.altura_m||0)||(+a.esforco_kn||0)-(+b.esforco_kn||0)||String(a.codigo).localeCompare(String(b.codigo))).map(x=>`<option value="${x.id}" ${x.id===sel?"selected":""}>${esc(x.codigo)}</option>`).join("")}</optgroup>`).join("")}
+    const f=posteTipoF();return ["DT","TC (circular)","PRFV","Outros"].filter(k=>G[k]&&(f==="Todos"||k.startsWith(f)||G[k].some(x=>x.id===sel))).map(k=>`<optgroup label="${k}">${G[k].sort((a,b)=>(+a.altura_m||0)-(+b.altura_m||0)||(+a.esforco_kn||0)-(+b.esforco_kn||0)||String(a.codigo).localeCompare(String(b.codigo))).map(x=>`<option value="${x.id}" ${x.id===sel?"selected":""}>${esc(x.codigo)}</option>`).join("")}</optgroup>`).join("")}
   function ipHtml(pt){
     const pes=PE.filter(e=>e.ponto_id===pt.id&&ehIP(e.estrutura_id));
     const v=soma(IT.filter(i=>pes.some(e=>e.id===i.ponto_estrutura_id)).map(i=>({c:i.material_codigo,q:+i.quantidade})));
