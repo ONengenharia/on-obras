@@ -1007,7 +1007,7 @@ function viewSis(){
   if(R.erro){ $("kpis").innerHTML=""; $("checks").innerHTML=`<li>${esc(R.erro)}</li>`; return; }
   $("kpis").innerHTML=[["Potência (kWp)",num(R.kwp,2)],["Módulos / strings",`${R.N} / ${(R.units||[R]).reduce((s,u)=>s+u.s,0)}`],["Relação CC/CA",num(R.cca,2)],["Voc a frio (V)",num(R.vocFrio)],["Vmp quente (V)",num(R.vmpQuente)],["I CA máx. (A)",num(R.iac,1)],["Disjuntor CA",R.disj+" A"],["Cabo CA",R.cabo+" mm²"],["Strings por MPPT",R.mppts.map(m=>m.strings).join(" + ")]].map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");
   $("checks").innerHTML=R.ck.map(c=>`<li><span class="pill ${c.nv==="OK"?"ok":c.nv==="ERRO"?"err":"warn"}">${c.nv}</span><span>${esc(c.t)}</span></li>`).join("");
-  $("in-disj").options[0].text=`Automático (${R.disjPolos}x${R.disjAuto} A)`; $("in-cabo").options[0].text=`Automático (${R.caboAuto} mm²)`;
+  $("in-disj").options[0].text=`Automático (${R.disjPolos}x${R.disjAuto} A)`; $("in-cabo").options[0].text=`Automático (${R.caboAuto} mm²)`; xAuto();
 }
 function imgsDraw(){ return {cob:IMGS.cob||null,loc:IMGS.loc||null,med:IMGS.med||null}; }
 function folhas(){ return desenharFolhas(derived(),CAT,CFG,CFG,R,imgsDraw()); }
@@ -1287,21 +1287,26 @@ async function rotacionarFundo(deg){ const im=IMGS.cob; if(!im){ toast("img-toas
 
 
 /* ================= VÁRIOS INVERSORES ================= */
+const optsDisj=v=>`<option value="">Automático</option>`+[1,2,3].map(p=>`<optgroup label="${["","Monopolar","Bipolar","Tripolar"][p]}">${LISTA_DISJ.map(x=>`<option value="${p}x${x}"${v===p+"x"+x?" selected":""}>${p}x${x} A</option>`).join("")}</optgroup>`).join("");
+const optsCabo=v=>`<option value="">Automático</option>`+LISTA_CABOS.map(x=>`<option value="${x}"${+v===x?" selected":""}>${x} mm²</option>`).join("");
+function xAuto(){ const us=(R&&R.units)||[]; document.querySelectorAll("#inv-extra [data-xs]").forEach(s=>{ const u=us[+s.dataset.ix+1]; if(!u) return; s.options[0].text=s.dataset.xs==="disj"?`Automático (${u.disjPolos}x${u.disjAuto} A)`:`Automático (${u.caboAuto} mm²)`; }); }
 function renderInvExtra(){ const S=PROJ.sistema, ex=S.invExtra=S.invExtra||[], el=$("inv-extra"); if(!el) return;
   el.dataset.k=PROJ.id+":"+ex.length;
-  el.innerHTML=ex.map((e,i)=>`<div class="fields" style="grid-template-columns:2fr 1fr 1fr auto;align-items:end;margin-bottom:8px;border-top:1px solid var(--line);padding-top:8px">
-    <label>Inversor ${i+2}<select data-ix="${i}" data-xf="inversor">${CAT.inversores.map(v=>`<option value="${v.id}"${v.id===e.inversor?" selected":""}>${esc(v.marca+" "+v.modelo+" · "+v.kw+" kW")}</option>`).join("")}</select></label>
+  el.innerHTML=ex.map((e,i)=>`<div class="fields" style="grid-template-columns:repeat(4,1fr);align-items:end;margin-bottom:8px;border-top:1px solid var(--line);padding-top:8px">
+    <label style="grid-column:span 2">Inversor ${i+2}<select data-ix="${i}" data-xf="inversor">${CAT.inversores.map(v=>`<option value="${v.id}"${v.id===e.inversor?" selected":""}>${esc(v.marca+" "+v.modelo+" · "+v.kw+" kW")}</option>`).join("")}</select></label>
     <label>Módulos<input type="number" min="1" step="1" data-ix="${i}" data-xf="qtd" value="${e.qtd||""}"></label>
     <label>Strings<input type="number" min="1" step="1" data-ix="${i}" data-xf="strings" value="${e.strings||""}"></label>
-    <button class="btn alt small" data-xdel="${i}">Remover</button></div>`).join("");
+    <label style="grid-column:span 2">Disjuntor CA<select data-ix="${i}" data-xf="disjCA" data-xs="disj">${optsDisj(e.disjCA)}</select></label>
+    <label>Cabo CA (mm²)<select data-ix="${i}" data-xf="caboCA" data-xs="cabo">${optsCabo(e.caboCA)}</select></label>
+    <button class="btn alt small" data-xdel="${i}">Remover</button></div>`).join(""); xAuto();
   const us=unidadesSist(PROJ), N=us.reduce((s,u)=>s+(+u.qtd||0),0), mod=CAT.modulos.find(m=>m.id===S.modulo);
   $("inv-tot").textContent=us.length>1?`${us.length} inversores · ${N} módulos no total${mod?" · "+(N*mod.wp/1000).toFixed(2).replace(".",",")+" kWp":""}`:"Para projetos com mais de um inversor, adicione-os aqui (podem ser de modelos diferentes)."; }
 function bindInvExtra(){ const el=$("inv-extra");
   $("inv-add").addEventListener("click",()=>{ const S=PROJ.sistema; (S.invExtra=S.invExtra||[]).push({inversor:S.inversor,qtd:S.qtd,strings:S.strings,disjCA:"",caboCA:0}); saveProj(); renderInvExtra(); syncPlanta(true); refresh(); });
-  el.addEventListener("input",ev=>{ const t=ev.target; if(t.dataset.ix==null) return; const e=PROJ.sistema.invExtra[+t.dataset.ix]; e[t.dataset.xf]=t.dataset.xf==="inversor"?t.value:(parseFloat(t.value)||0); saveProj(); syncPlanta(); refresh(); renderInvTot(); });
+  el.addEventListener("input",ev=>{ const t=ev.target; if(t.dataset.ix==null) return; const e=PROJ.sistema.invExtra[+t.dataset.ix]; e[t.dataset.xf]=(t.dataset.xf==="inversor"||t.dataset.xf==="disjCA")?t.value:(parseFloat(t.value)||0); saveProj(); syncPlanta(); refresh(); renderInvTot(); });
   el.addEventListener("change",ev=>{ if(ev.target.tagName==="SELECT"){ syncPlanta(true); refresh(); } });
   el.addEventListener("click",ev=>{ const b=ev.target.closest("[data-xdel]"); if(!b) return; PROJ.sistema.invExtra.splice(+b.dataset.xdel,1); saveProj(); renderInvExtra(); syncPlanta(true); refresh(); }); }
-function renderInvTot(){ const S=PROJ.sistema, us=unidadesSist(PROJ), N=us.reduce((s,u)=>s+(+u.qtd||0),0), mod=CAT.modulos.find(m=>m.id===S.modulo); $("inv-tot").textContent=us.length>1?`${us.length} inversores · ${N} módulos no total${mod?" · "+(N*mod.wp/1000).toFixed(2).replace(".",",")+" kWp":""}`:"Para projetos com mais de um inversor, adicione-os aqui (podem ser de modelos diferentes)."; }
+function renderInvTot(){ xAuto(); const S=PROJ.sistema, us=unidadesSist(PROJ), N=us.reduce((s,u)=>s+(+u.qtd||0),0), mod=CAT.modulos.find(m=>m.id===S.modulo); $("inv-tot").textContent=us.length>1?`${us.length} inversores · ${N} módulos no total${mod?" · "+(N*mod.wp/1000).toFixed(2).replace(".",",")+" kWp":""}`:"Para projetos com mais de um inversor, adicione-os aqui (podem ser de modelos diferentes)."; }
 
 
 /* ================= MAPA (satélite / rua) → imagem de fundo ================= */
