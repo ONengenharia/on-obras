@@ -65,6 +65,8 @@ table.ed{min-width:900px}table.ed input,table.ed select{padding:6px 7px;font-siz
 .vtools button{font:600 12px var(--font-body);padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .vtools button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .vtools select{font:600 12px var(--font-body);padding:5px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.selpanel.dock{position:absolute;left:8px;right:8px;bottom:8px;z-index:6;line-height:1.2;margin:0;background:color-mix(in srgb,var(--surface) 95%,transparent);padding:8px;border-radius:9px;box-shadow:0 1px 8px rgba(0,0,0,.3);max-height:34%;overflow:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
+.selpanel.dock label{min-width:82px;flex:0 1 110px}.selpanel.dock label.full{flex:1 1 100%}.selpanel.dock .full{flex:1 1 100%}.selpanel.dock input,.selpanel.dock select,.selpanel.dock textarea{font-size:12px;padding:3px 5px}
 .vfull{position:fixed!important;inset:0;z-index:100;margin:0!important;border-radius:0!important;overflow:auto;background:var(--bg)}
 .vfull .vwrap{height:calc(100vh - 230px)}
 .selpanel{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;align-items:end;font-size:12px}
@@ -210,8 +212,9 @@ table.ed{min-width:900px}table.ed input,table.ed select{padding:6px 7px;font-siz
       <div class="grp"><button data-tool="sel" aria-pressed="true" title="Selecionar e mover">Mover</button><button data-tool="pan" aria-pressed="false" title="Arrastar a visão">Mão</button></div>
       <div class="grp"><button data-tool="texto" aria-pressed="false">Texto</button><button data-tool="linha" aria-pressed="false">Linha</button><button data-tool="seta" aria-pressed="false">Seta</button><button data-tool="cota" aria-pressed="false">Cota</button><button data-tool="caneta" aria-pressed="false">Caneta</button></div>
       <div class="grp"><button data-tool="simbolo" aria-pressed="false">Símbolo</button><select id="pl-sym"></select></div>
-      <div class="grp"><button data-z="out" title="Reduzir">−</button><button data-z="in" title="Ampliar">+</button><button data-z="fit" title="Ajustar">Ajustar</button></div></div></div>
-    <div id="pl-sel" class="selpanel"></div>
+      <div class="grp" title="Atua no item selecionado"><button data-qa="rot" data-v="-15" data-rot="-15" title="Girar 15° anti-horário">⟲</button><button data-qa="rot" data-v="15" data-rot="15" title="Girar 15° horário">⟳</button><button data-qa="dup" data-dup="1" title="Duplicar">⧉</button><button data-qa="del" data-del="1" title="Excluir">🗑</button></div>
+      <div class="grp"><button data-z="out" title="Reduzir">−</button><button data-z="in" title="Ampliar">+</button><button data-z="fit" title="Ajustar">Ajustar</button></div></div>
+     <div id="pl-sel" class="selpanel dock"></div></div>
     <p class="note">Roda do mouse amplia. Ferramenta Mão (ou botão do meio) arrasta a visão. Arranjos, textos e símbolos se movem com a ferramenta Mover; clique num elemento para editar cor, tamanho e rotação.</p></section></div>
   </div>
  </main>
@@ -681,10 +684,10 @@ function folha1Multi(P,CAT,CFG,CONF,R,total){
   feixe(d,238,300,yb,nF,mmR,false); dpsV(d,250,yb-(nF*2)); dpsTxt(P,+(P.dps||{}).qMed).forEach((s,i)=>d.text(s,253,yb-9-i*3,1.9));
   disjH(d,270,yb,"UNIFILAR"); d.text(lblDisj(parseDisj(u.disjGeral).polos||nF,parseDisj(u.disjGeral).A||63),270,yb+6,2.6,"c");
   feixe(d,300,360,yb,nF,mmR,false); d.text("DEMAIS CARGAS",345,yb+6,2.4); d.poly([[360,yb+1],[360,yb-1],[364,yb]],"UNIFILAR",true,true);
-  const dx=282, bw=2*nF+6, qy1=212, qy0=164, yBus=178, tw=226/nU, tc=i=>182+(i+0.5)*tw;
+  const dx=282, bw=2*nF+4, qy1=212, qy0=164, yBus=185, tw=226/nU, tc=i=>182+(i+0.5)*tw;
   feixeV(d,dx,yb-nF*2,qy1,nF); d.rect(176,qy0,230,qy1-qy0,"UNIFILAR",true); d.text("QUADRO CA SIST. FV",176,qy1+2.2,2.4);
-  feixeV(d,dx,qy1,yBus,nF); const bx0=Math.min(dx,tc(0)), bx1=Math.max(dx+nF*2,tc(nU-1)); feixe(d,bx0,bx1,yBus,nF,mmR,false);
-  const dpy=207; d.line(dx+nF*2,dpy,dx+26,dpy,"COR_N"); dpsV(d,dx+26,dpy); dpsTxt(P,+(P.dps||{}).qCA).forEach((s,i)=>d.text(s,dx+29,dpy-6-i*3,1.9));
+  { const xs=[dx,...U.map((_,i)=>tc(i))], lo=Math.min(...xs), hi=Math.max(...xs); for(let k=0;k<=nF;k++){ const L=k===nF?"COR_N":"COR_F", yk=yBus-k*2; d.line(lo+2*k,yk,hi+2*k,yk,L); d.line(dx+2*k,qy1,dx+2*k,yk,L); } }
+  const dpy=210; d.line(dx+nF*2,dpy,dx+26,dpy,"COR_N"); dpsV(d,dx+26,dpy); dpsTxt(P,+(P.dps||{}).qCA).forEach((s,i)=>d.text(s,dx+29,dpy-6-i*3,1.9));
   const place=[]; const avail=162-107, wmaxS=32;
   const blocks=U.map((Ru,i)=>{ const sub=new Draw(), inv=Ru.inv, us_=us[i], strs=[]; Ru.mppts.forEach(m=>{ for(let k=0;k<m.strings;k++) strs.push({mppt:m.i}); });
     const ns=strs.length, base=Math.floor(Ru.N/ns), extra=Ru.N%ns;
@@ -700,8 +703,8 @@ function folha1Multi(P,CAT,CFG,CONF,R,total){
     return {sub,H:41+(ns-1)*19+mh0(ns)}; });
   function mh0(ns){ return 5+9; }
   const kH=Math.min(1,avail/Math.max(...blocks.map(b=>b.H))), kW=Math.min(1,(tw-3)/56), k=Math.min(kH,kW);
-  U.forEach((Ru,i)=>{ const c=tc(i), yT=162; feixeV(d,c,yBus,173,nF); const t=173, b=166; d.rect(c-2,b,bw,t-b,"SIMBOLO"); d.line(c-0.5,b+1.2,c+bw-3.5,t-1.2,"SIMBOLO"); cruz(d,c+bw-3.2,t-1.2,0.8);
-    d.text(`${Ru.disjPolos}x${Ru.disj}A`,c+bw+1,t-3.2,2.3); d.text(`Cabo ${Ru.cabo} mm²`,c+bw+1,t-6.4,1.7,"l","SELO_LB"); feixeV(d,c,b,yT,nF);
+  U.forEach((Ru,i)=>{ const c=tc(i), yT=162; for(let k=0;k<=nF;k++) d.line(c+2*k,yBus-2*k,c+2*k,173,k===nF?"COR_N":"COR_F"); const t=173, b=166; d.rect(c-2,b,bw,t-b,"SIMBOLO"); d.line(c-0.5,b+1.2,c+bw-3.5,t-1.2,"SIMBOLO"); cruz(d,c+bw-3.5,t-1.2,0.8);
+    d.text(`${Ru.disjPolos}x${Ru.disj}A`,c+bw-1,t-3.2,2.3); d.text(`Cabo ${Ru.cabo} mm²`,c+bw-1,t-6.4,1.7,"l","SELO_LB"); feixeV(d,c,b,yT,nF);
     mescla(d,blocks[i].sub,k,c,yT); });
   ["MÓDULOS FOTOVOLTAICOS",`Nº STRINGS: ${String(U.reduce((s,x)=>s+x.s,0)).padStart(2,"0")}`,`MARCA: ${mod.marca}`,`MODELO: ${mod.modelo}`,`QUANTIDADE: ${String(R.N).padStart(2,"0")} MÓDULOS`,`POTÊNCIA TOTAL: ${num(R.kwp,2)} kWp`,`Cabo solar CC ${S.caboCC||4} mm²`].forEach((s,i)=>d.text(s,350,236-i*3.4,2));
   /* faixa inferior: placa, instruções, montagem e legenda */
@@ -718,9 +721,9 @@ function folha1Multi(P,CAT,CFG,CONF,R,total){
   d.line(lx,ly-33.4,lx+6,ly-33.4,"CC_NEG"); d.text("CC -",lx+10,ly-34.1,1.8);
   selo(d,P,CONF,1,total); return d; }
 
-function legendaArranjo(d,a,polys,X,Y,iw){ const cx=X(a.x*iw), top=Math.max(...polys.flat().map(q=>Y(q[1]))), lab=`${String(polys.length).padStart(2,"0")} MÓDULOS ${a.label||""}`.trim(), lb=a.lbl||{}, tam=+lb.tam||2.6, txt=lb.txt||lab, ww=textW(txt,tam)+4, lx0=cx+(+lb.dx||0), ly0=top+2+(+lb.dy||0), cL=corLayer(lb.cor||"#d90000",0.25);
-  if(lb.oculta) return; if(lb.bg) d.poly([[lx0-ww/2,ly0],[lx0+ww/2,ly0],[lx0+ww/2,ly0+tam*2.1],[lx0-ww/2,ly0+tam*2.1]],corLayer(lb.bg,0.1),true,true);
-  d.rect(lx0-ww/2,ly0,ww,tam*2.1,cL); d.text(txt,lx0,ly0+tam*0.7,tam,"c",corLayer(lb.cor||"#d90000",0.2)); }
+function legendaArranjo(d,a,polys,X,Y,iw){ const cx=X(a.x*iw), top=Math.max(...polys.flat().map(q=>Y(q[1]))), lab=`${String(polys.length).padStart(2,"0")} MÓDULOS ${a.label||""}`.trim(), lb=a.lbl||{}, tam=+lb.tam||2.6, txt=lb.txt||lab, ww=textW(txt,tam)+4, hh=tam*2.1, mx=cx+(+lb.dx||0), my=top+2+(+lb.dy||0)+hh/2, cL=corLayer(lb.cor||"#d90000",0.25), R=rotLocal(mx,my,lb.rot);
+  if(lb.oculta) return; const cs=[[-ww/2,-hh/2],[ww/2,-hh/2],[ww/2,hh/2],[-ww/2,hh/2]].map(q=>R(q[0],q[1]));
+  if(lb.bg) d.poly(cs,corLayer(lb.bg,0.1),true,true); d.poly(cs,cL,true,false); textoRot(d,txt,...R(0,-tam*0.35),tam,lb.rot,corLayer(lb.cor||"#d90000",0.2),"c"); }
 /* ---------- objetos avulsos da planta (texto, símbolos, linhas, setas, cotas, caneta) ---------- */
 const ACI_BASE=[[[1,0,0],1],[[1,1,0],2],[[0,1,0],3],[[0,1,1],4],[[0,0,1],5],[[1,0,1],6],[[0,0,0],7]];
 function corLayer(hex,w=0.35){ hex=/^#[0-9a-f]{6}$/i.test(hex||"")?hex.toLowerCase():"#000000"; const key="U"+hex.slice(1)+"_"+w;
@@ -1180,7 +1183,7 @@ function mkVista(wrapId,viewId,cardId,fullId){ const w=$(wrapId), v=$(viewId), V
 const zoomBtns=(toolsId,V)=>$(toolsId).addEventListener("click",e=>{ const b=e.target.closest("[data-z]"); if(!b) return; if(b.dataset.z==="fit") V.fit(); else V.zoom(b.dataset.z==="in"?1.4:1/1.4); });
 
 /* ================= EDITOR DA PLANTA (ferramentas e objetos) ================= */
-let PL_V=null, PL_TOOL="sel", PL_SEL=null, PL_DRAW=null, PL_DRAG=null;
+let PL_V=null, PL_TOOL="sel", PL_SEL=null, PL_DRAW=null, PL_DRAG=null, PL_ROT=null;
 const plDims=()=>({iw:IMGS.cob?IMGS.cob.w:1600,ih:IMGS.cob?IMGS.cob.h:1000});
 const objs=()=>(PROJ.planta.objetos=PROJ.planta.objetos||[]);
 function extrasPlanta(iw,ih){ if(!R||R.erro) return ""; const pl=PROJ.planta, s=Math.min(240/iw,186/ih), d=new Draw(), X=px=>px*s, Y=py=>(ih-py)*s;
@@ -1192,18 +1195,29 @@ function hitsPlanta(iw,ih){ if(!R||R.erro) return ""; const pl=PROJ.planta, s=Ma
   objs().forEach((ob,i)=>{ const b=bboxObj(ob,iw,ih,s,pl); if(!b) return; const sel=PL_SEL&&PL_SEL.k==="o"&&PL_SEL.i===i;
     o+=`<g data-o="${i}" style="cursor:move"><circle cx="${b.cx}" cy="${b.cy}" r="${Math.max(b.r,iw/120)}" fill="rgba(0,0,0,0.001)"/>`+(sel?`<rect x="${b.cx-b.w/2}" y="${b.cy-b.h/2}" width="${b.w}" height="${b.h}" fill="none" stroke="#1d90ff" stroke-width="${iw/600}" stroke-dasharray="${iw/150} ${iw/300}"/>`:"")+`</g>`; });
   if(PL_SEL&&PL_SEL.k==="a"){ const ar=pl.arranjos[PL_SEL.i]; if(ar){ const ps=modPolys(ar,R.mod,pl.larguraM,iw,ih); if(ps.length){ const xs=ps.flat().map(q=>q[0]), ys=ps.flat().map(q=>q[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys), m=iw/200; o+=`<rect x="${x0-m}" y="${y0-m}" width="${x1-x0+2*m}" height="${y1-y0+2*m}" fill="none" stroke="#1d90ff" stroke-width="${iw/600}" stroke-dasharray="${iw/150} ${iw/300}" pointer-events="none"/>`; } } }
+  pl.arranjos.forEach((ar,idx)=>{ const L=legBox(ar,iw,ih,s); if(!L) return; const sel=PL_SEL&&PL_SEL.k==="l"&&PL_SEL.i===idx;
+    o+=`<g data-l="${idx}" style="cursor:move" transform="rotate(${L.rot} ${L.cx} ${L.cy})"><rect x="${L.cx-L.w/2}" y="${L.cy-L.h/2}" width="${L.w}" height="${L.h}" fill="rgba(0,0,0,0.001)" stroke="${sel?"#1d90ff":"none"}" stroke-width="${iw/600}" stroke-dasharray="${iw/150} ${iw/300}"/></g>`; });
+  const G=gripSel(iw,ih,s); if(G){ const k=iw/700, hx=G.cx+G.ext, r=iw/110; o+=`<line x1="${hx-G.off}" y1="${G.cy}" x2="${hx}" y2="${G.cy}" stroke="#1d90ff" stroke-width="${k}" pointer-events="none" transform="rotate(${G.rot} ${G.cx} ${G.cy})"/><g data-rh="1" style="cursor:crosshair" transform="rotate(${G.rot} ${G.cx} ${G.cy})"><circle cx="${hx}" cy="${G.cy}" r="${r}" fill="#fff" stroke="#1d90ff" stroke-width="${k*1.5}"/><path d="M${hx-r/2} ${G.cy-r/6}a${r/2} ${r/2} 0 1 1 ${r/5} ${r/2.2}" fill="none" stroke="#1d90ff" stroke-width="${k}"/></g>`; }
   return o; }
+function legBox(ar,iw,ih,s){ const lb=ar.lbl||{}; if(lb.oculta||!R||R.erro) return null; const ps=modPolys(ar,R.mod,PROJ.planta.larguraM,iw,ih); if(!ps.length) return null;
+  const tam=+lb.tam||2.6, txt=lb.txt||`${String(ps.length).padStart(2,"0")} MÓDULOS ${ar.label||""}`.trim(), w=(textW(txt,tam)+4)/s, h=tam*2.1/s, top=Math.min(...ps.flat().map(q=>q[1]));
+  return {cx:ar.x*iw+(+lb.dx||0)/s, cy:top-(2+(+lb.dy||0)+tam*1.05)/s, w, h, rot:+lb.rot||0}; }
+function gripSel(iw,ih,s){ if(!PL_SEL||!R||R.erro) return null; const pl=PROJ.planta, off=iw/35;
+  if(PL_SEL.k==="a"){ const ar=pl.arranjos[PL_SEL.i]; if(!ar) return null; const ps=modPolys(ar,R.mod,pl.larguraM,iw,ih); if(!ps.length) return null; const ys=ps.flat().map(q=>q[1]), xs=ps.flat().map(q=>q[0]), cx=ar.x*iw, cy=ar.y*ih; const r=Math.max(...ps.flat().map(q=>Math.hypot(q[0]-cx,q[1]-cy))); return {cx,cy,ext:r+iw/200+off,off,rot:0,kind:"a"}; }
+  if(PL_SEL.k==="l"){ const ar=pl.arranjos[PL_SEL.i], L=ar&&legBox(ar,iw,ih,s); return L?{cx:L.cx,cy:L.cy,ext:L.w/2+off,off,rot:L.rot,kind:"l"}:null; }
+  const o=objs()[PL_SEL.i]; if(!o) return null; if(o.tipo==="linha"||o.tipo==="seta"||o.tipo==="cota"||o.tipo==="caneta"){ const P=o.pts||[]; if(!P.length) return null; const cx=P.reduce((q,p)=>q+p[0]*iw,0)/P.length, cy=P.reduce((q,p)=>q+p[1]*ih,0)/P.length, b=bboxObj(o,iw,ih,s,pl); return {cx,cy,ext:Math.max(b.w,b.h)/2+off,off,rot:0,kind:"p"}; }
+  const b=bboxObj(o,iw,ih,s,pl); if(!b) return null; return {cx:b.cx,cy:b.cy,ext:(o.tipo==="texto"?b.w:Math.max(b.w,b.h))/2+off,off,rot:+o.rot||0,kind:"o"}; }
 function plSelecionar(k,i){ PL_SEL=k==null?null:{k,i}; renderSelPl(); renderPlanta(); }
 function rotObj(o,deg,iw,ih){ if(o.x!=null&&o.pts==null){ o.rot=((+o.rot||0)+deg)%360; return; }
   const P=o.pts||[]; if(!P.length) return; const cx=P.reduce((s,q)=>s+q[0]*iw,0)/P.length, cy=P.reduce((s,q)=>s+q[1]*ih,0)/P.length, r=deg*Math.PI/180, c=Math.cos(r), sn=Math.sin(r);
   o.pts=P.map(q=>{ const x=q[0]*iw-cx, y=q[1]*ih-cy; return [(cx+x*c-y*sn)/iw,(cy+x*sn+y*c)/ih]; }); }
-function renderSelPl(){ const el=$("pl-sel"); if(!PL_SEL||!R||R.erro){ el.innerHTML=`<span class="note full" style="margin:0">Nada selecionado. Use a ferramenta Mover e clique em um arranjo, texto ou símbolo para editar.</span>`; return; }
+function renderSelPl(){ const el=$("pl-sel"); if(!PL_SEL||!R||R.erro){ el.innerHTML=""; el.style.display="none"; return; } el.style.display="";
   const col=(f,t,v)=>`<label>${t}<input type="color" data-f="${f}" value="${v}"></label>`, num_=(f,t,v,st=1)=>`<label>${t}<input type="number" step="${st}" data-f="${f}" value="${v}"></label>`;
   let h="";
-  if(PL_SEL.k==="a"){ const a=PROJ.planta.arranjos[PL_SEL.i]; if(!a){ el.innerHTML=""; return; } const lb=a.lbl=a.lbl||{};
-    h+=`<span class="full" style="font-weight:700;font-size:13px">Arranjo: ${esc(a.label||"")} · legenda da string</span>
+  if(PL_SEL.k==="a"||PL_SEL.k==="l"){ const a=PROJ.planta.arranjos[PL_SEL.i]; if(!a){ el.innerHTML=""; return; } const lb=a.lbl=a.lbl||{}, isL=PL_SEL.k==="l";
+    h+=`<span class="full" style="font-weight:700;font-size:13px">${isL?"Legenda":"Arranjo"}: ${esc(a.label||"")}${isL?" · arraste para mover, gire pela alça":" · arraste para mover, gire pela alça ou use Shift para 15°"}</span>
     <label class="full">Texto da legenda (vazio = automático)<input type="text" data-f="lbl.txt" value="${esc(lb.txt||"")}"></label>${col("lbl.cor","Cor do texto",lb.cor||"#d90000")}${col("lbl.bg","Cor de fundo",lb.bg||"#ffffff")}<label>Fundo<select data-f="lbl.semfundo"><option value="0"${lb.bg?" selected":""}>Com fundo</option><option value="1"${lb.bg?"":" selected"}>Sem fundo</option></select></label>${num_("lbl.tam","Tamanho (mm)",lb.tam||2.6,0.2)}${num_("lbl.dx","Mover → (mm)",lb.dx||0,1)}${num_("lbl.dy","Mover ↑ (mm)",lb.dy||0,1)}<label>Legenda<select data-f="lbl.oculta"><option value="0"${lb.oculta?"":" selected"}>Visível</option><option value="1"${lb.oculta?" selected":""}>Oculta</option></select></label>
-    ${num_("rot","Rotação do arranjo (°)",a.rot||0,1)}<label>Orientação<select data-f="orient"><option value="R"${a.orient==="P"?"":" selected"}>Retrato</option><option value="P"${a.orient==="P"?" selected":""}>Paisagem</option></select></label>
+    ${num_("lbl.rot","Girar legenda (°)",lb.rot||0,1)}${num_("rot","Rotação do arranjo (°)",a.rot||0,1)}<label>Orientação<select data-f="orient"><option value="R"${a.orient==="P"?"":" selected"}>Retrato</option><option value="P"${a.orient==="P"?" selected":""}>Paisagem</option></select></label>
     <button class="btn alt small" data-rot="-15">⟲ 15°</button><button class="btn alt small" data-rot="15">⟳ 15°</button>`; }
   else { const o=objs()[PL_SEL.i]; if(!o){ el.innerHTML=""; return; }
     h+=`<span class="full" style="font-weight:700;font-size:13px">${{texto:"Texto",simbolo:"Símbolo",linha:"Linha",seta:"Seta",cota:"Cota",caneta:"Traço"}[o.tipo]}</span>`;
@@ -1223,7 +1237,9 @@ function bindPlantaEd(svg){
     if(CAL&&CAL.alvo==="pl"){ calClick("pl",pos(ev)); ev.preventDefault(); return; }
     if(PL_TOOL==="pan"||ev.button===1){ PL_V.panStart(ev); svg.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
     const p=pos(ev);
-    if(PL_TOOL==="sel"){ const go=ev.target.closest("[data-o]"), ga=ev.target.closest("g[data-a]");
+    if(PL_TOOL==="sel"){ const go=ev.target.closest("[data-o]"), ga=ev.target.closest("g[data-a]"), gl=ev.target.closest("[data-l]"), gr=ev.target.closest("[data-rh]");
+      if(gr){ const {iw,ih}=plDims(), s=Math.min(240/iw,186/ih), G=gripSel(iw,ih,s); if(G){ const obj=PL_SEL.k==="a"?PROJ.planta.arranjos[PL_SEL.i]:PL_SEL.k==="l"?(PROJ.planta.arranjos[PL_SEL.i].lbl=PROJ.planta.arranjos[PL_SEL.i].lbl||{}):objs()[PL_SEL.i]; PL_ROT={G,obj,a0:Math.atan2(p[1]*ih-G.cy,p[0]*iw-G.cx)*180/Math.PI,r0:+obj.rot||0,pts:obj.pts?obj.pts.map(q=>q.slice()):null}; svg.setPointerCapture(ev.pointerId); ev.preventDefault(); return; } }
+      if(gl&&!go){ const i=+gl.dataset.l, ar=PROJ.planta.arranjos[i], lb=ar.lbl=ar.lbl||{}; PL_SEL={k:"l",i}; PL_DRAG={o:lb,leg:true,p0:p,dx:+lb.dx||0,dy:+lb.dy||0}; svg.setPointerCapture(ev.pointerId); renderSelPl(); renderPlanta(); ev.preventDefault(); return; }
       if(go){ const i=+go.dataset.o, o=objs()[i]; PL_SEL={k:"o",i}; PL_DRAG={o,p0:p,x:o.x,y:o.y,pts:o.pts?o.pts.map(q=>q.slice()):null}; svg.setPointerCapture(ev.pointerId); renderSelPl(); renderPlanta(); ev.preventDefault(); return; }
       if(ga){ const i=+ga.dataset.a, ar=PROJ.planta.arranjos[i]; PL_SEL={k:"a",i}; PL_DRAG={o:ar,p0:p,x:ar.x,y:ar.y,pts:null}; svg.setPointerCapture(ev.pointerId); renderSelPl(); renderPlanta(); ev.preventDefault(); return; }
       if(PL_SEL){ plSelecionar(null); } return; }
@@ -1235,22 +1251,26 @@ function bindPlantaEd(svg){
     ev.preventDefault(); });
   svg.addEventListener("pointermove",ev=>{ const {iw,ih}=plDims();
     if(PL_V.panMove(ev)) return; const p=pos(ev);
+    if(PL_ROT){ const G=PL_ROT.G; let t=Math.atan2(p[1]*ih-G.cy,p[0]*iw-G.cx)*180/Math.PI-PL_ROT.a0; if(ev.shiftKey) t=Math.round(t/15)*15; const o=PL_ROT.obj;
+      if(PL_ROT.pts){ o.pts=PL_ROT.pts.map(q=>q.slice()); rotObj(o,t,iw,ih); } else { let r=(PL_ROT.r0+t)%360; if(ev.shiftKey) r=Math.round(r/15)*15; o.rot=Math.round(r*10)/10; } renderPlanta(); return; }
+    if(PL_DRAG&&PL_DRAG.leg){ const s=Math.min(240/iw,186/ih), lb=PL_DRAG.o; lb.dx=Math.round((PL_DRAG.dx+(p[0]-PL_DRAG.p0[0])*iw*s)*10)/10; lb.dy=Math.round((PL_DRAG.dy-(p[1]-PL_DRAG.p0[1])*ih*s)*10)/10; renderPlanta(); return; }
     if(PL_DRAG){ const dx=p[0]-PL_DRAG.p0[0], dy=p[1]-PL_DRAG.p0[1], o=PL_DRAG.o; if(PL_DRAG.pts) o.pts=PL_DRAG.pts.map(q=>[q[0]+dx,q[1]+dy]); else { o.x=Math.min(1,Math.max(0,PL_DRAG.x+dx)); o.y=Math.min(1,Math.max(0,PL_DRAG.y+dy)); } renderPlanta(); return; }
     if(PL_DRAW){ if(PL_DRAW.pen){ const l=PL_DRAW.pts[PL_DRAW.pts.length-1]; if(Math.hypot((p[0]-l[0])*iw,(p[1]-l[1])*ih)>iw/400){ PL_DRAW.pts.push(p); renderPlanta(); } } else { PL_DRAW.cur=p; renderPlanta(); } } });
-  const fim=()=>{ if(PL_V.pan) PL_V.pan=null; if(PL_DRAG){ PL_DRAG=null; saveProj(); } if(PL_DRAW&&PL_DRAW.pen) fimDesenho(); };
+  const fim=()=>{ if(PL_V.pan) PL_V.pan=null; if(PL_ROT){ PL_ROT=null; saveProj(); renderSelPl(); } if(PL_DRAG){ PL_DRAG=null; saveProj(); } if(PL_DRAW&&PL_DRAW.pen) fimDesenho(); };
   svg.addEventListener("pointerup",fim); svg.addEventListener("pointercancel",fim);
   document.addEventListener("keydown",ev=>{ if(TAB!=="pl"||/INPUT|TEXTAREA|SELECT/.test((ev.target||{}).tagName||"")) return; if((ev.key==="Delete"||ev.key==="Backspace")&&PL_SEL&&PL_SEL.k==="o"){ objs().splice(PL_SEL.i,1); PL_SEL=null; saveProj(); renderSelPl(); renderPlanta(); ev.preventDefault(); } if(ev.key==="Escape"){ PL_DRAW=null; renderPlanta(); } });
   // painel do elemento selecionado
-  const painel=$("pl-sel"), setF=(obj,f,v)=>{ const ks=f.split("."); let t=obj; while(ks.length>1){ const k=ks.shift(); t[k]=t[k]||{}; t=t[k]; } t[ks[0]]=v; };
-  painel.addEventListener("input",ev=>{ const t=ev.target, f=t.dataset.f; if(!f||!PL_SEL) return; const obj=PL_SEL.k==="a"?PROJ.planta.arranjos[PL_SEL.i]:objs()[PL_SEL.i]; if(!obj) return;
+  const painel=$("pl-sel"); painel.addEventListener("wheel",e=>e.stopPropagation(),{passive:true}); painel.addEventListener("pointerdown",e=>e.stopPropagation()); const setF=(obj,f,v)=>{ const ks=f.split("."); let t=obj; while(ks.length>1){ const k=ks.shift(); t[k]=t[k]||{}; t=t[k]; } t[ks[0]]=v; };
+  painel.addEventListener("input",ev=>{ const t=ev.target, f=t.dataset.f; if(!f||!PL_SEL) return; const obj=PL_SEL.k==="a"||PL_SEL.k==="l"?PROJ.planta.arranjos[PL_SEL.i]:objs()[PL_SEL.i]; if(!obj) return;
     let v=t.type==="number"?(parseFloat(t.value)||0):t.value; if(f==="semfundo"||f==="lbl.semfundo"){ const base=f==="semfundo"?obj:(obj.lbl=obj.lbl||{}); if(v==="1") base.bg=""; else base.bg=base.bg||"#ffffff"; }
     else if(f==="lbl.oculta"){ (obj.lbl=obj.lbl||{}).oculta=v==="1"; } else if(f==="lbl.bg"||f==="bg"){ setF(obj,f,v); if(f==="bg") obj.bg=v; } else setF(obj,f,v);
-    if(f==="rot"&&PL_SEL.k==="a") PROJ.planta.arranjos[PL_SEL.i].rot=v; saveProj(); renderPlanta(); });
+    if(f==="rot"&&PL_SEL.k!=="o") PROJ.planta.arranjos[PL_SEL.i].rot=v; saveProj(); renderPlanta(); });
   painel.addEventListener("change",ev=>{ if(ev.target.tagName==="SELECT"){ renderSelPl(); } });
-  painel.addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b||!PL_SEL) return; const {iw,ih}=plDims();
-    if(b.dataset.rot){ const dg=+b.dataset.rot; if(PL_SEL.k==="a"){ const a=PROJ.planta.arranjos[PL_SEL.i]; a.rot=((+a.rot||0)+dg)%360; } else rotObj(objs()[PL_SEL.i],dg,iw,ih); saveProj(); renderSelPl(); renderPlanta(); }
+  const acaoSel=b=>{ if(!b||!PL_SEL) return; const {iw,ih}=plDims();
+    if(b.dataset.rot){ const dg=+b.dataset.rot; if(PL_SEL.k==="l"){ const lb=PROJ.planta.arranjos[PL_SEL.i].lbl; lb.rot=((+lb.rot||0)+dg)%360; } else if(PL_SEL.k==="a"){ const a=PROJ.planta.arranjos[PL_SEL.i]; a.rot=((+a.rot||0)+dg)%360; } else rotObj(objs()[PL_SEL.i],dg,iw,ih); saveProj(); renderSelPl(); renderPlanta(); }
     if(b.dataset.del){ objs().splice(PL_SEL.i,1); PL_SEL=null; saveProj(); renderSelPl(); renderPlanta(); }
-    if(b.dataset.dup){ const o=clone(objs()[PL_SEL.i]); o.id=uid("o"); if(o.pts) o.pts=o.pts.map(q=>[q[0]+0.02,q[1]+0.02]); else { o.x+=0.02; o.y+=0.02; } objs().push(o); PL_SEL={k:"o",i:objs().length-1}; saveProj(); renderSelPl(); renderPlanta(); } });
+    if(b.dataset.dup){ const o=clone(objs()[PL_SEL.i]); o.id=uid("o"); if(o.pts) o.pts=o.pts.map(q=>[q[0]+0.02,q[1]+0.02]); else { o.x+=0.02; o.y+=0.02; } objs().push(o); PL_SEL={k:"o",i:objs().length-1}; saveProj(); renderSelPl(); renderPlanta(); } };
+  painel.addEventListener("click",ev=>acaoSel(ev.target.closest("button"))); $("pl-tools").addEventListener("click",ev=>{ const b=ev.target.closest("[data-qa]"); if(!b) return; if(b.dataset.qa==="rot") b.dataset.rot=b.dataset.v; acaoSel(b); });
   document.querySelectorAll("[data-rimg]").forEach(b=>b.addEventListener("click",()=>rotacionarFundo(+b.dataset.rimg)));
   renderSelPl(); }
 async function rotacionarFundo(deg){ const im=IMGS.cob; if(!im){ toast("img-toast","Envie a foto da cobertura primeiro."); return; }
