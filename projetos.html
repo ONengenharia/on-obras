@@ -1133,7 +1133,9 @@ function bindCal(){ ["pl","sit"].forEach(t=>{ $("cal-"+t).addEventListener("clic
 let DL=undefined;
 async function getDl(){ if(DL!==undefined) return DL; try{ DL=(typeof claude!=="undefined")?await claude.use("downloads"):null; }catch(e){ DL=null; } return DL; }
 function toast(id,msg){ const t=$(id); t.textContent=msg; clearTimeout(t._t); t._t=setTimeout(()=>t.textContent="",5000); }
-async function salvar(nome,data,id="dl-toast"){ const dl=await getDl(); if(!dl){ toast(id,"Download indisponível nesta visualização."); return; }
+function baixarNavegador(nome,data){ const tipo={pdf:"application/pdf",zip:"application/zip",svg:"image/svg+xml",json:"application/json"}[nome.split(".").pop()]||"application/octet-stream";
+  const blob=new Blob([data],{type:tipo}), url=URL.createObjectURL(blob), a=document.createElement("a"); a.href=url; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000); }
+async function salvar(nome,data,id="dl-toast"){ const dl=await getDl(); if(!dl){ try{ baixarNavegador(nome,data); toast(id,"Arquivo baixado: "+nome); }catch(e){ toast(id,"Não foi possível baixar ("+((e&&e.message)||"erro")+")."); } return; }
   try{ await dl.save({filename:nome,data}); toast(id,"Arquivo enviado: "+nome); }catch(e){ toast(id,e&&e.code==="declined"?"Download cancelado.":"Não foi possível salvar ("+((e&&e.code)||"erro")+")."); } }
 function prancha(){ return {f:folhas(),k:FORMATOS[PROJ.folha.formato]||1}; }
 const base=()=>`Unifilar_${slug(PROJ.cliente.nome)}_${PROJ.folha.formato}`;
