@@ -79,6 +79,7 @@ table.ed{min-width:900px}table.ed input,table.ed select{padding:6px 7px;font-siz
 .mapa-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .mapa-bar input{flex:1;min-width:220px;width:auto}.mapa-bar select{width:auto}.mapa-bar .btn{width:auto}
 .mapa-view{position:relative;height:min(62vh,620px);overflow:hidden;background:#cfd8dc;border-radius:8px;cursor:grab;touch-action:none;user-select:none}
+.mapa-view canvas{pointer-events:none}
 .mapa-view img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none}
 .mapa-cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;border:2px solid #ff2d55;border-radius:50%;box-shadow:0 0 0 1px #fff}
 .mapa-attr{position:absolute;right:6px;bottom:4px;background:rgba(255,255,255,.85);color:#222;font:10px sans-serif;padding:1px 5px;border-radius:3px}
@@ -1307,20 +1308,34 @@ function renderInvTot(){ const S=PROJ.sistema, us=unidadesSist(PROJ), N=us.reduc
 const MAPA={z:17,lat:-28.62,lon:-53.09,modo:"sat",alvo:null,w:1000,h:600};
 const mpxX=(lon,z)=>(lon+180)/360*256*2**z, mpxY=(lat,z)=>{ const s=Math.sin(lat*Math.PI/180); return (0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*2**z; };
 const mpxLon=(x,z)=>x/(256*2**z)*360-180, mpxLat=(y,z)=>{ const n=Math.PI-2*Math.PI*y/(256*2**z); return 180/Math.PI*Math.atan(0.5*(Math.exp(n)-Math.exp(-n))); };
-const mapaUrl=(z,x,y)=>MAPA.modo==="sat"?`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`:`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
-const mapaZMax=()=>MAPA.modo==="sat"?19:19;
+const mapaUrl=(z,x,y,modo=MAPA.modo)=>modo==="sat"?`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`:`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+const mapaZMax=()=>20;
+const MAPA_TC=new Map();
+function tileVazio(im){ try{ const c=document.createElement("canvas"); c.width=c.height=24; const g=c.getContext("2d"); g.drawImage(im,0,0,24,24); const d=g.getImageData(0,0,24,24).data; let s=0,s2=0,n=d.length/4,cro=0; for(let i=0;i<d.length;i+=4){ const l=(d[i]+d[i+1]+d[i+2])/3; s+=l; s2+=l*l; cro=Math.max(cro,Math.abs(d[i]-d[i+1]),Math.abs(d[i+1]-d[i+2])); } const m=s/n, sd=Math.sqrt(Math.max(0,s2/n-m*m)); return cro<5&&m>185&&m<225&&sd<16; }catch(e){ return false; } }
+function carregaImg(u){ return new Promise(res=>{ const im=new Image(); im.crossOrigin="anonymous"; im.onload=()=>res(im); im.onerror=()=>res(null); im.src=u; }); }
+/* tile com "sobre-zoom": se o satélite não tem imagem nesse nível, usa o nível anterior ampliado (não aparece "Map data not yet available") */
+function mapaTile(z,x,y,modo){ const key=modo+"/"+z+"/"+x+"/"+y; if(MAPA_TC.has(key)) return MAPA_TC.get(key);
+  const pr=(async()=>{ const nat=modo==="sat"?z<=19:z<=19;
+    const im=nat?await carregaImg(mapaUrl(z,x,y,modo)):null;
+    if(im&&!(modo==="sat"&&tileVazio(im))) return im;
+    if(z<=1) return im;
+    const pai=await mapaTile(z-1,x>>1,y>>1,modo); if(!pai) return im;
+    const c=document.createElement("canvas"); c.width=c.height=256; const g=c.getContext("2d"); g.imageSmoothingQuality="high"; const sz=pai.width||256, h=sz/2; g.drawImage(pai,(x&1)*h,(y&1)*h,h,h,0,0,256,256); return c; })();
+  MAPA_TC.set(key,pr); return pr; }
 const mapaAttr=()=>MAPA.modo==="sat"?"Imagem: Esri, Maxar, Earthstar Geographics":"© colaboradores do OpenStreetMap";
 function mapaDesenhar(){ const v=$("mp-view"); if(!v) return; MAPA.w=v.clientWidth; MAPA.h=v.clientHeight; const {z,lat,lon,w,h}=MAPA, cx=mpxX(lon,z), cy=mpxY(lat,z), n=2**z;
   const x0=Math.floor((cx-w/2)/256), x1=Math.floor((cx+w/2)/256), y0=Math.floor((cy-h/2)/256), y1=Math.floor((cy+h/2)/256); let html="";
-  for(let ty=y0;ty<=y1;ty++) for(let tx=x0;tx<=x1;tx++){ if(ty<0||ty>=n) continue; const wx=((tx%n)+n)%n; html+=`<img alt="" src="${mapaUrl(z,wx,ty)}" style="left:${Math.round(tx*256-(cx-w/2))}px;top:${Math.round(ty*256-(cy-h/2))}px">`; }
-  $("mp-tiles").innerHTML=html; $("mp-attr").textContent=mapaAttr(); $("mp-info").textContent=`Zoom ${z} · centro ${MAPA.lat.toFixed(6)}, ${MAPA.lon.toFixed(6)} · largura da vista ≈ ${Math.round(w*156543.03392*Math.cos(MAPA.lat*Math.PI/180)/2**z)} m`; }
+  const gen=MAPA.gen=(MAPA.gen||0)+1, tiles=$("mp-tiles"); tiles.innerHTML=""; const modo=MAPA.modo;
+  for(let ty=y0;ty<=y1;ty++) for(let tx=x0;tx<=x1;tx++){ if(ty<0||ty>=n) continue; const wx=((tx%n)+n)%n, cv=document.createElement("canvas"); cv.width=cv.height=256; cv.style.cssText=`position:absolute;left:${Math.round(tx*256-(cx-w/2))}px;top:${Math.round(ty*256-(cy-h/2))}px;width:256px;height:256px`; tiles.appendChild(cv);
+    mapaTile(z,wx,ty,modo).then(im=>{ if(im&&gen===MAPA.gen) cv.getContext("2d").drawImage(im,0,0,256,256); }); }
+  $("mp-attr").textContent=mapaAttr(); $("mp-info").textContent=`Zoom ${z} · centro ${MAPA.lat.toFixed(6)}, ${MAPA.lon.toFixed(6)} · largura da vista ≈ ${Math.round(w*156543.03392*Math.cos(MAPA.lat*Math.PI/180)/2**z)} m`; }
 function mapaZoom(dz,px,py){ const nz=Math.min(mapaZMax(),Math.max(3,MAPA.z+dz)); if(nz===MAPA.z) return; const {z,lat,lon,w,h}=MAPA, cx=mpxX(lon,z), cy=mpxY(lat,z), ox=(px==null?w/2:px)-w/2, oy=(py==null?h/2:py)-h/2, wx=cx+ox, wy=cy+oy, k=2**(nz-z), nx=wx*k-ox, ny=wy*k-oy; MAPA.z=nz; MAPA.lon=mpxLon(nx,nz); MAPA.lat=mpxLat(ny,nz); mapaDesenhar(); }
 async function mapaBuscar(q){ q=String(q||"").trim(); if(!q) return; const m=q.match(/^(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)$/); const msg=$("mp-msg");
   if(m){ MAPA.lat=parseFloat(m[1].replace(",",".")); MAPA.lon=parseFloat(m[2].replace(",",".")); MAPA.z=Math.max(MAPA.z,18); mapaDesenhar(); return; }
   msg.textContent="Buscando…"; try{ const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&q="+encodeURIComponent(q)), j=await r.json(); if(!j.length){ msg.textContent="Endereço não encontrado. Tente cidade e rua, ou digite a latitude e a longitude."; return; }
     MAPA.lat=+j[0].lat; MAPA.lon=+j[0].lon; MAPA.z=Math.max(MAPA.z,17); msg.textContent=""; mapaDesenhar(); }catch(e){ msg.textContent="Busca indisponível neste ambiente. Digite a latitude e a longitude (ex.: -28,6204 -53,0933)."; } }
 function mapaAbrir(alvo){ MAPA.alvo=alvo; let ov=$("mapa-ov"); if(!ov){ ov=document.createElement("div"); ov.id="mapa-ov"; ov.className="mapa-ov"; document.body.appendChild(ov); }
-  const g=(alvo==="pl"?PROJ.planta.geo:(PROJ.situacao||{}).geo); if(g){ MAPA.lat=g.lat; MAPA.lon=g.lon; MAPA.z=Math.min(19,g.z-1>3?g.z-1:g.z); }
+  const g=(alvo==="pl"?PROJ.planta.geo:(PROJ.situacao||{}).geo); if(g){ MAPA.lat=g.lat; MAPA.lon=g.lon; MAPA.z=Math.min(20,g.z-1>3?g.z-1:g.z); }
   ov.innerHTML=`<div class="mapa-box"><div class="mapa-bar"><input type="text" id="mp-q" placeholder="Endereço, cidade ou coordenadas (lat, lon)" value="${esc(g?"":(PROJ.cliente.endereco||"")+(PROJ.cliente.cidade?", "+PROJ.cliente.cidade:""))}"><button class="btn alt small" id="mp-go">Buscar</button><select id="mp-modo"><option value="sat"${MAPA.modo==="sat"?" selected":""}>Satélite</option><option value="rua"${MAPA.modo==="rua"?" selected":""}>Rua</option></select><button class="btn" id="mp-ok">Usar esta vista</button><button class="btn alt" id="mp-x">Cancelar</button></div>
    <div class="mapa-view" id="mp-view"><div id="mp-tiles"></div><div class="mapa-cross"></div><div class="mapa-zoom"><button id="mp-zi">+</button><button id="mp-zo">−</button></div><div class="mapa-attr" id="mp-attr"></div></div>
    <div class="note" style="margin:0" id="mp-info"></div><div class="note" style="margin:0;color:var(--warn)" id="mp-msg"></div><div class="note" style="margin:0">Arraste para mover, roda do mouse para ampliar. A vista que estiver na tela vira o fundo do desenho, com a escala calculada pelo zoom (sem precisar calibrar).</div></div>`;
@@ -1337,10 +1352,10 @@ function mapaAbrir(alvo){ MAPA.alvo=alvo; let ov=$("mapa-ov"); if(!ov){ ov=docum
   $("mp-ok").onclick=mapaCongelar;
   mapaDesenhar(); if(!g&&$("mp-q").value.trim()) mapaBuscar($("mp-q").value); }
 async function mapaCongelar(){ const msg=$("mp-msg"), btn=$("mp-ok"); btn.disabled=true; msg.textContent="Gerando a imagem…";
-  try{ const {lat,lon,w,h}=MAPA, z=MAPA.z, zf=Math.min(19,z+1), k=2**(zf-z), W=Math.round(w*k), H=Math.round(h*k), cx=mpxX(lon,zf), cy=mpxY(lat,zf), n=2**zf;
+  try{ const {lat,lon,w,h}=MAPA, z=MAPA.z, zf=Math.min(20,z+1), k=2**(zf-z), W=Math.round(w*k), H=Math.round(h*k), cx=mpxX(lon,zf), cy=mpxY(lat,zf), n=2**zf;
     const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d"); g.fillStyle="#cfd8dc"; g.fillRect(0,0,W,H);
     const x0=Math.floor((cx-W/2)/256), x1=Math.floor((cx+W/2)/256), y0=Math.floor((cy-H/2)/256), y1=Math.floor((cy+H/2)/256), jobs=[];
-    for(let ty=y0;ty<=y1;ty++) for(let tx=x0;tx<=x1;tx++){ if(ty<0||ty>=n) continue; const wx=((tx%n)+n)%n; jobs.push(new Promise(res=>{ const im=new Image(); im.crossOrigin="anonymous"; im.onload=()=>{ g.drawImage(im,Math.round(tx*256-(cx-W/2)),Math.round(ty*256-(cy-H/2))); res(true); }; im.onerror=()=>res(false); im.src=mapaUrl(zf,wx,ty); })); }
+    for(let ty=y0;ty<=y1;ty++) for(let tx=x0;tx<=x1;tx++){ if(ty<0||ty>=n) continue; const wx=((tx%n)+n)%n; jobs.push(new Promise(res=>{ mapaTile(zf,wx,ty,MAPA.modo).then(t=>{ if(t){ g.drawImage(t,Math.round(tx*256-(cx-W/2)),Math.round(ty*256-(cy-H/2)),256,256); res(true); } else res(false); }); })); }
     const ok=await Promise.all(jobs); if(!ok.some(Boolean)) throw new Error("tiles");
     g.font="bold 13px sans-serif"; const at=mapaAttr(), tw=g.measureText(at).width; g.fillStyle="rgba(255,255,255,.85)"; g.fillRect(W-tw-14,H-22,tw+12,18); g.fillStyle="#222"; g.fillText(at,W-tw-8,H-8);
     const b64=cv.toDataURL("image/jpeg",0.86).split(",")[1], im={b64,w:W,h:H}, mpp=156543.03392804097*Math.cos(lat*Math.PI/180)/2**zf, geo={lat,lon,z:zf,w:W,h:H}, alvo=MAPA.alvo, key=alvo==="pl"?"cob":"loc";
