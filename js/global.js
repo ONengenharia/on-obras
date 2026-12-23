@@ -31,6 +31,11 @@
   .gc-m .b{background:var(--panel,#fff);border:1px solid var(--line,#d6e1ea);border-radius:10px;padding:6px 9px;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
   .gc-m .b small{display:block;font-size:10.5px;color:var(--muted,#5a6f83)}.gc-m .b small b{color:var(--ink,#1e2f40)}
   .gc-m.eu .b{background:var(--accent-soft,#e8f1f9);border-color:transparent}
+  .gc-m{position:relative}.gc-m .rp{position:absolute;top:2px;right:4px;opacity:0;background:var(--panel,#fff);border:1px solid var(--line,#d6e1ea);border-radius:6px;font-size:11px;padding:1px 6px;cursor:pointer;color:inherit}.gc-m:hover .rp{opacity:1}
+  .gc-q{display:block;border-left:3px solid var(--accent,#2f6f9f);background:rgba(98,168,220,.12);border-radius:5px;padding:3px 7px;margin:2px 0 4px;font-size:11.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .gc-comp .gc-resp button{background:none;color:inherit;padding:0 4px}.gc-resp{flex-basis:100%;display:flex;gap:6px;align-items:center;font-size:12px;border-left:3px solid var(--accent,#2f6f9f);padding:3px 8px;margin-bottom:4px;background:rgba(98,168,220,.12);border-radius:5px;grid-column:1/-1}.gc-resp span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gc-resp button{background:none;border:0;color:inherit;cursor:pointer}
+  .gc-busca{display:flex;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line,#d6e1ea)}.gc-busca input{flex:1;border:1px solid var(--line,#d6e1ea);border-radius:7px;padding:5px 8px;font:inherit;font-size:13px;background:transparent;color:inherit}.gc-busca button{background:none;border:0;color:inherit;cursor:pointer}
+  .gc-m mark{background:#ffe600;color:#222;border-radius:2px}.gc-m.flash .b{outline:2px solid #e0a800}
   .gc-m .men{color:var(--accent,#2f6f9f);font-weight:700}
   .gc-comp{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-top:1px solid var(--line,#d6e1ea);position:relative}
   .gc-fila{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px;font-size:12px}.gc-fila:empty{display:none}.gc-fila span{background:#e3eef8;color:#1e2f40;border-radius:6px;padding:2px 4px 2px 8px}.gc-comp .gc-fila button{background:transparent;color:inherit;padding:0 4px}
@@ -119,24 +124,45 @@
   const chips = () => { const L = [{ c: "geral", n: "# Geral" }, ...U.filter(u => u.id !== eu).map(u => ({ c: dm(u.id), n: u.nome.split(" ")[0] + (u.nome.includes(" ") ? " " + u.nome.split(" ").slice(-1)[0][0] + "." : ""), t: u.nome }))];
     L.sort((a, b) => (a.c === "geral" ? -2 : 0) - (b.c === "geral" ? -2 : 0) || ((naoLidas[b.c] || {}).qtd || 0) - ((naoLidas[a.c] || {}).qtd || 0));
     return L.map(x => { const n = naoLidas[x.c]; const uid = x.c === "geral" ? null : x.c.split(":").find(k => k !== "dm" && k !== eu); return `<button class="gc-ch ${canal === x.c ? "on" : ""} ${n ? "nl" : ""}" data-c="${x.c}" title="${esc(x.t || "Conversa de toda a equipe")}${n ? " · " + n.qtd + " não lida(s)" + (n.men ? ", com menção" : "") : ""}">${uid ? `<span class="av" style="background:${corDe(uid)}">${sigla(x.t)}</span>` : `<span class="av" style="background:#2f6f9f">#</span>`}<span class="nm">${esc(x.c === "geral" ? "Geral" : x.t)}</span>${n ? `<i class="${n.men ? "men" : ""}">${n.men ? "@" : ""}${n.qtd}</i>` : ""}</button>`; }).join(""); };
-  function bindChips() { win.querySelectorAll(".gc-ch").forEach(b => b.onclick = async () => { canal = b.dataset.c; try { localStorage.setItem("gc.canal", canal); } catch (er) {} await carregar(); desenharLista(); await marcarLido(); win.querySelector(".gc-chans").innerHTML = chips(); bindChips(); }); }
+  function bindChips() { win.querySelectorAll(".gc-ch").forEach(b => b.onclick = async () => { canal = b.dataset.c; RESP = null; BUSCA = null; { const bx = win.querySelector(".gc-busca"); if (bx) bx.remove(); } pintarResp(); try { localStorage.setItem("gc.canal", canal); } catch (er) {} await carregar(); desenharLista(); await marcarLido(); win.querySelector(".gc-chans").innerHTML = chips(); bindChips(); }); }
   const opcoesCanal = () => `<option value="geral" ${canal === "geral" ? "selected" : ""}># Geral (todos)${naoLidas.geral ? " · " + naoLidas.geral.qtd : ""}</option>` +
     U.filter(u => u.id !== eu).map(u => { const c = dm(u.id), n = naoLidas[c]; return `<option value="${c}" ${canal === c ? "selected" : ""}>✉ ${esc(u.nome)}${n ? " · " + n.qtd : ""}</option>`; }).join("");
   const ANX = /\[\[anexo:([^|\]]+)\|([^|\]]*)\|([^\]]*)\]\]/g;
-  function fmt(t0) { const anx = []; const t = String(t0 || "").replace(ANX, (m, u, n, ty) => { anx.push({ u, n, ty }); return ""; }).trim(); let h = esc(t); U.map(u => u.nome).sort((a, b) => b.length - a.length).forEach(n => { h = h.split("@" + esc(n)).join(`<span class="men">@${esc(n)}</span>`); });
+  function fmt(t0, qb) { const anx = []; let rid = null; t0 = String(t0 || "").replace(/^\[\[resp:([^\]]+)\]\]\n?/, (m, i) => { rid = i; return ""; }); const t = String(t0 || "").replace(ANX, (m, u, n, ty) => { anx.push({ u, n, ty }); return ""; }).trim(); let h = esc(t); U.map(u => u.nome).sort((a, b) => b.length - a.length).forEach(n => { h = h.split("@" + esc(n)).join(`<span class="men">@${esc(n)}</span>`); });
     if (anx.length) h += `<div class="gc-anx">${anx.map(a => /^image\//.test(a.ty) ? `<a href="${esc(a.u)}" target="_blank" rel="noopener"><img src="${esc(a.u)}" alt="${esc(a.n)}"></a>` : `<a class="gc-f" href="${esc(a.u)}" target="_blank" rel="noopener">📄 ${esc(a.n)}</a>`).join("")}</div>`;
+    if (qb) { const re = new RegExp("(" + qb.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi"); h = h.replace(/(^|>)([^<]+)/g, (m, a, b) => a + b.replace(re, "<mark>$1</mark>")); }
+    if (rid) { const o = (ACH[rid] || msgs.find(x => x.id === rid)); h = `<span class="gc-q" data-qi="${esc(rid)}">↩ ${o ? `<b>${esc(o.autor === eu ? "Você" : o.autor_nome)}</b>: ${esc(String(o.texto || "").replace(/^\[\[resp:[^\]]+\]\]\n?/, "").replace(ANX, "📎").slice(0, 90))}` : "mensagem anterior"}</span>` + h; }
     return h; }
   function desenharLista() {
     const L = win.querySelector(".gc-list");
-    L.innerHTML = msgs.length ? msgs.map(m => `<div class="gc-m ${m.autor === eu ? "eu" : ""}"><span class="av" style="background:${corDe(m.autor)}">${sigla(m.autor_nome)}</span><div class="b"><small>${m.autor === eu ? "Você" : `<b>${esc(m.autor_nome)}</b>`} · ${fdt(m.criado_em)}</small>${fmt(m.texto)}</div></div>`).join("")
+    const lista = BUSCA ? BUSCA.res : msgs;
+    L.innerHTML = BUSCA && !lista.length ? `<div class="gc-vazio">Nada encontrado para “${esc(BUSCA.q)}” nesta conversa.</div>` : lista.length ? lista.map(m => `<div class="gc-m ${m.autor === eu ? "eu" : ""}" data-mid="${m.id}"><span class="av" style="background:${corDe(m.autor)}">${sigla(m.autor_nome)}</span><div class="b"><small>${m.autor === eu ? "Você" : `<b>${esc(m.autor_nome)}</b>`} · ${fdt(m.criado_em)}</small>${fmt(m.texto, BUSCA && BUSCA.q)}</div>${BUSCA ? `<button class="rp" data-ir="${m.id}" title="Ir para a mensagem">ver ↗</button>` : `<button class="rp" data-rp="${m.id}" title="Responder">↩ Responder</button>`}</div>`).join("")
       : `<div class="gc-vazio">${canal === "geral" ? "Ninguém escreveu ainda. Esta conversa é de toda a equipe." : "Comece uma conversa direta com " + esc(nomeDe(canal.split(":").find(x => x !== "dm" && x !== eu))) + "."}</div>`;
-    L.scrollTop = L.scrollHeight;
+    L.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => { RESP = msgs.find(x => x.id === b.dataset.rp); pintarResp(); win.querySelector("textarea").focus(); });
+    L.querySelectorAll("[data-qi]").forEach(b => b.onclick = () => irPara(b.dataset.qi));
+    L.querySelectorAll("[data-ir]").forEach(b => b.onclick = () => { BUSCA = null; const bx = win.querySelector(".gc-busca"); if (bx) bx.remove(); irPara(b.dataset.ir); });
+    if (!BUSCA) L.scrollTop = L.scrollHeight;
   }
+  let RESP = null, BUSCA = null; const ACH = {};
+  async function irPara(id) { if (!msgs.some(m => m.id === id)) { const { data } = await sb.from("chat_msgs").select("*").eq("canal", canal).order("criado_em", { ascending: false }).limit(1000); msgs = (data || []).reverse(); }
+    desenharLista(); const el = win.querySelector(`[data-mid="${CSS.escape(id)}"]`); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1800); } else alertaCurto("Mensagem não encontrada."); }
+  function pintarResp() { const c = win.querySelector(".gc-comp"); let r = c.querySelector(".gc-resp"); if (!RESP) { if (r) r.remove(); return; }
+    if (!r) { r = document.createElement("div"); r.className = "gc-resp"; c.prepend(r); }
+    r.innerHTML = `<span>↩ Respondendo a <b>${esc(RESP.autor === eu ? "você" : RESP.autor_nome)}</b>: ${esc(String(RESP.texto || "").replace(/^\[\[resp:[^\]]+\]\]\n?/, "").replace(ANX, "📎").slice(0, 80))}</span><button type="button" title="Cancelar">✕</button>`;
+    r.querySelector("button").onclick = () => { RESP = null; pintarResp(); }; }
+  function abrirBusca() { const main = win.querySelector(".gc-main"); let bx = main.querySelector(".gc-busca"); if (bx) { bx.remove(); BUSCA = null; desenharLista(); return; }
+    bx = document.createElement("div"); bx.className = "gc-busca"; bx.innerHTML = `<input placeholder="Pesquisar nesta conversa…"><button type="button" title="Fechar pesquisa">✕</button>`; main.prepend(bx);
+    const inp = bx.querySelector("input"); inp.focus(); let tm;
+    inp.oninput = () => { clearTimeout(tm); tm = setTimeout(async () => { const q = inp.value.trim(); if (q.length < 2) { BUSCA = null; desenharLista(); return; }
+      const { data } = await sb.from("chat_msgs").select("*").eq("canal", canal).ilike("texto", "%" + q + "%").order("criado_em", { ascending: false }).limit(100);
+      BUSCA = { q, res: (data || []).reverse() }; desenharLista(); }, 300); };
+    bx.querySelector("button").onclick = () => { bx.remove(); BUSCA = null; desenharLista(); }; }
   function montar() {
-    win.innerHTML = `<div class="gc-top"><b>Chat da equipe</b><button data-x="min" title="Minimizar" aria-label="Minimizar">—</button><button data-x="fec" title="Fechar" aria-label="Fechar">✕</button></div>
+    win.innerHTML = `<div class="gc-top"><b>Chat da equipe</b><button data-busca title="Pesquisar na conversa" aria-label="Pesquisar">🔍</button><button data-x="min" title="Minimizar" aria-label="Minimizar">—</button><button data-x="fec" title="Fechar" aria-label="Fechar">✕</button></div>
       <div class="gc-body"><div class="gc-chans">${chips()}</div><div class="gc-main"><div class="gc-list"></div>
       <div class="gc-comp"><div class="gc-ment" hidden></div><div class="gc-emo" hidden>${EMO.map(e=>`<button type="button">${e}</button>`).join("")}</div><button type="button" class="gc-eb" title="Emojis" aria-label="Emojis">😊</button><label class="gc-eb" title="Anexar arquivo ou foto" style="position:relative;overflow:hidden;cursor:pointer">📎<input type="file" class="gc-fi" multiple style="position:absolute;inset:0;opacity:0"></label><textarea placeholder="Mensagem… @ chama alguém · cole um print (Ctrl+V) · Enter envia"></textarea><button class="gc-env">Enviar</button><div class="gc-fila"></div></div></div></div>`;
     win.querySelectorAll(".gc-top [data-x]").forEach(b => b.onclick = fechar);
+    win.querySelector("[data-busca]").onclick = abrirBusca;
     const emo = win.querySelector(".gc-emo");
     win.querySelector(".gc-eb").onclick = () => { emo.hidden = !emo.hidden; };
     emo.querySelectorAll("button").forEach(b => b.onclick = () => { const t = win.querySelector("textarea"), p = t.selectionStart ?? t.value.length; t.value = t.value.slice(0, p) + b.textContent + t.value.slice(t.selectionEnd ?? p); const q = p + b.textContent.length; t.focus(); t.setSelectionRange(q, q); emo.hidden = true; });
@@ -156,11 +182,11 @@
           const up = await sb.storage.from("negocios").upload(path, f, { contentType: f.type || "application/octet-stream" }); if (up.error) throw up.error;
           const url = sb.storage.from("negocios").getPublicUrl(path).data.publicUrl; t += `\n[[anexo:${url}|${f.name.replace(/[|\]]/g, "_")}|${f.type || ""}]]`; } }
       catch (er) { alertaCurto("Não foi possível enviar o anexo: " + (er.message || er)); return; }
-      FILA.length = 0; drawF(); t = t.trim();
+      FILA.length = 0; drawF(); t = t.trim(); if (RESP) { ACH[RESP.id] = RESP; t = `[[resp:${RESP.id}]]\n` + t; }
       tx.value = "";
       const { error } = await sb.from("chat_msgs").insert({ canal, texto: t, mencoes: men });
       if (error) { tx.value = t; alertaCurto("Não foi possível enviar: " + error.message); return; }
-      await carregar(); desenharLista(); marcarLido();
+      RESP = null; pintarResp(); await carregar(); desenharLista(); marcarLido();
     };
     win.querySelector(".gc-env").onclick = enviar;
     tx.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && box.hidden) { e.preventDefault(); enviar(); } });

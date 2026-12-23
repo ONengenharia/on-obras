@@ -36,7 +36,7 @@ html,body{height:100%;margin:0;background:#1e2f40;font-family:Montserrat,system-
   const reg=("serviceWorker" in navigator)?await navigator.serviceWorker.register("sw-chat.js").then(()=>navigator.serviceWorker.ready).catch(()=>null):null;
   const s=await DB.sessao();
   if(!s){location.href="index.html?volta="+encodeURIComponent(location.pathname);return}
-  const g=document.createElement("script");g.src="js/global.js";document.body.appendChild(g);
+  const g=document.createElement("script");g.src="js/global.js?v=15";document.body.appendChild(g);
   /* notificações push */
   const VAPID="BLLGVZQZ24rrf6fmo1ENEPsZcrSSQMj1Pm3i_YlKjE6DTZTd-zpM5cleGPkG10zOw4_x4l1UmoWb977yksEZcXo";
   const u8=b64=>{const p="=".repeat((4-b64.length%4)%4),r=atob((b64+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
