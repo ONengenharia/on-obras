@@ -26,7 +26,7 @@
   .gc-top{background:#1e2f40;color:#e8f1f9;padding:10px 12px;display:flex;gap:8px;align-items:center}
   .gc-top b{flex:1;font-size:14px}.gc-top button{background:none;border:0;color:#cfe0ee;font-size:18px;cursor:pointer}
   .gc-top select{background:#2b4157;color:#e8f1f9;border:1px solid #3b5670;border-radius:7px;padding:5px 6px;font:inherit;font-size:12.5px;max-width:190px}
-  .gc-list{flex:1;overflow:auto;padding:10px;display:grid;gap:8px;align-content:start;background:var(--bg,#eef2f6)}
+  .gc-list{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px;display:grid;gap:8px;align-content:start;background:var(--bg,#eef2f6)}
   .gc-m{display:grid;grid-template-columns:28px minmax(0,1fr);gap:7px}.gc-m .av{width:28px;height:28px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700}
   .gc-m .b{background:var(--panel,#fff);border:1px solid var(--line,#d6e1ea);border-radius:10px;padding:6px 9px;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
   .gc-m .b small{display:block;font-size:10.5px;color:var(--muted,#5a6f83)}.gc-m .b small b{color:var(--ink,#1e2f40)}
@@ -43,7 +43,7 @@
   .gc-comp textarea{flex:1;resize:none;height:42px;border:1px solid var(--line,#d6e1ea);border-radius:8px;padding:8px;font:inherit;font-size:13px;background:var(--bg,#eef2f6);color:inherit}
   .gc-comp button{border:0;border-radius:8px;background:#2f6f9f;color:#fff;font-weight:600;padding:0 14px;cursor:pointer}
   .gc-ment{position:absolute;left:8px;bottom:calc(100% + 4px);width:calc(100% - 16px);background:var(--panel,#fff);border:1px solid var(--line,#d6e1ea);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:4px;display:grid;gap:2px;max-height:220px;overflow:auto}
-  .gc-win{width:min(600px,calc(100vw - 24px))!important}
+  .gc-win{width:min(820px,calc(100vw - 24px))!important;height:min(820px,calc(100vh - 110px))!important}.gc-main{min-width:0}
   .gc-body{flex:1;display:flex;min-height:0}
   .gc-main{flex:1;display:flex;flex-direction:column;min-width:0}
   .gc-chans{width:170px;flex:none;overflow-y:auto;background:#26394c;display:flex;flex-direction:column;gap:2px;padding:6px}
