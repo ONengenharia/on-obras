@@ -36,6 +36,8 @@
   .gc-comp .gc-resp button{background:none;color:inherit;padding:0 4px}.gc-resp{flex-basis:100%;display:flex;gap:6px;align-items:center;font-size:12px;border-left:3px solid var(--accent,#2f6f9f);padding:3px 8px;margin-bottom:4px;background:rgba(98,168,220,.12);border-radius:5px;grid-column:1/-1}.gc-resp span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gc-resp button{background:none;border:0;color:inherit;cursor:pointer}
   .gc-busca{display:flex;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line,#d6e1ea)}.gc-busca input{flex:1;border:1px solid var(--line,#d6e1ea);border-radius:7px;padding:5px 8px;font:inherit;font-size:13px;background:transparent;color:inherit}.gc-busca button{background:none;border:0;color:inherit;cursor:pointer}
   .gc-m mark{background:#ffe600;color:#222;border-radius:2px}.gc-m.flash .b{outline:2px solid #e0a800}
+  @keyframes gcTreme{0%,100%{transform:translate(0,0)}10%{transform:translate(-9px,4px)}20%{transform:translate(8px,-5px)}30%{transform:translate(-7px,-3px)}40%{transform:translate(9px,5px)}50%{transform:translate(-6px,3px)}60%{transform:translate(7px,-4px)}70%{transform:translate(-5px,2px)}80%{transform:translate(4px,-2px)}90%{transform:translate(-2px,1px)}}
+  html.gc-treme body{animation:gcTreme .6s ease-in-out}
   .gc-m .men{color:var(--accent,#2f6f9f);font-weight:700}
   .gc-comp{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-top:1px solid var(--line,#d6e1ea);position:relative}
   .gc-fila{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px;font-size:12px}.gc-fila:empty{display:none}.gc-fila span{background:#e3eef8;color:#1e2f40;border-radius:6px;padding:2px 4px 2px 8px}.gc-comp .gc-fila button{background:transparent;color:inherit;padding:0 4px}
@@ -144,6 +146,8 @@
     if (!BUSCA) L.scrollTop = L.scrollHeight;
   }
   let RESP = null, BUSCA = null; const ACH = {};
+  function tremerOn() { try { return localStorage.getItem("gc.tremer") !== "0"; } catch (e) { return true; } }
+  function tremer() { const h = document.documentElement; h.classList.remove("gc-treme"); void h.offsetWidth; h.classList.add("gc-treme"); setTimeout(() => h.classList.remove("gc-treme"), 700); try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} }
   async function irPara(id) { if (!msgs.some(m => m.id === id)) { const { data } = await sb.from("chat_msgs").select("*").eq("canal", canal).order("criado_em", { ascending: false }).limit(1000); msgs = (data || []).reverse(); }
     desenharLista(); const el = win.querySelector(`[data-mid="${CSS.escape(id)}"]`); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1800); } else alertaCurto("Mensagem não encontrada."); }
   function pintarResp() { const c = win.querySelector(".gc-comp"); let r = c.querySelector(".gc-resp"); if (!RESP) { if (r) r.remove(); return; }
@@ -158,11 +162,12 @@
       BUSCA = { q, res: (data || []).reverse() }; desenharLista(); }, 300); };
     bx.querySelector("button").onclick = () => { bx.remove(); BUSCA = null; desenharLista(); }; }
   function montar() {
-    win.innerHTML = `<div class="gc-top"><b>Chat da equipe</b><button data-busca title="Pesquisar na conversa" aria-label="Pesquisar">🔍</button><button data-x="min" title="Minimizar" aria-label="Minimizar">—</button><button data-x="fec" title="Fechar" aria-label="Fechar">✕</button></div>
+    win.innerHTML = `<div class="gc-top"><b>Chat da equipe</b><button data-trem title="Tremer a tela quando chegar mensagem (estilo MSN)" aria-label="Tremer">${tremerOn() ? "📳" : "🔕"}</button><button data-busca title="Pesquisar na conversa" aria-label="Pesquisar">🔍</button><button data-x="min" title="Minimizar" aria-label="Minimizar">—</button><button data-x="fec" title="Fechar" aria-label="Fechar">✕</button></div>
       <div class="gc-body"><div class="gc-chans">${chips()}</div><div class="gc-main"><div class="gc-list"></div>
       <div class="gc-comp"><div class="gc-ment" hidden></div><div class="gc-emo" hidden>${EMO.map(e=>`<button type="button">${e}</button>`).join("")}</div><button type="button" class="gc-eb" title="Emojis" aria-label="Emojis">😊</button><label class="gc-eb" title="Anexar arquivo ou foto" style="position:relative;overflow:hidden;cursor:pointer">📎<input type="file" class="gc-fi" multiple style="position:absolute;inset:0;opacity:0"></label><textarea placeholder="Mensagem… @ chama alguém · cole um print (Ctrl+V) · Enter envia"></textarea><button class="gc-env">Enviar</button><div class="gc-fila"></div></div></div></div>`;
     win.querySelectorAll(".gc-top [data-x]").forEach(b => b.onclick = fechar);
     win.querySelector("[data-busca]").onclick = abrirBusca;
+    win.querySelector("[data-trem]").onclick = e => { const on = !tremerOn(); try { localStorage.setItem("gc.tremer", on ? "1" : "0"); } catch (x) {} e.currentTarget.textContent = on ? "📳" : "🔕"; if (on) tremer(); };
     const emo = win.querySelector(".gc-emo");
     win.querySelector(".gc-eb").onclick = () => { emo.hidden = !emo.hidden; };
     emo.querySelectorAll("button").forEach(b => b.onclick = () => { const t = win.querySelector("textarea"), p = t.selectionStart ?? t.value.length; t.value = t.value.slice(0, p) + b.textContent + t.value.slice(t.selectionEnd ?? p); const q = p + b.textContent.length; t.focus(); t.setSelectionRange(q, q); emo.hidden = true; });
@@ -247,6 +252,7 @@
     sb.channel("on-global-" + eu)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_msgs" }, async p => {
         const m = p.new || {};
+        if (m.autor && m.autor !== eu && (m.canal === "geral" || String(m.canal).includes(eu)) && tremerOn() && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) tremer();
         if (aberto && m.canal === canal) { await carregar(); desenharLista(); await marcarLido(); }
         await contar();
         if (aberto) { const sc = win.querySelector(".gc-chans"); if (sc) { const x = sc.scrollLeft; sc.innerHTML = chips(); sc.scrollLeft = x; bindChips(); } }
