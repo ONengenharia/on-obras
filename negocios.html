@@ -772,6 +772,8 @@ async function abrir(id,manter){
         <label class="fld s4">E-mail<input type="email" value="${esc((c.cadastro||{}).email||"")}" ${dis} data-cad="email"></label>
         <label class="fld s4">Telefone / WhatsApp<input value="${esc(fmtFone(c.fone))}" ${dis} data-f="fone" inputmode="tel" placeholder="(54) 00000-0000"></label>
         <label class="fld s2">CEP<input value="${esc(fmtCep((c.cadastro||{}).cep))}" ${dis} data-cad="cep" inputmode="numeric" maxlength="9" placeholder="00000-000"></label>
+        <label class="fld s3">Pessoa de contato<input value="${esc((c.cadastro||{}).contato_nome||"")}" ${dis} data-cad="contato_nome" placeholder="Ex.: Daiane (compras)"></label>
+        <label class="fld s3">Telefone do contato<input value="${esc(fmtFone((c.cadastro||{}).contato_fone))}" ${dis} data-cad="contato_fone" inputmode="tel" placeholder="(51) 00000-0000"></label>
         <label class="fld s7">Endereço<input value="${esc((c.cadastro||{}).endereco||"")}" ${dis} data-cad="endereco"></label>
         <label class="fld s3">Número<input value="${esc((c.cadastro||{}).numero||"")}" ${dis} data-cad="numero"></label>
         <label class="fld s3">Complemento<input value="${esc((c.cadastro||{}).complemento||"")}" ${dis} data-cad="complemento" placeholder="apto, sala, bloco…"></label>
@@ -858,10 +860,10 @@ async function abrir(id,manter){
       try{const r=await fetch("https://viacep.com.br/ws/"+d+"/json/");const j=await r.json();if(j.erro)return toast("CEP não encontrado.");
         const set=(sel,v)=>{const e=gb.querySelector(sel);if(e&&v&&!e.value.trim()&&!e.disabled){e.value=v;e.dispatchEvent(new Event("change"))}};
         set('[data-cad="endereco"]',j.logradouro);set('[data-cad="bairro"]',j.bairro);set('[data-cad="uf"]',j.uf);set('[data-f="cidade"]',j.localidade+' ('+j.uf+')');cepEl.dispatchEvent(new Event("change"))}catch(e){}});
-    mascara(gb.querySelector('[data-cad="doc"]'),fmtDoc);mascara(gb.querySelector('[data-cad="cep"]'),fmtCep);mascara(gb.querySelector('[data-f="fone"]'),fmtFone);
+    mascara(gb.querySelector('[data-cad="doc"]'),fmtDoc);mascara(gb.querySelector('[data-cad="cep"]'),fmtCep);mascara(gb.querySelector('[data-f="fone"]'),fmtFone);mascara(gb.querySelector('[data-cad="contato_fone"]'),fmtFone);
     {const mk=gb.querySelector("#obMesmo");if(mk)mk.onchange=async()=>{const cd={...(c.cadastro||{})};cd.obra_mesmo=mk.checked;if(!mk.checked&&!cd.obra_end){cd.obra_end={endereco:cd.endereco||"",numero:cd.numero||"",bairro:cd.bairro||"",cidade:c.cidade||"",uf:cd.uf||"",cep:cd.cep||""}}if(await salvarCampos(c,{cadastro:cd}))abrir(c.id,true)};
       gb.querySelectorAll("[data-obe]").forEach(el=>el.onchange=async()=>{const k=el.dataset.obe;let v=el.value.trim();if(k==="uf")v=v.toUpperCase();if(k==="cep")v=v.replace(/\D/g,"");const cd={...(c.cadastro||{})};cd.obra_end={...(cd.obra_end||{}),[k]:v};await salvarCampos(c,{cadastro:cd})})}
-    gb.querySelectorAll("[data-cad]").forEach(el=>el.onchange=async()=>{const k=el.dataset.cad;let v=el.value.trim();if(k==="doc")v=v.replace(/\D/g,"");if(k==="uf")v=v.toUpperCase();if(k==="cep")v=v.replace(/\D/g,"");el.value=k==="doc"?fmtDoc(v):k==="cep"?fmtCep(v):v;await salvarCampos(c,{cadastro:{...(c.cadastro||{}),[k]:v}})});
+    gb.querySelectorAll("[data-cad]").forEach(el=>el.onchange=async()=>{const k=el.dataset.cad;let v=el.value.trim();if(k==="doc")v=v.replace(/\D/g,"");if(k==="uf")v=v.toUpperCase();if(k==="cep")v=v.replace(/\D/g,"");if(k==="contato_fone")v=v.replace(/\D/g,"");el.value=k==="doc"?fmtDoc(v):k==="cep"?fmtCep(v):k==="contato_fone"?fmtFone(v):v;await salvarCampos(c,{cadastro:{...(c.cadastro||{}),[k]:v}})});
     const gcB=$("#gcEnviar",gb);if(gcB)gcB.onclick=async()=>{const cd=c.cadastro||{};if(!String(c.cliente||"").trim()){toast("Preencha o nome do cliente.");return}
       gcB.disabled=true;const st=$("#gcSt",gb);st.textContent="Enviando…";const upd=!!cd.gc_id;
       const {data,error}=await sb.functions.invoke("gestaoclick",{body:{empresa:c.quadro==="solar"?"solar":"eletrica",acao:upd?"cliente_atualizar":"cliente_enviar",gc_id:cd.gc_id,cliente:{nome:c.cliente,fone:c.fone,cidade:String(c.cidade||"").replace(/\s*\([A-Za-z]{2}\)\s*$/,""),...cd}}});
