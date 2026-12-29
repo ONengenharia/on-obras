@@ -36,7 +36,7 @@ table{width:100%;font-size:13px;border-collapse:collapse}td{padding:6px;border-t
 const sb=DB.sb,root=document.getElementById("root"),$=s=>root.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sess=await DB.sessao();if(!sess){location.href="index.html?volta="+encodeURIComponent(location.pathname);return}
-const pf=await DB.meuPerfil();if(!pf||pf.papel!=="admin"){location.replace("portifolio.html?interno=1");return}
+const pf=await DB.meuPerfil();if(!pf){location.replace("portifolio.html?interno=1");return}const ADMPF=pf.papel==="admin";
 const LINK=new URL("portifolio.html",location.href).href;
 const DEST={"Completa (no sistema · mede tempo por página)":"portfolio.html","Completa (claude.ai · sem tempo)":"https://claude.ai/artifact/TfkieWqtEt33x87kPAAAzT","Resumida (claude.ai · sem tempo)":"https://claude.ai/artifact/JcrMpYiT45vk3Aoe9Y4Pb2"};
 let cfg=(await sb.from("portfolio_cfg").select("destino").eq("id",1).maybeSingle()).data||{destino:DEST.Completa};
@@ -63,7 +63,7 @@ function desenha(){
   root.innerHTML=`
   <div class="card"><div class="top"><div><h1>📘 Portfólio ON Engenharia</h1><div class="sub">Mande sempre este link. Cada abertura é registrada e o cliente vai direto para a revista.</div></div><a class="btn" href="index.html">← Início</a></div>
    <div class="lnk"><div class="url" id="u">${esc(LINK)}</div><button class="btn pri" id="cp">Copiar</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Conheça o portfólio da ON Engenharia: "+LINK)}">WhatsApp</a>
-   <select id="ds" title="Para onde o link leva">${Object.keys(DEST).map(k=>`<option ${k===destNome?"selected":""}>${k}</option>`).join("")}<option ${destNome==="Outro"?"selected":""} value="Outro">Outro endereço…</option></select>
+   <select id="ds" title="Para onde o link leva" ${ADMPF?"":"disabled"}>${Object.keys(DEST).map(k=>`<option ${k===destNome?"selected":""}>${k}</option>`).join("")}<option ${destNome==="Outro"?"selected":""} value="Outro">Outro endereço…</option></select>
    <a class="btn" href="portifolio.html?interno=1" target="_blank" rel="noopener" title="Abre sem contar no relatório">Abrir ↗</a></div>
    <div class="note" style="margin-top:6px">Destino atual: ${esc(cfg.destino)} · “Abrir ↗” daqui não conta no relatório.</div></div>
   <div class="k"><div class="card"><span>Aberturas em ${ANO}</span><b>${doAno.length}</b></div><div class="card"><span>Pessoas diferentes (aparelhos)</span><b>${new Set(doAno.map(a=>a.visitante||Math.random())).size}</b></div><div class="card"><span>${MSL[MES]}</span><b>${doMes.length}</b></div><div class="card"><span>Celular · computador</span><b>${doAno.length?pc+"% · "+(100-pc)+"%":"—"}</b></div></div>
