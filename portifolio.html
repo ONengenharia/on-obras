@@ -16,7 +16,7 @@
 <script src="js/db.js"></script>
 <script>
 (async()=>{
-  const PADRAO="https://claude.ai/artifact/TfkieWqtEt33x87kPAAAzT";
+  const PADRAO="portfolio.html";
   const ir=u=>{location.replace(u||PADRAO)};
   const qs=new URLSearchParams(location.search);
   let v="";try{v=localStorage.getItem("on.pf.v")||"";if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("on.pf.v",v)}}catch(e){}
@@ -24,7 +24,8 @@
   const geo=await Promise.race([fetch("https://ipwho.is/?fields=city,region_code,region,country_code,success").then(r=>r.json()).catch(()=>({})),new Promise(r=>setTimeout(()=>r({}),1800))]);
   const info={v,aparelho,ref:qs.get("ref")||(document.referrer?new URL(document.referrer).hostname:""),cidade:geo.city||"",uf:geo.region_code||geo.region||"",pais:geo.country_code||""};
   if(qs.get("interno")==="1"){try{const r=await DB.sb.from("portfolio_cfg").select("destino").eq("id",1).single();ir(r.data&&r.data.destino)}catch(e){ir()}return}
-  try{const r=await Promise.race([DB.sb.rpc("portfolio_abrir",{info}),new Promise(r=>setTimeout(()=>r({}),3000))]);ir(r&&r.data)}catch(e){ir()}
+  try{const r=await Promise.race([DB.sb.rpc("portfolio_abrir2",{info}),new Promise(r=>setTimeout(()=>r({}),3000))]);const d=r&&r.data||{};let u=d.destino||PADRAO;
+    if(d.id&&!/^https?:/i.test(u))u+=(u.includes("?")?"&":"?")+"a="+d.id;ir(u)}catch(e){ir()}
   setTimeout(()=>{document.getElementById("m").innerHTML='Se não abrir, <a href="'+PADRAO+'">clique aqui</a>.'},4000);
 })();
 </script>

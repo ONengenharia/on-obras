@@ -38,9 +38,11 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const sess=await DB.sessao();if(!sess){location.href="index.html?volta="+encodeURIComponent(location.pathname);return}
 const pf=await DB.meuPerfil();if(!pf||pf.papel!=="admin"){location.replace("portifolio.html?interno=1");return}
 const LINK=new URL("portifolio.html",location.href).href;
-const DEST={"Completa":"https://claude.ai/artifact/TfkieWqtEt33x87kPAAAzT","Resumida":"https://claude.ai/artifact/JcrMpYiT45vk3Aoe9Y4Pb2"};
+const DEST={"Completa (no sistema · mede tempo por página)":"portfolio.html","Completa (claude.ai · sem tempo)":"https://claude.ai/artifact/TfkieWqtEt33x87kPAAAzT","Resumida (claude.ai · sem tempo)":"https://claude.ai/artifact/JcrMpYiT45vk3Aoe9Y4Pb2"};
 let cfg=(await sb.from("portfolio_cfg").select("destino").eq("id",1).maybeSingle()).data||{destino:DEST.Completa};
-let A=[];{let de=0;for(;;){const r=await sb.from("portfolio_acessos").select("quando,visitante,cidade,uf,pais,aparelho,ref").order("quando",{ascending:false}).range(de,de+999);if(r.error){root.innerHTML=`<p class="msg">${esc(r.error.message)}</p>`;return}A=A.concat(r.data||[]);if(!r.data||r.data.length<1000)break;de+=1000}}
+let A=[];{let de=0;for(;;){const r=await sb.from("portfolio_acessos").select("id,quando,visitante,cidade,uf,pais,aparelho,ref").order("quando",{ascending:false}).range(de,de+999);if(r.error){root.innerHTML=`<p class="msg">${esc(r.error.message)}</p>`;return}A=A.concat(r.data||[]);if(!r.data||r.data.length<1000)break;de+=1000}}
+let T=[];{let de=0;for(;;){const r=await sb.from("portfolio_tempos").select("acesso_id,pagina,titulo,ms").range(de,de+999);if(r.error)break;T=T.concat(r.data||[]);if(!r.data||r.data.length<1000)break;de+=1000}}
+const fmtT=ms=>{const s=Math.round(ms/1000);return s<60?s+" s":Math.floor(s/60)+" min "+String(s%60).padStart(2,"0")+" s"};
 const hoje=new Date();let ANO=hoje.getFullYear(),MES=hoje.getMonth();
 const MS=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"],MSL=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const loc=a=>a.cidade?(a.cidade+(a.uf?" ("+a.uf+")":"")+(a.pais&&a.pais!=="BR"?" · "+a.pais:"")):"Não identificada";
@@ -50,6 +52,13 @@ function desenha(){
   const nd=new Date(ANO,MES+1,0).getDate(),pd=Array.from({length:nd},(_,i)=>doMes.filter(a=>new Date(a.quando).getDate()===i+1).length),mxd=Math.max(1,...pd);
   const cel=doAno.filter(a=>a.aparelho==="celular").length,pc=doAno.length?Math.round(cel/doAno.length*100):0;
   const cid={};doAno.forEach(a=>{const k=loc(a);cid[k]=(cid[k]||0)+1});const CL=Object.entries(cid).sort((a,b)=>b[1]-a[1]),top=CL.slice(0,8),outras=CL.slice(8).reduce((s,x)=>s+x[1],0),mxc=Math.max(1,...top.map(x=>x[1]),outras);
+  const ids=new Set(doAno.map(a=>a.id)),TA=T.filter(t=>ids.has(t.acesso_id)),vis=new Set(TA.map(t=>t.acesso_id)).size;
+  const PGm={};TA.forEach(t=>{const g=PGm[t.pagina]||(PGm[t.pagina]={tit:t.titulo,n:0,ms:0});g.n++;g.ms+=t.ms;if(t.titulo)g.tit=t.titulo});
+  const PGl=Object.entries(PGm).map(([k,g])=>({p:+k,...g,med:g.ms/g.n,alc:vis?g.n/vis:0})).sort((a,b)=>a.p-b.p),mxm=Math.max(1,...PGl.map(x=>x.med));
+  const totMed=vis?TA.reduce((s,t)=>s+t.ms,0)/vis:0;
+  const tempoHtml=`<div class="card"><h3>⏱ Tempo por página · ${ANO}</h3>${vis?`<div class="note" style="margin-bottom:8px">${vis} visita(s) com tempo medido · tempo médio por visita <b style="color:var(--ink)">${fmtT(totMed)}</b> · ${PGl.length} páginas vistas</div>
+    <table><tr><td class="note">Pág.</td><td class="note">Página</td><td class="note">Tempo médio</td><td class="note" style="width:28%"></td><td class="note">Chegaram</td></tr>${PGl.map(x=>`<tr><td>${x.p+1}</td><td>${esc(x.tit||"Página "+(x.p+1))}</td><td><b>${fmtT(x.med)}</b></td><td><div class="cb"><i style="width:${x.med*100/mxm}%;background:var(--blue)"></i></div></td><td>${Math.round(x.alc*100)}%</td></tr>`).join("")}</table>`
+    :'<p class="note">Ainda sem tempo medido. Ele é registrado quando o destino é “Completa (no sistema)” e alguém abre pelo link.</p>'}</div>`;
   const destNome=Object.keys(DEST).find(k=>DEST[k]===cfg.destino)||"Outro";
   root.innerHTML=`
   <div class="card"><div class="top"><div><h1>📘 Portfólio ON Engenharia</h1><div class="sub">Mande sempre este link. Cada abertura é registrada e o cliente vai direto para a revista.</div></div><a class="btn" href="index.html">← Início</a></div>
@@ -63,7 +72,7 @@ function desenha(){
     <h3 style="margin-top:14px">${MSL[MES]} · por dia <span class="note">(clique num mês para trocar)</span></h3>
     <div class="days">${pd.map((x,i)=>`<div class="dw" title="${i+1}/${MES+1}: ${x}"><div class="db" style="height:${Math.round(80*x/mxd)}px"></div><span>${i+1}</span></div>`).join("")}</div></div>
    <div style="display:grid;gap:14px;align-content:start"><div class="card"><h3>Cidades · ${ANO}</h3>${CL.length?top.map(([c,n])=>`<div class="cr"><span>${esc(c)}</span><div class="cb"><i style="width:${n*100/mxc}%"></i></div><b>${n}</b></div>`).join("")+(outras?`<div class="cr"><span>Outras</span><div class="cb"><i style="width:${outras*100/mxc}%"></i></div><b>${outras}</b></div>`:""):'<p class="note">Nenhuma abertura ainda.</p>'}</div>
-    <div class="card"><h3>Últimas aberturas</h3>${A.length?`<table>${A.slice(0,12).map(a=>`<tr><td>${new Date(a.quando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(loc(a))}</td><td>${a.aparelho==="celular"?"📱 Celular":"💻 Computador"}</td><td class="note">${esc(a.ref||"")}</td></tr>`).join("")}</table>`:'<p class="note">Nenhuma abertura ainda. Mande o link para um cliente e volte aqui.</p>'}</div></div></div>`;
+    <div class="card"><h3>Últimas aberturas</h3>${A.length?`<table>${A.slice(0,12).map(a=>`<tr><td>${new Date(a.quando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(loc(a))}</td><td>${a.aparelho==="celular"?"📱 Celular":"💻 Computador"}</td><td class="note">${esc(a.ref||"")}</td></tr>`).join("")}</table>`:'<p class="note">Nenhuma abertura ainda. Mande o link para um cliente e volte aqui.</p>'}</div></div></div>${tempoHtml}`;
   $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(LINK);$("#cp").textContent="Copiado ✓"}catch(e){prompt("Copie o link:",LINK)}};
   $("#aA").onclick=()=>{ANO--;desenha()};$("#aB").onclick=()=>{ANO++;desenha()};
   root.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{MES=+b.dataset.m;desenha()});
