@@ -71,6 +71,8 @@ function desenha(){
     const r=await sb.from("portfolio_cfg").update({destino:d,atualizado_em:new Date().toISOString()}).eq("id",1);if(r.error){alert(r.error.message);return}cfg.destino=d;desenha()};
 }
 desenha();
+try{localStorage.setItem("pf.visto",new Date().toISOString())}catch(e){}
+DB.sb.from("notificacoes").update({lido:true}).eq("user_id",sess.user.id).eq("tipo","portfolio").eq("lido",false).then(()=>{});
 })();
 </script>
 </body>
