@@ -714,14 +714,22 @@ async function vincularEquipe(){
   m.querySelector("#eqOk").onclick=async()=>{const sel=[...m.querySelectorAll("[data-eq]:checked")].map(c=>(d.data||[]).find(x=>x.id===c.dataset.eq));if(!sel.length){m.remove();return}
     const vis=m.querySelector("#eqVis").checked;m.querySelector("#eqOk").disabled=true;
     let G=(S.docsGrupos||(S.docsGrupos=[])).find(g=>g.nome==="Documentos da equipe");if(!G){G={id:uid(),nome:"Documentos da equipe"};S.docsGrupos.push(G)}
-    let ok=0;for(const x of sel){try{toast("Copiando "+x.tipo+"…");
-      const dl=await DB.sb.storage.from("cofre").download(x.arquivo_path);if(dl.error)throw dl.error;
-      const pes=(P[x.colaborador_id]||{}).nome?" – "+P[x.colaborador_id].nome:"";const ext=(x.arquivo_nome||"").match(/\.\w+$/);
-      const nome=x.tipo+(x.titulo?" "+x.titulo:"")+pes+(ext?ext[0]:"");
-      const r=await assetsNs.upload(dl.data,nome);
+    const ctxO=(DB.ctx&&DB.ctx()||{}).obraId||obraId,vinc=[];let ok=0,pul=0,feitos=0;
+    const um=async x=>{try{
+      const ant=(S.docs||[]).find(a=>a.equipe===x.id);
+      if(ant&&ant.url&&ant.data&&x.atualizado_em&&String(x.atualizado_em).slice(0,10)<=ant.data){ant.visivel=vis||ant.visivel;pul++;vinc.push(x.id);return}
+      const pes=(P[x.colaborador_id]||{}).nome?" – "+P[x.colaborador_id].nome:"";const ext=((x.arquivo_nome||x.arquivo_path||"").match(/\.\w+$/)||[""])[0];
+      const nome=x.tipo+(x.titulo?" "+x.titulo:"")+pes+ext;const dst=ctxO+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+ext.toLowerCase();
+      let url=null,tam=0;
+      const cp=await DB.sb.storage.from("cofre").copy(x.arquivo_path,dst,{destinationBucket:"obras"});
+      if(!cp.error)url=DB.sb.storage.from("obras").getPublicUrl(dst).data.publicUrl;
+      else{const dl=await DB.sb.storage.from("cofre").download(x.arquivo_path);if(dl.error)throw dl.error;tam=dl.data.size;url=(await assetsNs.upload(dl.data,nome)).url}
       S.docs=(S.docs||[]).filter(a=>a.equipe!==x.id);
-      S.docs.push({id:uid(),nome,tam:dl.data.size,tipo:dl.data.type||"",url:r.url,data:today(),grupo:G.id,visivel:vis,equipe:x.id});
-      if(obraId)await O.from("equipe_doc_obras").upsert({doc_id:x.id,obra_id:String(obraId)});ok++}catch(e){toast(x.tipo+": não foi possível copiar.")}}
+      S.docs.push({id:uid(),nome,tam,tipo:/\.pdf$/i.test(ext)?"application/pdf":/\.(jpe?g|png|webp)$/i.test(ext)?"image/"+ext.slice(1).toLowerCase().replace("jpg","jpeg"):"",url,data:today(),grupo:G.id,visivel:vis,equipe:x.id});
+      vinc.push(x.id);ok++}catch(e){toast(x.tipo+": não foi possível copiar.")}finally{feitos++;const b=m.querySelector("#eqOk");if(b)b.textContent=`Vinculando ${feitos}/${sel.length}…`}};
+    const fila=[...sel];await Promise.all(Array.from({length:Math.min(5,fila.length)},async()=>{while(fila.length)await um(fila.shift())}));
+    if(obraId&&vinc.length)try{await O.from("equipe_doc_obras").upsert(vinc.map(id=>({doc_id:id,obra_id:String(obraId)})))}catch(e){}
+    if(pul)toast(pul+" já estavam atualizados (não copiados de novo).");
     m.remove();if(ok){touch();renderSide();toast(ok+" documento(s) vinculado(s). Clique em Salvar.")}};
 }
 function docsGruposBind(pane){
