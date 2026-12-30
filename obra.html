@@ -202,6 +202,8 @@ svg.net line.hit{stroke:transparent}
 .eq{display:flex;gap:6px;flex-wrap:wrap}
 .eq span{font-size:11.5px;padding:2px 8px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:600}
 /* modal */
+.eqp{border:1px solid var(--line);border-radius:10px;margin:6px 0;padding:0 10px}.eqp>summary{cursor:pointer;padding:9px 0;font-size:14px}.eqp[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+.axl .ax{flex-wrap:wrap}.axl .ax .axn{flex:1 1 180px;min-width:0;word-break:normal;overflow-wrap:anywhere}
 .modal{position:fixed;inset:0;background:rgba(10,16,22,.55);display:grid;place-items:center;padding:16px;z-index:950}
 .modal form,.modal .box{background:var(--panel);border-radius:12px;padding:18px;width:min(560px,100%);display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-height:100%;overflow-y:auto;overflow-x:hidden}
 .modal form select,.modal form input:not([type=checkbox]):not([type=radio]):not([type=color]),.modal form textarea{max-width:100%;min-width:0;width:100%;box-sizing:border-box;text-overflow:ellipsis}
@@ -682,11 +684,16 @@ function bindAnexos(pane,key="anexos"){
 /* ---------- documentos em grupos ---------- */
 function docsGruposHtml(){
   const edit=admEd(),G=S.docsGrupos||[],D=(S.docs||[]).filter(a=>edit||a.visivel);
+  const linhaDoc=(a,curto)=>`<div class="ax"><span class="axi">${ficon(a.nome)}</span><button class="axn" data-axo="${a.id}">${esc(curto?docCurto(a):a.nome)}<small>${a.tam?fsize(a.tam):""}${a.data?" · "+fdate(a.data):""}</small></button><a class="btn" href="${esc(urlBaixar(a))}" download="${esc(a.nome)}" target="_blank" rel="noopener" title="Baixar">⬇ Baixar</a>${edit?`<select data-dgm="${a.id}" title="Mover para o grupo" style="max-width:110px"><option value="">Sem grupo</option>${G.map(x=>`<option value="${x.id}" ${x.id===a.grupo?"selected":""}>${esc(x.nome)}</option>`).join("")}</select><label class="note" style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input type="checkbox" data-axv="${a.id}" ${a.visivel?"checked":""}> Visível ao cliente</label><button class="lnk del" data-axd="${a.id}">Excluir</button>`:""}</div>`;
+  const docCurto=a=>a.pessoa?String(a.nome).replace(" – "+a.pessoa,""):String(a.nome).replace(/ – [^.–]+(\.\w+)?$/,"$1");
+  const docPessoa=a=>a.pessoa||((String(a.nome).match(/ – ([^.–]+?)(\.\w+)?$/)||[])[1])||"Empresa";
+  const eqGrupos=lista=>{const M={};lista.forEach(a=>(M[docPessoa(a)]=M[docPessoa(a)]||[]).push(a));
+    return Object.keys(M).sort((x,y)=>(x==="Empresa")-(y==="Empresa")||x.localeCompare(y)).map(n=>`<details class="eqp"><summary>${n==="Empresa"?"🏢":"👷"} <b>${esc(n)}</b> <span class="note" style="display:inline">· ${M[n].length} doc.</span></summary><div class="axl">${M[n].map(a=>linhaDoc(a,true)).join("")}</div></details>`).join("")};
   const sec=(g,lista)=>{
     if(!edit&&!lista.length)return "";
     const id=g?g.id:"";
     return `<div class="mh" style="margin-top:14px"><span class="lbl">${g?"📁 "+esc(g.nome):"Sem grupo"}</span>${edit?`<span style="display:flex;gap:8px;align-items:center">${g?`<button class="lnk" data-dgr="${id}">Renomear</button><button class="lnk del" data-dgd="${id}">Excluir grupo</button>`:""}<label class="btn" style="position:relative;overflow:hidden">+ Anexar<input type="file" multiple data-dgu="${id}" style="position:absolute;inset:0;opacity:0"></label></span>`:""}</div>`
-     +(lista.length?`<div class="axl">${lista.map(a=>`<div class="ax"><span class="axi">${ficon(a.nome)}</span><button class="axn" data-axo="${a.id}">${esc(a.nome)}<small>${a.tam?fsize(a.tam):""}${a.data?" · "+fdate(a.data):""}</small></button><a class="btn" href="${esc(urlBaixar(a))}" download="${esc(a.nome)}" target="_blank" rel="noopener" title="Baixar">⬇ Baixar</a>${edit?`<select data-dgm="${a.id}" title="Mover para o grupo" style="max-width:110px"><option value="">Sem grupo</option>${G.map(x=>`<option value="${x.id}" ${x.id===a.grupo?"selected":""}>${esc(x.nome)}</option>`).join("")}</select><label class="note" style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input type="checkbox" data-axv="${a.id}" ${a.visivel?"checked":""}> Visível ao cliente</label><button class="lnk del" data-axd="${a.id}">Excluir</button>`:""}</div>`).join("")}</div>`:`<p class="empty">${edit?"Nenhum documento neste grupo.":""}</p>`);
+     +(lista.length?(g&&g.nome==="Documentos da equipe"?eqGrupos(lista):`<div class="axl">${lista.map(a=>linhaDoc(a)).join("")}</div>`):`<p class="empty">${edit?"Nenhum documento neste grupo.":""}</p>`);
   };
   const ids=new Set(G.map(g=>g.id));
   const sem=D.filter(a=>!a.grupo||!ids.has(a.grupo));
@@ -725,7 +732,7 @@ async function vincularEquipe(){
       if(!cp.error)url=DB.sb.storage.from("obras").getPublicUrl(dst).data.publicUrl;
       else{const dl=await DB.sb.storage.from("cofre").download(x.arquivo_path);if(dl.error)throw dl.error;tam=dl.data.size;url=(await assetsNs.upload(dl.data,nome)).url}
       S.docs=(S.docs||[]).filter(a=>a.equipe!==x.id);
-      S.docs.push({id:uid(),nome,tam,tipo:/\.pdf$/i.test(ext)?"application/pdf":/\.(jpe?g|png|webp)$/i.test(ext)?"image/"+ext.slice(1).toLowerCase().replace("jpg","jpeg"):"",url,data:today(),grupo:G.id,visivel:vis,equipe:x.id});
+      S.docs.push({id:uid(),nome,tam,tipo:/\.pdf$/i.test(ext)?"application/pdf":/\.(jpe?g|png|webp)$/i.test(ext)?"image/"+ext.slice(1).toLowerCase().replace("jpg","jpeg"):"",url,data:today(),grupo:G.id,visivel:vis,equipe:x.id,pessoa:(P[x.colaborador_id]||{}).nome||"Empresa"});
       vinc.push(x.id);ok++}catch(e){toast(x.tipo+": não foi possível copiar.")}finally{feitos++;const b=m.querySelector("#eqOk");if(b)b.textContent=`Vinculando ${feitos}/${sel.length}…`}};
     const fila=[...sel];await Promise.all(Array.from({length:Math.min(5,fila.length)},async()=>{while(fila.length)await um(fila.shift())}));
     if(obraId&&vinc.length)try{await O.from("equipe_doc_obras").upsert(vinc.map(id=>({doc_id:id,obra_id:String(obraId)})))}catch(e){}
