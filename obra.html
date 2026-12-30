@@ -299,8 +299,14 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 const PST={previsto:"Previsto",andamento:"Em andamento",executado:"Executado"};
 const TIPOS=["Poste","Transformador","Luminária","Ocorrência","Outro"];
 const NETC={MT:"#c2185b",BT50:"#1565c0",BT70:"#00897b"};
-const corRede=k=>(S.cores&&/^#[0-9a-f]{6}$/i.test(S.cores[k]||"")?S.cores[k]:NETC[k]);
-const netKey=g=>g.tipo==="MT"?"MT":"BT"+(g.bt||"50");
+const PAL=["#c2185b","#1565c0","#00897b","#ef6c00","#6a1b9a","#2e7d32","#ad1457","#00838f","#5d4037"];
+const corRede=k=>(S.cores&&/^#[0-9a-f]{6}$/i.test(S.cores[k]||"")?S.cores[k]:NETC[k]||PAL[(REDK().indexOf(k)+PAL.length)%PAL.length]);
+const rkTipo=k=>{if(!/^R:/.test(k||""))return k==="MT"?"MT":"BT";const q=(S.quant||[]).find(x=>"R:"+x.id===k);return q&&/\bMT\b|m[ée]dia tens|CAA|\bCA\b|compacta|spacer|protegid/i.test((q.nome||"")+" "+(q.spec||""))&&!/\bBT\b|baixa/i.test(q.nome||"")?"MT":"BT"};
+/* redes que dá para traçar: uma por item dos quantitativos que conta "metros no mapa" (legado MT/BT50/BT70 ou rede própria R:<item>) */
+function REDK(){const L=[];(S.quant||[]).forEach(q=>{const a=q.auto||"";if((/^R:/.test(a)||["MT","BT50","BT70"].includes(a))&&!L.includes(a))L.push(a)});
+  (S.redes||[]).forEach(g=>{const k=netKey(g);if(!L.includes(k)&&(!/^R:/.test(k)||(S.quant||[]).some(q=>"R:"+q.id===k)))L.push(k)});
+  return L.length?L:["MT","BT50","BT70"]}
+const netKey=g=>g.rk||(g.tipo==="MT"?"MT":"BT"+(g.bt||"50"));
 const NETN={MT:"Rede MT",BT50:"Rede BT 3×50",BT70:"Rede BT 3×70"};
 const AUTON={"":"Lançamento manual",postes:"Postes executados no mapa",lum:"Luminárias executadas no mapa",trafo:"Transformadores executados no mapa",MT:"Metros de rede MT executada no mapa",BT50:"Metros de BT 3×50 executada no mapa",BT70:"Metros de BT 3×70 executada no mapa"};
 const ptById=id=>S.pontos.find(p=>p.id===id);
@@ -324,7 +330,7 @@ const qConta=q=>q.auto?mapCount(q.auto,false,"exec"):(+q.exec||0);
 const qAnd=q=>q.auto?mapCount(q.auto,false,"and"):0;
 const andTxt=(n,un)=>n>0?` <span class="andm" title="Em andamento (conta 50% no avanço)">+${un==="m"?fmt0(n):fmt(n)} em andamento</span>`:"";
 const qPrev=q=>+q.prev>0?+q.prev:0;
-const netN=k=>{const q=(S.quant||[]).find(x=>x.auto===k);return q&&q.nome?String(q.nome).replace(/\(\d+\)\s*$/,"").trim():NETN[k]};
+const netN=k=>{const q=(S.quant||[]).find(x=>x.auto===k)||(/^R:/.test(k||"")?(S.quant||[]).find(x=>"R:"+x.id===k):null);return q&&q.nome?String(q.nome).replace(/\(\d+\)\s*$/,"").trim():NETN[k]};
 const qPct=q=>qPrev(q)>0?Math.min(100,qExec(q)/qPrev(q)*100):0;
 const PESO0={postes:30,MT:20,BT50:20,BT70:20,lum:18,trafo:12};
 /* avanço físico: média ponderada pelos pesos (só itens com previsto). Sem pesos definidos, média simples como antes */
@@ -395,7 +401,7 @@ const KPI_CAT={
 };
 function kpiItens(c){
   const cat=KPI_CAT[c];
-  return S.quant.filter(q=>q.auto?cat.autos.includes(q.auto):cat.re.test(q.nome||""));
+  return S.quant.filter(q=>q.auto?(cat.autos.includes(q.auto)||(/^R:/.test(q.auto)&&(c==="MT"||c==="BT")&&rkTipo(q.auto)===c)):cat.re.test(q.nome||""));
 }
 function renderKpis(){
   const p=overall();
@@ -531,7 +537,7 @@ function renderSide(){try{sessionStorage.setItem("obra.tab."+location.search,tab
     pane.innerHTML=(edit?'<div class="row"><span class="note">Itens com “mapa” são contados sozinhos a partir dos pontos e da rede executados.</span><span><button class="lnk" id="qPeso" title="Define pesos: postes 30, MT 20, BT 20, luminárias 18, transformadores 12">Pesos sugeridos</button> <button class="lnk" id="qAdd">+ Item</button></span></div>':"")
     +S.quant.map(q=>{const p=qPct(q),v=qConta(q);return `<div class="q"><div class="r1"><span class="nm">${esc(q.nome)}${q.auto?'<span class="tag">mapa</span>':""}</span><span class="val">${q.un==="m"?fmt0(v):fmt(v)} / ${q.un==="m"?fmt0(qPrev(q)):fmt(qPrev(q))} ${esc(q.un)} · <b>${Math.round(p)}%</b>${andTxt(qAnd(q),q.un)}</span></div><div class="spec">${esc(q.spec)}${pesoOn()?`${q.spec?" · ":""}<b title="Peso deste item no avanço da obra">Peso ${fmt(+q.peso||0)}%</b>${qPrev(q)>0?"":' <span class="note" title="Sem quantidade prevista, o item fica fora do cálculo do avanço até você informar o previsto">· sem previsto, fora do cálculo</span>'}`:""}</div><div class="bar ${p>=100?"full":""}"><b style="width:${p}%"></b></div>${edit?`<div class="qe">${q.auto?"":`<label>Exec. <input type="number" step="any" min="0" id="qe-${q.id}" data-q="${q.id}" value="${q.exec}"></label>`}<button class="lnk" data-qedit="${q.id}">Editar</button><button class="lnk del" data-qdel="${q.id}">Remover</button></div>`:""}</div>`}).join("")
     +(()=>{if(!pesoOn())return"";const t=Math.round(S.quant.reduce((a,q)=>a+(+q.peso||0),0)*100)/100,ok=Math.abs(t-100)<0.01;return `<div class="q" style="border-top:1px solid var(--line);padding-top:8px"><div class="r1"><span class="nm">Soma dos pesos</span><span class="val" style="color:${ok?"var(--ok)":"var(--bad,#c2185b)"}"><b>${fmt(t)}%</b> ${ok?"✓ fecha 100%":t>100?"· excede "+fmt(Math.round((t-100)*100)/100)+"%":"· faltam "+fmt(Math.round((100-t)*100)/100)+"%"}</span></div>${edit&&!ok&&t>0?'<button class="lnk" id="qNorm">Ajustar proporcionalmente para 100%</button>':""}</div>`})()
-    +(S.quant.some(q=>q.auto==="MT"||q.auto==="BT50"||q.auto==="BT70")?'<p class="note">Metragem de rede medida sobre a planta, pela escala do desenho. Valor aproximado.</p>':"");
+    +(S.quant.some(q=>q.auto==="MT"||q.auto==="BT50"||q.auto==="BT70"||/^R:/.test(q.auto||""))?'<p class="note">Metragem de rede medida sobre a planta, pela escala do desenho. Valor aproximado.</p>':"");
     if(edit){pane.querySelectorAll("input[data-q]").forEach(i=>i.onchange=()=>{S.quant.find(x=>x.id===i.dataset.q).exec=Math.max(0,parseFloat(i.value)||0);touch();renderStats()});
       pane.querySelectorAll("[data-qedit]").forEach(b=>b.onclick=()=>editQuant(b.dataset.qedit));
       pane.querySelectorAll("[data-qdel]").forEach(b=>b.onclick=()=>confirmBox("Remover este item?",()=>{S.quant=S.quant.filter(q=>q.id!==b.dataset.qdel);touch();renderStats()}));
@@ -746,7 +752,7 @@ function openAnexo(a){
 }
 /* ---------- mapa: pontos e rede ---------- */
 const verBtn=(k,l)=>`<button class="btn ${VOC.has(k)?"on":""}" data-voc="${k}" title="${VOC.has(k)?"Mostrar":"Ocultar"} ${esc(l)} no mapa">${VOC.has(k)?"🙈":"👁"} ${esc(l)}</button>`;
-const verHtml=()=>`<span style="display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center"><span class="note" style="align-self:center;background:var(--panel,#fff);padding:2px 6px;border-radius:6px">Ver:</span>${verBtn("planta","Planta")}${["MT","BT50","BT70"].map(k=>verBtn(k,netN(k).replace(/^Rede\s+/i,""))).join("")}${verBtn("postes","Postes")}${verBtn("trafo","Trafos")}</span>`;
+const verHtml=()=>`<span style="display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center"><span class="note" style="align-self:center;background:var(--panel,#fff);padding:2px 6px;border-radius:6px">Ver:</span>${verBtn("planta","Planta")}${REDK().map(k=>verBtn(k,netN(k).replace(/^Rede\s+/i,""))).join("")}${verBtn("postes","Postes")}${verBtn("trafo","Trafos")}</span>`;
 function aplicaVer(){const im=$("#img");if(im)im.style.visibility=VOC.has("planta")?"hidden":"";renderNet();renderPins()}
 function bindVer(b){b.querySelectorAll("[data-voc]").forEach(x=>x.onclick=()=>{const k=x.dataset.voc;VOC.has(k)?VOC.delete(k):VOC.add(k);renderMapbar();aplicaVer()})}
 function renderMapbar(){
@@ -754,7 +760,7 @@ function renderMapbar(){
   if(!edit||view==="mob"){placing=false;tracing=null;b.innerHTML=verHtml();bindVer(b);b.onpointerdown=e=>e.stopPropagation();return}
   b.innerHTML=`<button class="btn ${placing?"on":""}" id="bPlace">${placing?"Cancelar":"+ Ponto"}</button>`
    +(massa?`<button class="btn on" id="bMassa">Concluir em massa · ${massa.feitos.length} criado(s) · próximo ${esc(massa.pref)}${massa.n}</button><button class="btn" id="bMassaUn" ${massa.feitos.length?"":"disabled"}>↶ Desfazer último</button>`:`<button class="btn" id="bMassa" title="Marcar vários postes seguidos no mapa, sem abrir janela a cada um">⚡ Postes em massa</button>`)
-   +["MT","BT50","BT70"].map(k=>[k,netN(k).replace(/^Rede\s+/i,"")]).map(([k,l])=>`<span style="display:inline-flex;align-items:center;gap:2px"><button class="btn ${tracing===k?"on":""}" data-tr="${k}">${tracing===k?"Concluir "+l:"Traçar "+l}</button><input type="color" data-cor="${k}" value="${corRede(k)}" title="Cor desta rede no mapa" aria-label="Cor ${esc(l)}" style="width:26px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer"></span>`).join("");
+   +REDK().map(k=>[k,netN(k).replace(/^Rede\s+/i,"")]).map(([k,l])=>`<span style="display:inline-flex;align-items:center;gap:2px"><button class="btn ${tracing===k?"on":""}" data-tr="${k}">${tracing===k?"Concluir "+l:"Traçar "+l}</button><input type="color" data-cor="${k}" value="${corRede(k)}" title="Cor desta rede no mapa" aria-label="Cor ${esc(l)}" style="width:26px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer"></span>`).join("");
   $("#bPlace").onclick=()=>{placing=!placing;tracing=null;anchor=null;massa=null;renderMapbar();updHint();renderPins()};
   $("#bMassa").onclick=()=>{if(massa){const n=massa.feitos.length;massa=null;renderMapbar();updHint();renderStats();toast(n+" poste(s) criado(s).");return}
     const ult=S.pontos.filter(isPoste).map(x=>String(x.titulo||"").match(/^(\D*)(\d+)$/)).filter(Boolean).pop();
@@ -783,9 +789,9 @@ function renderPins(){
 }
 function traceTap(id){
   if(!anchor||anchor===id){anchor=id;renderPins();updHint();return}
-  const tipo=tracing==="MT"?"MT":"BT",bt=tracing==="MT"?"":tracing.slice(2);
+  const rk=/^R:/.test(tracing)?tracing:null,tipo=rk?rkTipo(rk):tracing==="MT"?"MT":"BT",bt=rk||tracing==="MT"?"":tracing.slice(2);
   const dup=S.redes.some(g=>netKey(g)===tracing&&((g.a===anchor&&g.b===id)||(g.a===id&&g.b===anchor)));
-  if(!dup){S.redes.push({id:uid(),tipo,bt,a:anchor,b:id,status:"executado",data:today()});touch();renderStats()}
+  if(!dup){S.redes.push(Object.assign({id:uid(),tipo,bt,a:anchor,b:id,status:"executado",data:today()},rk?{rk}:{}));touch();renderStats()}
   anchor=id;renderPins();updHint();
 }
 function renderNet(){
@@ -910,9 +916,13 @@ function editMarco(id){
   const m=id?S.marcos.find(x=>x.id===id):{nome:"",data:"",pct:0};
   modal(id?"Editar etapa":"Nova etapa",[{k:"nome",label:"Nome",v:m.nome},{k:"link",label:"Percentual vem de",type:"select",v:m.link||"",opts:[["","Lançamento manual"],...S.quant.map(q=>[q.id,"Quantitativo: "+q.nome]),["BT","Quantitativo: Rede BT (todas)"]]},{k:"pct",label:"Percentual executado (%) – só no lançamento manual",type:"number",v:Math.round(mpct(m))},{k:"data",label:"Data (prevista ou realizada)",type:"date",v:m.data}],v=>{if(!v.nome.trim())return;Object.assign(m,{nome:v.nome.trim(),data:v.data,link:v.link,pct:Math.max(0,Math.min(100,parseFloat(v.pct)||0))});if(!id){m.id=uid();S.marcos.push(m)}touch();renderEtapas()},id?{label:"Excluir etapa",fn:()=>{S.marcos=S.marcos.filter(x=>x.id!==id);touch();renderEtapas()}}:null);
 }
+function autoOpts(q){const nm=x=>String(x||"").replace(/\(\d+\)\s*$/,"").trim();
+  const L=[["","Lançamento manual"],["R:self",`Metros traçados no mapa como «${nm(q.nome)||"este item"}» (rede própria)`],["postes","Postes executados no mapa"],["lum","Luminárias executadas no mapa (marcadas nos postes)"],["trafo","Transformadores executados no mapa (marcados nos postes)"]];
+  (S.quant||[]).filter(x=>x.id!==q.id&&/^R:/.test(x.auto||"")).forEach(x=>L.push([x.auto,`Metros de «${nm(x.nome)}» traçada no mapa`]));
+  ["MT","BT50","BT70"].forEach(k=>{const u=(S.quant||[]).find(x=>x.auto===k&&x.id!==q.id);L.push([k,`Metros de «${u?nm(u.nome):NETN[k]}» traçada no mapa${u?"":" (antigo)"}`])});return L}
 function editQuant(id){
   const q=id?S.quant.find(x=>x.id===id):{nome:"",spec:"",un:"un",prev:0,exec:0,auto:""};
-  modal(id?"Editar item":"Novo item",[{k:"nome",label:"Item",v:q.nome},{k:"spec",label:"Especificação",v:q.spec},{k:"un",label:"Unidade",v:q.un},{k:"prev",label:"Previsto",type:"number",v:q.prev},{k:"auto",label:"Como contar o executado",type:"select",v:q.auto||"",opts:Object.entries(AUTON)},{k:"peso",label:"Peso no avanço da obra (%) — vazio = sem peso",type:"number",v:q.peso==null?"":q.peso},{k:"exec",label:"Executado (só para lançamento manual)",type:"number",v:q.exec}],v=>{if(!v.nome.trim())return;Object.assign(q,{nome:v.nome.trim(),spec:v.spec,un:v.un,prev:parseFloat(v.prev)||0,exec:parseFloat(v.exec)||0,auto:v.auto,peso:v.peso===""||isNaN(parseFloat(v.peso))?null:parseFloat(v.peso)});if(!id){q.id=uid();S.quant.push(q)}touch();renderStats()});
+  modal(id?"Editar item":"Novo item",[{k:"nome",label:"Item",v:q.nome},{k:"spec",label:"Especificação",v:q.spec},{k:"un",label:"Unidade",v:q.un},{k:"prev",label:"Previsto",type:"number",v:q.prev},{k:"auto",label:"Como contar o executado",type:"select",v:/^R:/.test(q.auto||"")&&q.auto==="R:"+q.id?"R:self":q.auto||"",opts:autoOpts(q)},{k:"peso",label:"Peso no avanço da obra (%) — vazio = sem peso",type:"number",v:q.peso==null?"":q.peso},{k:"exec",label:"Executado (só para lançamento manual)",type:"number",v:q.exec}],v=>{if(!v.nome.trim())return;if(!id)q.id=uid();Object.assign(q,{nome:v.nome.trim(),spec:v.spec,un:v.un,prev:parseFloat(v.prev)||0,exec:parseFloat(v.exec)||0,auto:v.auto==="R:self"?"R:"+q.id:v.auto,peso:v.peso===""||isNaN(parseFloat(v.peso))?null:parseFloat(v.peso)});if(!id){S.quant.push(q)}touch();renderStats();renderMapbar()});
 }
 function addLog(){modal("Novo registro",[{k:"data",label:"Data",type:"date",v:today()},{k:"texto",label:"O que foi executado",type:"area",v:""},{k:"n",type:"note",label:"Depois de criar, anexe as fotos no próprio registro."}],v=>{if(!v.texto.trim())return;S.log.push({id:uid(),data:v.data,texto:v.texto.trim(),fotos:[]});touch();tab="diario";renderSide()})}
 function editObra(){
