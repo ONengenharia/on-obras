@@ -202,6 +202,20 @@ svg.net line.hit{stroke:transparent}
 .eq{display:flex;gap:6px;flex-wrap:wrap}
 .eq span{font-size:11.5px;padding:2px 8px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:600}
 /* modal */
+.app.modoRes>.kpis,.app.modoRes>.etapas,.app.modoRes>aside,.app.modoRes>.mapwrap,.app.modoRes>.exsub{display:none!important}
+.resumo{grid-column:1/-1;display:grid;gap:14px}.resumo .rc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.resumo .rh{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px}.resumo .ring{display:grid;place-items:center;text-align:center;gap:6px}.resumo .ring svg{width:180px;height:180px}.resumo .ring .pv{font-size:12px;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.resumo .rk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.resumo .rk span{font-size:11px;letter-spacing:.08em;font-weight:700;color:var(--muted);text-transform:uppercase}.resumo .rk b{display:block;font-size:24px;margin:6px 0 2px}.resumo .rk small{color:var(--muted);font-weight:500}
+.resumo .rbar{height:7px;background:var(--bg);border-radius:5px;margin-top:6px;overflow:hidden}.resumo .rbar i{display:block;height:100%;background:linear-gradient(90deg,#2f6f9f,#62a8dc);border-radius:5px}
+.resumo h3{margin:0 0 10px;font-size:15px}
+.resumo .tl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:6px}.resumo .st{text-align:center;position:relative;padding:34px 4px 0;font-size:12.5px}.resumo .st:before{content:"";position:absolute;top:13px;left:0;right:0;height:3px;background:var(--line)}.resumo .st:first-child:before{left:50%}.resumo .st:last-child:before{right:50%}
+.resumo .st .d{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:var(--line);border:3px solid var(--panel)}.resumo .st.ok .d{background:#1f8a4c}.resumo .st.ok:before{background:#1f8a4c}.resumo .st.now .d{background:#d18b16;box-shadow:0 0 0 5px #d18b1633}.resumo .st small{display:block;color:var(--muted);margin-top:3px}
+.resumo .r3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px}.resumo .ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.resumo .ph button{aspect-ratio:4/3;border:0;border-radius:9px;background:#1d3247 center/cover no-repeat;position:relative;cursor:zoom-in;padding:0}.resumo .ph button span{position:absolute;left:5px;bottom:5px;right:5px;font-size:10.5px;background:#000a;color:#fff;padding:1px 6px;border-radius:5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resumo .dia div{border-left:3px solid #62a8dc;padding:3px 10px;margin-bottom:10px;font-size:13px}.resumo .dia small{color:var(--muted);display:block}
+.resumo .doc a{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;color:var(--ink);text-decoration:none}.resumo .doc a:first-child{border-top:0}
+.resumo .mapb{display:flex;align-items:center;justify-content:center;height:110px;border-radius:10px;background:linear-gradient(135deg,#1f3a2c,#14263a);color:#fff;text-decoration:none;font-weight:600;margin-bottom:10px}
+.resw{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.resw button{border:0;background:transparent;color:inherit;padding:6px 11px;font:600 13px inherit;cursor:pointer}.resw button.on{background:#62a8dc;color:#0b141e}
+@media(max-width:900px){.resumo .rh,.resumo .r3{grid-template-columns:1fr}.resumo .rk{grid-template-columns:repeat(2,minmax(0,1fr))}.resumo .tl{grid-auto-flow:row}.resumo .st{text-align:left;padding:4px 0 10px 30px}.resumo .st:before{top:0;bottom:0;left:9px!important;right:auto!important;width:3px;height:auto}.resumo .st .d{left:0;top:2px;transform:none}}
 .eqp{border:1px solid var(--line);border-radius:10px;margin:6px 0;padding:0 10px}.eqp>summary{cursor:pointer;padding:9px 0;font-size:14px}.eqp[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
 .axl .ax{flex-wrap:wrap}.axl .ax .axn{flex:1 1 180px;min-width:0;word-break:normal;overflow-wrap:anywhere}
 .modal{position:fixed;inset:0;background:rgba(10,16,22,.55);display:grid;place-items:center;padding:16px;z-index:950}
@@ -352,6 +366,7 @@ const mapsUrl=()=>{const l=(S.obra.mapsLink||"").trim();return /^https:\/\//i.te
 const root=$("#root");
 root.innerHTML=`<div class="app">
 <header class="top"><div class="logos" id="logos"></div><div class="ttl"><div class="eye" id="eye"></div><h1 id="h1"></h1><div class="sub" id="sub"></div></div><div class="tools" id="tools"></div></header>
+<section class="resumo" id="resumo" hidden></section>
 <section class="kpis" id="kpis"></section>
 <section class="etapas"><div class="mh"><span class="lbl">Etapas da obra<span id="dragHint"></span></span><span class="lbl" id="mcount"></span></div><div class="track" id="track"></div></section>
 <aside><div class="tabs" id="tabs"></div><div class="pane" id="pane"></div></aside>
@@ -379,7 +394,8 @@ function renderHeader(){
   $("#h1").textContent=S.obra.titulo;
   $("#sub").innerHTML=esc(S.obra.cliente)+` · <a href="${mapsUrl()}" target="_blank" rel="noopener" style="color:#9fb8cc">${esc(S.obra.local)} ↗</a>`;
   const t=$("#tools");
-  const vs=`<span class="viewsw"><button class="${view==="desk"?"on":""}" data-v="desk">Desktop</button><button class="${view==="mob"?"on":""}" data-v="mob">Celular</button></span>`;
+  const rs=`<span class="resw"><button class="${MODO==="planta"?"on":""}" data-modo="planta">🗺 Planta</button><button class="${MODO==="resumo"?"on":""}" data-modo="resumo">📊 Resumo</button></span>`;
+  const vs=rs+`<span class="viewsw"><button class="${view==="desk"?"on":""}" data-v="desk">Desktop</button><button class="${view==="mob"?"on":""}" data-v="mob">Celular</button></span>`;
   const voltar=role!=="cliente"?`<a class="btn" href="index.html">← Obras</a>`+(window.__NEG?`<a class="btn" href="negocios.html?n=${window.__NEG}">🎫 Ticket</a>`:""):"";
   if(!canEdit){t.innerHTML=vs;bindView();return}
   t.innerHTML=voltar+vs+(role==="admin"?`<button class="btn" id="bLink">Link do cliente</button>`:"")+(edit?`${role==="admin"?'<button class="btn" id="bObra">Dados da obra</button><button class="btn" id="bPlanta">Trocar planta</button>':""}${dirty?'<span class="dirty">Alterações não salvas</span>':""}<button class="btn pri" id="bSave" ${dirty?"":"disabled"}>Salvar</button><button class="btn" id="bView">Ver como cliente</button>`:`<button class="btn pri" id="bEdit">Editar</button>`);
@@ -770,7 +786,7 @@ function openAnexo(a){
 const verBtn=(k,l)=>`<button class="btn ${VOC.has(k)?"on":""}" data-voc="${k}" title="${VOC.has(k)?"Mostrar":"Ocultar"} ${esc(l)} no mapa">${VOC.has(k)?"🙈":"👁"} ${esc(l)}</button>`;
 const verHtml=()=>`<span style="display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center"><span class="note" style="align-self:center;background:var(--panel,#fff);padding:2px 6px;border-radius:6px">Ver:</span>${verBtn("planta","Planta")}${REDK().map(k=>verBtn(k,netN(k).replace(/^Rede\s+/i,""))).join("")}${verBtn("postes","Postes")}${verBtn("trafo","Trafos")}</span>`;
 function aplicaVer(){const im=$("#img");if(im)im.style.visibility=VOC.has("planta")?"hidden":"";renderNet();renderPins()}
-function bindVer(b){b.querySelectorAll("[data-voc]").forEach(x=>x.onclick=()=>{const k=x.dataset.voc;VOC.has(k)?VOC.delete(k):VOC.add(k);renderMapbar();aplicaVer()})}
+function bindVer(b){b.querySelectorAll("[data-voc]").forEach(x=>x.onclick=()=>{const k=x.dataset.voc;VOC.has(k)?VOC.delete(k):VOC.add(k);renderMapbar();aplicaVer();if(!edit&&["planta","postes","trafo",...REDK()].every(z=>VOC.has(z))){VOC.clear();MODO="resumo";renderAll()}})}
 function renderMapbar(){
   const b=$("#mapbar");
   if(!edit||view==="mob"){placing=false;tracing=null;b.innerHTML=verHtml();bindVer(b);b.onpointerdown=e=>e.stopPropagation();return}
@@ -840,7 +856,26 @@ function showCard(){
   $("#cX").onclick=()=>{selId=null;renderPins();showCard()};
   if(edit){$("#cE").onclick=()=>editPonto(p);$("#cD").onclick=()=>confirmBox("Excluir este ponto, os trechos de rede ligados a ele e suas fotos?",()=>{S.pontos=S.pontos.filter(x=>x.id!==p.id);S.redes=S.redes.filter(g=>g.a!==p.id&&g.b!==p.id);selId=null;touch();renderPins();showCard();renderStats()})}
 }
-function renderAll(){renderHeader();renderKpis();renderEtapas();renderSide();renderMapbar();renderPins();showCard();updHint()}
+let MODO=new URLSearchParams(location.search).get("modo")||(role==="cliente"?"resumo":"planta");
+function aplicaModo(){const app=$(".app");if(!app)return;const r=MODO==="resumo"&&!edit;app.classList.toggle("modoRes",r);$("#resumo").hidden=!r;if(r)renderResumo();document.querySelectorAll("[data-modo]").forEach(b=>{b.classList.toggle("on",b.dataset.modo===MODO);b.onclick=()=>{MODO=b.dataset.modo;if(MODO==="resumo")edit=false;renderAll()}})}
+function renderResumo(){const R=$("#resumo");if(!R)return;const p=Math.round(overall()),C=2*Math.PI*50;
+  const kp=c=>{const cat=KPI_CAT[c],Q=kpiItens(c);const vc=Q.length?Q.reduce((a,q)=>a+qConta(q),0):cat.autos.reduce((a,k)=>a+mapCount(k,false,"exec"),0),prev=Q.reduce((a,q)=>a+qPrev(q),0),v=Q.length?Q.reduce((a,q)=>a+qExec(q),0):vc,pc=prev?Math.min(100,v/prev*100):0;
+    if(!prev&&!vc)return"";return `<div><span>${cat.nome}</span><b>${cat.un==="m"?fmt0(vc)+" m":fmt(vc)} <small>/ ${fmt0(prev)}</small></b><div class="rbar"><i style="width:${pc}%"></i></div></div>`};
+  const M=S.marcos||[],ult=[...M].reverse().find(m=>m.data&&mpct(m)<100),prevE=ult?ult.data:"",cur=M.findIndex(m=>mpct(m)<100);
+  const tl=M.map((m,i)=>{const pc=Math.round(mpct(m)),st=pc>=100?"ok":i===cur?"now":"";return `<div class="st ${st}"><span class="d"></span>${i===cur?"<b>"+esc(m.nome)+"</b>":esc(m.nome)}<small>${pc>=100?"✓ "+(m.data?fdate(m.data):"concluída"):i===cur?pc+"% · em andamento":m.data?"previsto "+fdate(m.data):""}</small></div>`}).join("");
+  const F=allPhotos(),F6=F.slice(-6).reverse();
+  const L=[...(S.log||[])].sort((a,b)=>((b.data||"")+(b.ts||"")).localeCompare((a.data||"")+(a.ts||""))).slice(0,4);
+  const D=(S.docs||[]).filter(a=>a.visivel),Deq=D.filter(a=>a.equipe),Dou=D.filter(a=>!a.equipe);
+  R.innerHTML=`<div class="rh"><div class="rc ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--bg)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="#62a8dc" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" transform="rotate(-90 60 60)"/><text x="60" y="65" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor">${p}%</text><text x="60" y="82" text-anchor="middle" font-size="8" fill="#9fb8cc">avanço físico</text></svg>${prevE?`<div class="pv">PRÓXIMA ETAPA · ${fdate(prevE)}</div>`:""}</div>
+    <div class="rc" style="display:grid;gap:16px"><div class="rk">${["postes","MT","BT","lum","trafo"].map(kp).join("")}</div>${M.length?`<div><h3 style="margin-bottom:2px">Etapas da obra</h3><div class="tl">${tl}</div></div>`:""}</div></div>
+   <div class="r3"><div class="rc"><h3>📸 Últimas fotos</h3>${F6.length?`<div class="ph">${F6.map((f,i)=>`<button data-rf="${F.length-1-i}" style="background-image:url('${esc(f.u)}')"><span>${esc(f.cap||"")}</span></button>`).join("")}</div><p class="note" style="margin:8px 0 0">Toque para ampliar${F.length>6?` · <a href="#" id="rfAll">ver todas (${F.length})</a>`:""}</p>`:'<p class="note">Ainda sem fotos.</p>'}</div>
+    <div class="rc"><h3>📝 Diário da obra</h3><div class="dia">${L.length?L.map(l=>`<div><small>${fdate(l.data)}</small>${esc(l.texto||"")}</div>`).join(""):'<p class="note">Sem registros ainda.</p>'}</div></div>
+    <div class="rc"><h3>📍 Local e documentos</h3><a class="mapb" href="${mapsUrl()}" target="_blank" rel="noopener">📍 ${esc(S.obra.local||"Ver no mapa")} ↗</a><div class="doc">${Dou.slice(0,6).map(a=>`<a href="${esc(urlBaixar(a))}" target="_blank" rel="noopener"><span>${esc(a.nome)}</span><span>⬇</span></a>`).join("")}${Deq.length?`<a href="#" id="rdEq"><span>Documentos da equipe (${Deq.length})</span><span style="color:#62a8dc">abrir</span></a>`:""}${!D.length?'<p class="note">Nenhum documento liberado.</p>':""}</div></div></div>`;
+  R.querySelectorAll("[data-rf]").forEach(b=>b.onclick=()=>lightbox(F.map(f=>f.u),+b.dataset.rf,F.map(f=>f.cap)));
+  const all=R.querySelector("#rfAll");if(all)all.onclick=e=>{e.preventDefault();lightbox(F.map(f=>f.u),F.length-1,F.map(f=>f.cap))};
+  const eq=R.querySelector("#rdEq");if(eq)eq.onclick=e=>{e.preventDefault();MODO="planta";tab="docs";renderAll()};
+}
+function renderAll(){renderHeader();renderKpis();renderEtapas();renderSide();renderMapbar();renderPins();showCard();updHint();aplicaModo()}
 /* ---------- rascunho automático ----------
    Tudo que é alterado e ainda não foi salvo fica guardado neste aparelho.
    Se a página fechar ou a internet cair, o rascunho é oferecido ao abrir a obra de novo. */
